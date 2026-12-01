@@ -215,8 +215,27 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
 
   const current = THEMES.find((t) => t.id === theme) ?? THEMES[0]
 
+  // UNO-only shell tint: the UNO game itself is light blue (#8ecfff),
+  // so the ARQADEX / VAULT / timer header above it used to look like a
+  // separate dark strip. Override the theme variables on this wrapper
+  // only when gameId is 'uno' — every other game gets no override and
+  // behaves exactly as before.
+  const unoShellVars = gameId === 'uno'
+    ? ({
+        '--bg': '#8ecfff',
+        '--bg2': '#bfe4ff',
+        '--panel': '#8ecfff',
+        '--text': '#0b2540',
+        '--muted': '#174a73',
+        '--accent': '#0b5fa5',
+        '--accent2': '#e10600',
+        '--on-accent': '#ffffff',
+        '--border': 'rgba(11, 60, 110, 0.25)',
+      } as React.CSSProperties)
+    : undefined
+
   return (
-    <div ref={wrapRef} className="flex flex-col w-full h-screen overflow-hidden" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
+    <div ref={wrapRef} className="flex flex-col w-full h-screen overflow-hidden" style={{ ...unoShellVars, background: 'var(--bg)', color: 'var(--text)' }}>
       <CustomCursor />
       <header
         className="flex items-center gap-3 px-4 py-3 shrink-0"

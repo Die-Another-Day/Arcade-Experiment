@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#0a5c36" />
-<meta name="description" content="UNO Game — the classic 108-card game. Play solo against bots, pass-and-play, or create an online room and invite friends to join from their own devices. 2 to 14 players, full official rules." />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#8ecfff" />
+<meta name="description" content="UNO Game — play solo vs bots, pass-and-play, or online rooms with friends. 2 to 14 players." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,23 +21,24 @@
 <script>window.Peer||document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <style>
   :root{
-    color-scheme: dark;
-    --felt:#0a5c36; --felt-deep:#063d23; --felt-edge:#042615;
-    --rail:#4a2e17; --rail-dark:#2e1c0d;
-    --gold:#f5c542; --gold-soft:#ffe08a;
-    --ink:#10131a; --paper:#fffdf7;
-    --red:#e01e26; --yellow:#f7d117; --green:#009444; --blue:#2057c9;
-    --panel:#0d2016; --panel-2:#122b1e; --line:rgba(255,255,255,.14);
-    --text:#f4f1e6; --muted:#b9c9bd;
-    --shadow:0 18px 50px rgba(0,0,0,.5);
+    color-scheme: light;
+    --felt:#5db4f0; --felt-deep:#2f7fd0; --felt-edge:#1c5ea8;
+    --rail:#2a6db0; --rail-dark:#12365a;
+    --gold:#ffb800; --gold-soft:#c47f00;
+    --ink:#0f2340; --paper:#fffdf7;
+    --red:#ed1c24; --yellow:#ffcf00; --green:#00a651; --blue:#0072bc;
+    --panel:#ffffff; --panel-2:#eaf4ff; --line:rgba(15,55,95,.16);
+    --text:#12263f; --muted:#4a6a8a;
+    --shadow:0 18px 44px rgba(20,70,120,.22);
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   body{
     font-family:"Nunito Sans",system-ui,sans-serif; color:var(--text);
     background:
-      radial-gradient(1200px 700px at 50% -10%, #14532d 0%, transparent 60%),
-      linear-gradient(180deg,#08130c,#050d08);
+      radial-gradient(1100px 620px at 50% -8%, #ffffff 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(180deg,#8ecfff 0%, #bfe3ff 34%, #d9efff 72%, #eaf6ff 100%);
+    background-color:#8ecfff;
     min-height:100vh;
   }
   button,[role="button"],select,input{ min-height:2.25rem; font-family:inherit; }
@@ -53,14 +54,14 @@
     transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
   }
   .btn:active{ transform:translateY(1px) scale(.98); }
-  .btn-gold{ background:linear-gradient(180deg,var(--gold-soft),var(--gold) 55%,#d9a51f); color:#241a02; box-shadow:0 6px 18px rgba(245,197,66,.35), inset 0 1px 0 #fff8; }
-  .btn-gold:hover{ filter:brightness(1.06); }
-  .btn-red{ background:linear-gradient(180deg,#ff5a52,var(--red) 55%,#b30f16); color:#fff; box-shadow:0 6px 18px rgba(224,30,38,.35), inset 0 1px 0 #fff6; }
-  .btn-ghost{ background:rgba(255,255,255,.08); color:var(--text); border:1px solid var(--line); }
-  .btn-ghost:hover{ background:rgba(255,255,255,.14); }
+  .btn-gold{ background:linear-gradient(180deg,#ffe066,var(--gold) 55%,#e09c00); color:#2a1e00; box-shadow:0 6px 18px rgba(255,184,0,.4), inset 0 1px 0 #fff9; }
+  .btn-gold:hover{ filter:brightness(1.05); }
+  .btn-red{ background:linear-gradient(180deg,#ff5a52,var(--red) 55%,#b30f16); color:#fff; box-shadow:0 6px 18px rgba(237,28,36,.35), inset 0 1px 0 #fff6; }
+  .btn-ghost{ background:rgba(255,255,255,.75); color:var(--text); border:1px solid var(--line); }
+  .btn-ghost:hover{ background:#ffffff; }
   .btn:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
   .btn-big{ font-size:1.15rem; padding:.9rem 1.6rem; border-radius:14px; }
-  .icon-btn{ width:2.5rem; height:2.5rem; padding:0; border-radius:10px; background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--text); display:inline-flex; align-items:center; justify-content:center; }
+  .icon-btn{ width:2.5rem; height:2.5rem; padding:0; border-radius:10px; background:rgba(255,255,255,.75); border:1px solid var(--line); color:var(--text); display:inline-flex; align-items:center; justify-content:center; }
   .icon-btn svg{ width:20px; height:20px; }
 
   /* ---------- Setup screen ---------- */
@@ -74,12 +75,12 @@
   .hero-cards .mini-card:nth-child(4){ transform:rotate(16deg) translateY(14px); }
   .logo{
     font-family:"Archivo",sans-serif; font-weight:900; font-style:italic; letter-spacing:-.02em;
-    font-size:clamp(3.2rem,10vw,5.4rem); line-height:.95; color:#fff;
-    text-shadow:0 4px 0 var(--red), 0 10px 28px rgba(0,0,0,.55);
+    font-size:clamp(3.2rem,10vw,5.4rem); line-height:.95; color:#0f4c8c;
+    text-shadow:0 4px 0 var(--red), 0 10px 28px rgba(20,80,140,.28);
   }
-  .logo .u{ color:var(--yellow); }
-  .tagline{ color:var(--muted); font-size:1.06rem; font-weight:600; margin-top:.55rem; }
-  .tagline strong{ color:var(--gold-soft); }
+  .logo .u{ color:var(--red); }
+  .tagline{ color:#2c587f; font-size:1.02rem; font-weight:700; margin-top:.55rem; }
+  .tagline strong{ color:#0f4c8c; }
   .setup-grid{ display:grid; grid-template-columns:1.25fr .9fr; gap:1rem; margin-top:1.4rem; align-items:start; }
   @media (max-width:820px){ .setup-grid{ grid-template-columns:1fr; } }
   .panel{
@@ -88,26 +89,26 @@
   }
   .panel h2{ font-family:"Archivo",sans-serif; font-size:1.05rem; font-weight:800; letter-spacing:.02em; margin-bottom:.8rem; }
   .mode-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.6rem; }
-  .room-panel{ margin-top:1rem; border:1px solid rgba(245,197,66,.45); background:rgba(245,197,66,.06); border-radius:14px; padding:.95rem; }
+  .room-panel{ margin-top:1rem; border:1px solid rgba(0,114,188,.35); background:rgba(0,114,188,.07); border-radius:14px; padding:.95rem; }
   .room-panel h3{ font-family:"Archivo",sans-serif; font-size:1rem; margin-bottom:.35rem; }
   .room-panel p{ font-size:.88rem; color:var(--muted); font-weight:600; line-height:1.5; }
   .room-actions{ display:flex; gap:.55rem; flex-wrap:wrap; margin-top:.7rem; }
   .room-actions .btn{ flex:1 1 150px; }
   .join-row{ display:flex; gap:.55rem; margin-top:.7rem; flex-wrap:wrap; }
   .join-row input{
-    flex:1 1 150px; background:#0a1a10; border:1px solid var(--line); color:var(--text);
+    flex:1 1 150px; background:#fff; border:1px solid var(--line); color:var(--text);
     border-radius:10px; padding:.6rem .75rem; font-weight:800; font-size:1.05rem;
     text-transform:uppercase; letter-spacing:.14em; text-align:center;
   }
-  .room-status{ margin-top:.65rem; font-size:.88rem; font-weight:700; color:var(--gold-soft); min-height:1.25rem; }
+  .room-status{ margin-top:.65rem; font-size:.88rem; font-weight:700; color:#0f4c8c; min-height:1.25rem; }
   .room-code-big{
     font-family:"Archivo",sans-serif; font-weight:900; font-size:2.6rem; letter-spacing:.22em;
-    text-align:center; color:var(--gold-soft); background:rgba(0,0,0,.4); border:1px dashed rgba(245,197,66,.6);
+    text-align:center; color:#0f4c8c; background:#eaf4ff; border:1px dashed rgba(0,114,188,.55);
     border-radius:14px; padding:.6rem .4rem .6rem calc(.4rem + .22em); margin:.7rem 0;
   }
   .lobby-list{ list-style:none; margin:.7rem 0 0; padding:0; display:grid; gap:.45rem; }
   .lobby-list li{
-    display:flex; align-items:center; gap:.6rem; background:rgba(255,255,255,.06);
+    display:flex; align-items:center; gap:.6rem; background:#f2f8ff;
     border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem; font-weight:800; font-size:.95rem;
   }
   .lobby-list .avatar{
@@ -118,38 +119,38 @@
   .conn-dot{ width:.6rem; height:.6rem; border-radius:50%; background:#4ade80; flex:0 0 auto; }
   .conn-dot.off{ background:#f87171; }
   .mode-btn{
-    border:2px solid var(--line); background:rgba(255,255,255,.05); color:var(--text);
+    border:2px solid var(--line); background:#f7fbff; color:var(--text);
     border-radius:14px; padding:.85rem .8rem; text-align:left; height:auto;
   }
   .mode-btn .mt{ font-family:"Archivo",sans-serif; font-weight:800; font-size:1.02rem; display:block; }
   .mode-btn .md{ font-size:.85rem; color:var(--muted); font-weight:600; display:block; margin-top:.2rem; line-height:1.35; }
-  .mode-btn.active{ border-color:var(--gold); background:rgba(245,197,66,.12); }
+  .mode-btn.active{ border-color:var(--blue); background:rgba(0,114,188,.1); }
   .field{ margin-top:1.05rem; }
   .field label{ display:flex; justify-content:space-between; align-items:baseline; font-weight:800; font-size:.95rem; margin-bottom:.45rem; }
-  .field label output{ font-family:"Archivo",sans-serif; font-size:1.5rem; font-weight:900; color:var(--gold-soft); }
-  input[type="range"]{ width:100%; accent-color:var(--gold); height:2.25rem; }
+  .field label output{ font-family:"Archivo",sans-serif; font-size:1.5rem; font-weight:900; color:#0f4c8c; }
+  input[type="range"]{ width:100%; accent-color:var(--blue); height:2.25rem; }
   .range-scale{ display:flex; justify-content:space-between; font-size:.75rem; color:var(--muted); font-weight:700; margin-top:-.3rem; }
   select{
-    width:100%; background:#0a1a10; color:var(--text); border:1px solid var(--line);
+    width:100%; background:#fff; color:var(--text); border:1px solid var(--line);
     border-radius:10px; padding:.55rem .7rem; font-weight:700; font-size:1rem;
   }
   .name-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.4rem; }
   @media (max-width:480px){ .name-grid{ grid-template-columns:1fr; } }
   .name-grid input{
-    background:#0a1a10; border:1px solid var(--line); color:var(--text); border-radius:10px;
+    background:#fff; border:1px solid var(--line); color:var(--text); border-radius:10px;
     padding:.55rem .7rem; font-weight:700; width:100%;
   }
   .fill-note{ font-size:.86rem; color:var(--muted); font-weight:600; margin-top:.5rem; line-height:1.45; }
   .start-row{ display:flex; gap:.6rem; margin-top:1.2rem; flex-wrap:wrap; }
   .start-row .btn{ flex:1 1 auto; }
-  .rules-list{ list-style:none; margin:0; padding:0; display:grid; gap:.55rem; font-size:.92rem; line-height:1.45; color:#e7ecdf; }
+  .rules-list{ list-style:none; margin:0; padding:0; display:grid; gap:.55rem; font-size:.92rem; line-height:1.45; color:var(--text); }
   .rules-list li{ display:flex; gap:.6rem; }
   .rules-list .dot{ flex:0 0 auto; width:1.35rem; height:1.35rem; border-radius:50%; margin-top:.05rem; display:flex; align-items:center; justify-content:center; font-family:"Archivo",sans-serif; font-weight:900; font-size:.72rem; color:#fff; }
-  .install-box{ margin-top:1rem; border:1px dashed rgba(245,197,66,.55); border-radius:14px; padding:.9rem 1rem; background:rgba(245,197,66,.07); }
+  .install-box{ margin-top:1rem; border:1px dashed rgba(0,114,188,.45); border-radius:14px; padding:.9rem 1rem; background:rgba(255,255,255,.65); }
   .install-box p{ font-size:.9rem; color:var(--muted); font-weight:600; line-height:1.5; margin-top:.3rem; }
   .install-box h3{ font-family:"Archivo",sans-serif; font-size:.98rem; }
   .score-target{ margin-top:1rem; font-size:.88rem; color:var(--muted); font-weight:700; line-height:1.5; }
-  .score-target strong{ color:var(--gold-soft); }
+  .score-target strong{ color:#0f4c8c; }
 
   /* ---------- Cards ---------- */
   .card{
@@ -169,7 +170,7 @@
   .card .corner{ position:absolute; font-weight:900; font-size:calc(var(--cw)*.2); line-height:1; text-shadow:1px 1px 0 rgba(0,0,0,.3); z-index:2; }
   .card .corner.tl{ top:5%; left:7%; } .card .corner.br{ bottom:5%; right:7%; transform:rotate(180deg); }
   .c-red{ background:var(--red); } .c-red .big{ color:var(--red); }
-  .c-yellow{ background:var(--yellow); } .c-yellow .big{ color:#c9a400; } .c-yellow .corner{ color:#fff; }
+  .c-yellow{ background:var(--yellow); } .c-yellow .big{ color:#b89100; } .c-yellow .corner{ color:#fff; }
   .c-green{ background:var(--green); } .c-green .big{ color:var(--green); }
   .c-blue{ background:var(--blue); } .c-blue .big{ color:var(--blue); }
   .c-wild{ background:conic-gradient(from -45deg, var(--red) 0 25%, var(--blue) 0 50%, var(--green) 0 75%, var(--yellow) 0); }
@@ -183,7 +184,7 @@
   .mini-card{ --cw:56px; }
   .hand .card{ --cw:66px; transition:transform .15s ease, box-shadow .15s ease, filter .15s ease; }
   @media (max-width:560px){ .hand .card{ --cw:56px; } }
-  .hand .card.playable{ transform:translateY(-10px); box-shadow:0 12px 22px rgba(0,0,0,.5), inset 0 0 0 3px #fff, 0 0 0 3px var(--gold); }
+  .hand .card.playable{ transform:translateY(-10px); box-shadow:0 12px 22px rgba(15,60,110,.35), inset 0 0 0 3px #fff, 0 0 0 3px var(--gold); }
   .hand .card.playable:hover{ transform:translateY(-20px); }
   .hand .card.dim{ filter:brightness(.62) saturate(.75); }
   .hand .card.drawn-only{ box-shadow:0 12px 22px rgba(0,0,0,.5), inset 0 0 0 3px #fff, 0 0 0 3px #4ade80; }
@@ -197,77 +198,85 @@
   /* ---------- Game table ---------- */
   .game-wrap{ max-width:1180px; margin:0 auto; padding:.7rem .7rem 2rem; }
   .topbar{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-  .topbar .title{ font-family:"Archivo",sans-serif; font-weight:900; font-style:italic; font-size:1.35rem; margin-right:auto; }
-  .topbar .title span{ color:var(--yellow); }
+  .topbar .title{ font-family:"Archivo",sans-serif; font-weight:900; font-style:italic; font-size:1.35rem; margin-right:auto; color:#0f4c8c; }
+  .topbar .title span{ color:var(--red); }
   .chip{
-    background:rgba(255,255,255,.08); border:1px solid var(--line); border-radius:999px;
+    background:rgba(255,255,255,.82); border:1px solid var(--line); border-radius:999px;
     padding:.35rem .75rem; font-weight:800; font-size:.85rem; display:inline-flex; gap:.4rem; align-items:center;
   }
-  .chip b{ color:var(--gold-soft); }
+  .chip b{ color:#0f4c8c; }
   .table-shell{
     margin-top:.7rem; border-radius:26px; padding:10px;
-    background:linear-gradient(180deg,#6b4423,var(--rail) 40%,var(--rail-dark));
+    background:linear-gradient(180deg,#3d8fd9,var(--rail) 45%,var(--rail-dark));
     box-shadow:var(--shadow);
   }
   .table-felt{
     border-radius:19px; padding:1rem .9rem 1.1rem; min-height:430px;
     background:
-      radial-gradient(700px 340px at 50% 42%, #127a46 0%, var(--felt) 55%, var(--felt-deep) 100%);
-    box-shadow:inset 0 0 60px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.15);
+      radial-gradient(760px 360px at 50% 30%, #c9ecff 0%, rgba(201,236,255,0) 62%),
+      radial-gradient(700px 340px at 50% 42%, #8fd0fb 0%, var(--felt) 52%, var(--felt-deep) 100%);
+    box-shadow:inset 0 0 60px rgba(18,80,140,.28), inset 0 2px 0 rgba(255,255,255,.55);
     position:relative; overflow:hidden;
   }
   .table-felt::after{
     content:"UNO"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-18deg);
     font-family:"Archivo",sans-serif; font-weight:900; font-style:italic; font-size:7rem;
-    color:rgba(255,255,255,.05); pointer-events:none; letter-spacing:-.03em;
+    color:rgba(255,255,255,.13); pointer-events:none; letter-spacing:-.03em;
   }
   .opponents{ display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; position:relative; z-index:2; }
   .opp{
-    display:flex; align-items:center; gap:.5rem; background:rgba(0,0,0,.35); border:2px solid transparent;
+    display:flex; align-items:center; gap:.5rem; background:rgba(13,58,102,.42); border:2px solid transparent; color:#fff;
     border-radius:999px; padding:.28rem .7rem .28rem .3rem; min-height:2.6rem; max-width:100%;
   }
-  .opp.active{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,197,66,.25), 0 6px 16px rgba(0,0,0,.4); background:rgba(0,0,0,.5); }
+  .opp.active{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,184,0,.35), 0 6px 16px rgba(13,58,102,.35); background:rgba(13,58,102,.58); }
+  .opp-backs{ display:inline-flex; align-items:center; }
+  .mini-back{
+    display:inline-flex; align-items:center; justify-content:center; width:1.35rem; height:1.9rem;
+    border-radius:4px; background:var(--red); border:2px solid #fff; color:#ffcf00;
+    font-family:"Archivo",sans-serif; font-weight:900; font-style:italic; font-size:.42rem; letter-spacing:-.02em;
+    box-shadow:2px 0 0 rgba(13,58,102,.35); transform:rotate(-8deg);
+  }
   .opp .avatar{
     width:2rem; height:2rem; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
     font-family:"Archivo",sans-serif; font-weight:900; font-size:.85rem; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5);
     border:2px solid rgba(255,255,255,.65);
   }
   .opp .oname{ font-weight:800; font-size:.85rem; white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis; }
-  .opp .ocount{ font-size:.78rem; color:var(--muted); font-weight:800; white-space:nowrap; }
+  .opp .ocount{ font-size:.78rem; color:#d9efff; font-weight:800; white-space:nowrap; }
   .opp .ocount b{ color:#fff; }
   .opp .uno-tag{ background:var(--red); color:#fff; font-family:"Archivo",sans-serif; font-weight:900; font-size:.65rem; padding:.12rem .4rem; border-radius:6px; letter-spacing:.05em; animation:unoPulse .6s infinite alternate; }
   @keyframes unoPulse{ from{ transform:scale(1); } to{ transform:scale(1.14); } }
-  .opp .thinking{ color:var(--gold-soft); font-weight:900; letter-spacing:.15em; }
+  .opp .thinking{ color:#ffe066; font-weight:900; letter-spacing:.15em; }
   .center-row{
     display:flex; align-items:center; justify-content:center; gap:clamp(.8rem,4vw,2.2rem);
     margin:1.3rem 0 .4rem; position:relative; z-index:2; flex-wrap:wrap;
   }
   .pile-wrap{ text-align:center; }
-  .pile-label{ font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#d8e8d8; margin-top:.45rem; }
+  .pile-label{ font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#fff; text-shadow:0 1px 4px rgba(13,58,102,.5); margin-top:.45rem; }
   .draw-pile-btn{ background:none; border:0; padding:0; position:relative; border-radius:12px; }
   .draw-pile-btn .card{ transition:transform .12s ease; }
   .draw-pile-btn:hover .card{ transform:translateY(-4px); }
   .draw-pile-btn .stack-shadow{ position:absolute; inset:5px -5px -5px 5px; border-radius:12px; background:rgba(0,0,0,.35); z-index:-1; }
   .mid-info{ text-align:center; min-width:120px; }
   .color-badge{
-    display:inline-flex; align-items:center; gap:.45rem; background:rgba(0,0,0,.45); border:1px solid var(--line);
+    display:inline-flex; align-items:center; gap:.45rem; background:rgba(13,58,102,.5); border:1px solid rgba(255,255,255,.35); color:#fff;
     padding:.45rem .8rem; border-radius:999px; font-weight:800; font-size:.9rem;
   }
   .color-dot{ width:1.05rem; height:1.05rem; border-radius:50%; border:2px solid #fff; }
-  .dir-badge{ margin-top:.5rem; font-weight:800; font-size:.85rem; color:#d8e8d8; display:flex; align-items:center; gap:.4rem; justify-content:center; }
-  .dir-arrow{ display:inline-flex; width:1.7rem; height:1.7rem; border-radius:50%; background:rgba(0,0,0,.45); align-items:center; justify-content:center; }
+  .dir-badge{ margin-top:.5rem; font-weight:800; font-size:.85rem; color:#fff; text-shadow:0 1px 4px rgba(13,58,102,.5); display:flex; align-items:center; gap:.4rem; justify-content:center; }
+  .dir-arrow{ display:inline-flex; width:1.7rem; height:1.7rem; border-radius:50%; background:rgba(13,58,102,.5); align-items:center; justify-content:center; }
   .dir-arrow svg{ width:17px; height:17px; }
   .dir-arrow.ccw svg{ transform:scaleX(-1); }
   .turn-banner{
-    text-align:center; font-family:"Archivo",sans-serif; font-weight:800; font-size:1.08rem;
-    min-height:1.6rem; position:relative; z-index:2; text-shadow:0 2px 8px rgba(0,0,0,.5);
+    text-align:center; font-family:"Archivo",sans-serif; font-weight:800; font-size:1.08rem; color:#fff;
+    min-height:1.6rem; position:relative; z-index:2; text-shadow:0 2px 8px rgba(13,58,102,.55);
   }
-  .turn-banner .you{ color:var(--gold-soft); }
-  .log-line{ text-align:center; color:#cfe3cf; font-weight:700; font-size:.88rem; min-height:1.3rem; position:relative; z-index:2; margin-top:.15rem; }
-  .hand-zone{ margin-top:.8rem; background:rgba(0,0,0,.28); border:1px solid var(--line); border-radius:18px; padding:.85rem .8rem 1rem; }
+  .turn-banner .you{ color:#ffe066; }
+  .log-line{ text-align:center; color:#eaf6ff; font-weight:700; font-size:.88rem; min-height:1.3rem; position:relative; z-index:2; margin-top:.15rem; text-shadow:0 1px 4px rgba(13,58,102,.45); }
+  .hand-zone{ margin-top:.8rem; background:rgba(255,255,255,.88); border:1px solid var(--line); border-radius:18px; padding:.85rem .8rem 1rem; box-shadow:var(--shadow); }
   .hand-head{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:.6rem; }
   .hand-head h3{ font-family:"Archivo",sans-serif; font-size:1rem; margin-right:auto; }
-  .hand-head h3 span{ color:var(--gold-soft); }
+  .hand-head h3 span{ color:#0f4c8c; }
   .hand{ display:flex; flex-wrap:wrap; gap:.45rem; justify-content:center; min-height:96px; align-items:flex-start; }
   .hand-empty{ color:var(--muted); font-weight:700; padding:1.4rem 0; }
   .action-row{ display:flex; gap:.55rem; justify-content:center; flex-wrap:wrap; margin-top:.85rem; }
@@ -281,11 +290,11 @@
   .uno-btn:disabled{ filter:grayscale(.6); opacity:.5; animation:none; }
   .catch-btn{ animation:unoPulse .45s infinite alternate; }
   .score-strip{ display:flex; gap:.45rem; flex-wrap:wrap; margin-top:.7rem; }
-  .score-strip .chip .crown{ color:var(--gold); }
+  .score-strip .chip .crown{ color:#e09c00; }
 
   /* ---------- Modals / overlays ---------- */
   .overlay{
-    position:fixed; inset:0; background:rgba(3,10,6,.78); backdrop-filter:blur(4px);
+    position:fixed; inset:0; background:rgba(18,54,90,.55); backdrop-filter:blur(4px);
     display:flex; align-items:center; justify-content:center; padding:1rem; z-index:60;
   }
   .modal{
@@ -305,12 +314,12 @@
   .score-table th,.score-table td{ padding:.5rem .4rem; text-align:left; border-bottom:1px solid var(--line); }
   .score-table th{ color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
   .score-table td.num,.score-table th.num{ text-align:right; }
-  .score-table tr.winner-row td{ color:var(--gold-soft); font-weight:800; }
+  .score-table tr.winner-row td{ color:#0f4c8c; font-weight:800; }
   .pass-avatar{ width:4.2rem; height:4.2rem; border-radius:50%; margin:0 auto .7rem; display:flex; align-items:center; justify-content:center; font-family:"Archivo",sans-serif; font-weight:900; font-size:1.6rem; color:#fff; border:3px solid rgba(255,255,255,.7); }
   .center-text{ text-align:center; }
   .toast{
     position:fixed; left:50%; bottom:1.1rem; transform:translateX(-50%) translateY(20px); z-index:80;
-    background:#0a1a10; border:1px solid var(--gold); color:var(--text); font-weight:800;
+    background:#12365a; border:1px solid var(--gold); color:#fff; font-weight:800;
     padding:.7rem 1.1rem; border-radius:12px; opacity:0; pointer-events:none; transition:all .25s ease;
     box-shadow:var(--shadow); max-width:92vw; text-align:center;
   }
@@ -334,30 +343,30 @@
       <div class="card mini-card c-green"><span class="corner tl">+2</span><span class="oval"><span class="big small">+2</span></span><span class="corner br">+2</span></div>
     </div>
     <h1 class="logo"><span class="u">U</span>NO</h1>
-    <p class="tagline">The classic 108-card game — <strong>solo vs bots</strong>, <strong>pass &amp; play</strong>, or <strong>online rooms with friends on their own devices</strong>, 2 to 14 players, full official rules.</p>
+    <p class="tagline">Pick a mode, deal, and play.</p>
   </div>
 
   <div class="setup-grid">
     <section class="panel" aria-label="Game setup">
-      <h2>1 · Choose how to play</h2>
+      <h2>Choose how to play</h2>
       <div class="mode-row" role="group" aria-label="Mode">
         <button type="button" class="mode-btn active" id="modeBots">
           <span class="mt">🤖 Solo vs Bots</span>
-          <span class="md">No friends around? Play against smart bots — just you at the table.</span>
+          <span class="md">Just you vs bots.</span>
         </button>
         <button type="button" class="mode-btn" id="modePass">
           <span class="mt">👥 Pass &amp; Play</span>
-          <span class="md">Friends on one device. Pass the phone between turns — hands stay hidden.</span>
+          <span class="md">One phone, pass it around.</span>
         </button>
         <button type="button" class="mode-btn" id="modeOnline">
           <span class="mt">🌐 Online Room</span>
-          <span class="md">Create a room, share the code, and friends join from their own phones — each sees only their own cards.</span>
+          <span class="md">Friends join with a code.</span>
         </button>
       </div>
 
       <div class="room-panel hidden" id="roomPanel">
         <h3>🏠 Your room</h3>
-        <p>Create a room and share its code with friends. They open UNO Game on their own device, pick <b>Online Room → Join</b>, and type the code. Keep this device online — as host, your phone runs the table and syncs every move live to everyone.</p>
+        <p>Share the code — friends join from their own phone. Keep this phone online as host.</p>
         <div class="room-actions">
           <button type="button" class="btn btn-red" id="createRoomBtn">Create room</button>
         </div>
@@ -403,28 +412,18 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
           Install App
         </button>
-        <button type="button" class="btn btn-ghost" id="rulesBtnSetup">Official rules</button>
+        <button type="button" class="btn btn-ghost" id="rulesBtnSetup">Rules</button>
       </div>
-      <p class="score-target">Match scoring (official): win a round to collect the points left in everyone else's hand — numbers at face value, Skip / Reverse / Draw Two = 20, Wild &amp; Wild Draw Four = 50. <strong>First to 500 wins the match.</strong></p>
     </section>
 
-    <div>
-      <section class="panel" aria-label="How it works">
-        <h2>How official UNO works here</h2>
-        <ul class="rules-list">
-          <li><span class="dot" style="background:var(--red)">7</span><span>Everyone is dealt <b>7 cards</b> from the real <b>108-card deck</b>. Match the top card by <b>colour, number or symbol</b>.</span></li>
-          <li><span class="dot" style="background:var(--blue)">⊘</span><span><b>Skip</b> jumps the next player, <b>Reverse</b> flips direction (with 2 players it works as a Skip), <b>Draw Two</b> makes the next player draw 2 and lose their turn.</span></li>
-          <li><span class="dot" style="background:var(--green)">W</span><span><b>Wild</b> changes the colour. <b>Wild Draw Four</b> can only be played legally when you hold no card of the current colour — the next player may <b>challenge</b> you.</span></li>
-          <li><span class="dot" style="background:#8a6d00">!</span><span>Down to one card? Shout <b>UNO!</b> Forget, get caught, and you draw <b>2 penalty cards</b>.</span></li>
-          <li><span class="dot" style="background:var(--red)">1</span><span>No playable card? Draw 1 — if it can be played, you may play it straight away. Empty your hand to win the round.</span></li>
-          <li><span class="dot" style="background:var(--blue)">⌂</span><span><b>Playing with friends remotely?</b> Pick <b>Online Room</b>, create a room, and share the 6-letter code. Friends join from their own devices and see only their own cards — the host's device runs the table, so the host stays online for the game.</span></li>
-        </ul>
-      </section>
-      <section class="install-box" aria-label="Install">
-        <h3>📱 Play it like an app</h3>
-        <p>This is the online web version — tap <b>Install App</b> to add it to your home screen. On Android it installs just like an APK (no download stores, no sign-up); on iPhone use Share → Add to Home Screen. Then it opens full-screen, anytime.</p>
-      </section>
-    </div>
+    <section class="panel" aria-label="Quick rules">
+      <h2>Quick rules</h2>
+      <ul class="rules-list">
+        <li><span class="dot" style="background:var(--red)">7</span><span>Match by <b>colour, number or symbol</b>. 7 cards each.</span></li>
+        <li><span class="dot" style="background:var(--blue)">!</span><span>One card left? Tap <b>UNO!</b> or draw 2.</span></li>
+        <li><span class="dot" style="background:var(--green)">★</span><span>Empty your hand to win. First to <b>500</b> wins the match.</span></li>
+      </ul>
+    </section>
   </div>
 </div>
 
@@ -485,7 +484,6 @@
       <button type="button" class="uno-btn" id="unoBtn">UNO!</button>
       <button type="button" class="btn btn-red catch-btn hidden" id="catchBtn">Catch — they forgot UNO!</button>
     </div>
-    <p class="kbd-note center-text">Tap a glowing card to play it. No match? Draw 1 — if the drawn card plays, you can drop it right away. Press <b>UNO!</b> when you're about to go down to one card.</p>
   </div>
 </div>
 
@@ -493,7 +491,7 @@
 <div class="overlay hidden" id="colorModal" role="dialog" aria-modal="true" aria-label="Choose a colour">
   <div class="modal center-text">
     <h2>Choose a colour</h2>
-    <p id="colorModalText">Your Wild sets the colour everyone must follow.</p>
+    <p id="colorModalText">Pick a colour.</p>
     <div class="color-grid">
       <button type="button" class="color-pick" data-color="red">RED</button>
       <button type="button" class="color-pick" data-color="blue">BLUE</button>
@@ -507,7 +505,7 @@
   <div class="modal">
     <h2>Wild Draw Four!</h2>
     <p id="challengeText"></p>
-    <p style="margin-top:.6rem;">Official rule: a Wild Draw Four is only legal if the player held <b>no card of the colour in play</b>. Challenge if you think they're bluffing — if you're right, <b>they</b> draw 4. If you're wrong, you draw <b>6</b> and lose your turn. Accept, and you simply draw 4 and lose your turn.</p>
+    <p style="margin-top:.6rem;">Challenge a bluff: right — <b>they</b> draw 4 · wrong — you draw <b>6</b>.</p>
     <div class="btn-row">
       <button type="button" class="btn btn-gold" id="acceptDrawBtn">Accept · Draw 4</button>
       <button type="button" class="btn btn-red" id="challengeBtn">Challenge!</button>
@@ -538,16 +536,13 @@
 
 <div class="overlay hidden" id="rulesModal" role="dialog" aria-modal="true" aria-label="Official UNO rules">
   <div class="modal">
-    <h2>Official UNO rules</h2>
-    <p style="margin-bottom:.7rem;">This game follows the official Mattel rules — no house rules, no stacking.</p>
+    <h2>Rules</h2>
     <ul class="rules-list">
-      <li><span class="dot" style="background:var(--red)">108</span><span><b>The deck:</b> 108 cards — for each colour (red, yellow, green, blue): one 0, two each of 1–9, two each of Skip, Reverse and Draw Two — plus 4 Wild and 4 Wild Draw Four.</span></li>
-      <li><span class="dot" style="background:var(--blue)">7</span><span><b>Setup:</b> 7 cards each. The top card starts the discard pile. A starting Wild Draw Four is shuffled back in; a starting Wild lets the first player pick the colour; a starting Draw Two makes the first player draw 2 and lose the turn; a starting Skip skips the first player; a starting Reverse flips direction and the dealer plays first.</span></li>
-      <li><span class="dot" style="background:var(--green)">=</span><span><b>Matching:</b> play a card matching the top card by colour, number or symbol — or any Wild. If you can't (or choose not to) play, draw 1 card; if that card can be played, you may play it immediately, otherwise your turn ends.</span></li>
-      <li><span class="dot" style="background:#8a6d00">+2</span><span><b>Draw Two:</b> the next player draws 2 cards and loses their turn. Draw penalties <b>cannot be stacked</b> — playing a Draw Two on a Draw Two is not an official rule.</span></li>
-      <li><span class="dot" style="background:var(--red)">+4</span><span><b>Wild Draw Four:</b> legal only when you hold no card of the colour in play (bluffing is allowed). The next player may accept and draw 4, or challenge: a guilty player draws 4 themselves; an innocent player means the challenger draws 6 and loses their turn.</span></li>
-      <li><span class="dot" style="background:var(--blue)">!</span><span><b>UNO:</b> when you play your second-to-last card you must call “UNO!” If you're caught before the next player takes their turn and you didn't call, you draw 2 penalty cards.</span></li>
-      <li><span class="dot" style="background:var(--green)">★</span><span><b>Winning &amp; scoring:</b> first to empty their hand wins the round. If the last card is a Draw Two or Wild Draw Four, the next player must still draw (or challenge) before scoring. The winner scores the value of all cards left in opponents' hands: numbers at face value, Skip / Reverse / Draw Two = 20, Wilds = 50. First to <b>500</b> wins the match. If the draw pile runs out, the discard pile (minus the top card) is reshuffled.</span></li>
+      <li><span class="dot" style="background:var(--red)">=</span><span>Match by <b>colour, number or symbol</b>, or play a Wild. No match? Draw 1 — play it if you can.</span></li>
+      <li><span class="dot" style="background:var(--blue)">⊘</span><span><b>Skip</b> skips next · <b>Reverse</b> flips direction · <b>Draw Two</b>: next draws 2 and misses a turn. No stacking.</span></li>
+      <li><span class="dot" style="background:var(--green)">+4</span><span><b>Wild Draw Four:</b> only legal with no card of the colour in play. Next player draws 4 or challenges.</span></li>
+      <li><span class="dot" style="background:#8a6d00">!</span><span><b>UNO:</b> call it on one card, or draw 2 if caught.</span></li>
+      <li><span class="dot" style="background:var(--red)">★</span><span>Empty your hand to win the round. Left-over cards score for the winner — first to <b>500</b> wins.</span></li>
     </ul>
     <div class="btn-row"><button type="button" class="btn btn-gold" id="rulesCloseBtn">Got it</button></div>
   </div>
@@ -556,11 +551,10 @@
 <div class="overlay hidden" id="installModal" role="dialog" aria-modal="true" aria-label="Install the app">
   <div class="modal">
     <h2>Install UNO Game</h2>
-    <p id="installStatus">Add UNO to your home screen — it opens full-screen like a native app, no app store needed.</p>
+    <p id="installStatus">Add it to your home screen.</p>
     <ul class="rules-list" style="margin-top:.8rem;">
-      <li><span class="dot" style="background:var(--green)">A</span><span><b>Android (Chrome):</b> tap the ⋮ menu → <b>“Install app”</b> or “Add to Home screen”, then confirm. It installs just like an APK.</span></li>
-      <li><span class="dot" style="background:var(--blue)">i</span><span><b>iPhone (Safari):</b> tap the Share button → <b>“Add to Home Screen”</b> → Add.</span></li>
-      <li><span class="dot" style="background:var(--red)">D</span><span><b>Desktop (Chrome / Edge):</b> click the install icon in the address bar, or use the Install button here when your browser offers it.</span></li>
+      <li><span class="dot" style="background:var(--green)">A</span><span><b>Android:</b> Chrome ⋮ menu → <b>Install app</b>.</span></li>
+      <li><span class="dot" style="background:var(--blue)">i</span><span><b>iPhone:</b> Share → <b>Add to Home Screen</b>.</span></li>
     </ul>
     <div class="btn-row">
       <button type="button" class="btn btn-gold" id="installNowBtn">Install now</button>
@@ -572,7 +566,7 @@
 <div class="overlay hidden" id="roomLobby" role="dialog" aria-modal="true" aria-label="Room lobby">
   <div class="modal">
     <h2 class="center-text">Room lobby</h2>
-    <p class="center-text" id="lobbySub">Share this code with your friends — they join from their own device with <b>Online Room → Join room</b>.</p>
+    <p class="center-text" id="lobbySub">Share this code to invite friends.</p>
     <div class="room-code-big" id="lobbyCode">------</div>
     <div class="btn-row" style="margin-top:0;">
       <button type="button" class="btn btn-gold" id="copyCodeBtn">Copy room code</button>
@@ -734,8 +728,8 @@ function syncSetup(){
     hc.value = setup.humans; $("humanCountVal").textContent = setup.humans;
     var bots = setup.total - setup.humans;
     $("botFillNote").textContent = bots>0
-      ? bots+" bot"+(bots>1?"s":"")+" will fill the remaining seat"+(bots>1?"s":"")+" — mix friends and bots at one table."
-      : "All "+setup.total+" seats are humans on this device — no bots.";
+      ? bots+" bot"+(bots>1?"s":"")+" fill the rest."
+      : "No bots — all humans.";
   }
   renderNameInputs();
 }
@@ -865,6 +859,7 @@ function renderOpponents(){
     var thinking = (idx===S.current && p.isBot && !S.over) ? '<span class="thinking">···</span>' : "";
     d.innerHTML='<span class="avatar" style="background:hsl('+p.hue+',62%,42%)">'+esc(p.name.charAt(0).toUpperCase())+'</span>'+
       '<span class="oname">'+esc(p.name)+(p.isBot?" · Bot":"")+'</span>'+
+      '<span class="opp-backs" title="Cards face-down"><span class="mini-back">UNO</span></span>'+
       '<span class="ocount"><b>'+p.hand.length+'</b> card'+(p.hand.length===1?"":"s")+'</span>'+unoTag+thinking;
     wrap.appendChild(d);
   });
@@ -999,7 +994,7 @@ $("catchBtn").addEventListener("click", function(){
 var colorCb=null;
 function openColorPicker(player, cb){
   colorCb=cb; S.busy=true;
-  $("colorModalText").textContent = player.name+", your Wild sets the colour everyone must follow.";
+  $("colorModalText").textContent = "Pick a colour.";
   $("colorModal").classList.remove("hidden"); renderAll();
 }
 document.querySelectorAll(".color-pick").forEach(function(btn){
@@ -1026,7 +1021,7 @@ function beginTurnWithPassCheck(){
     $("passAvatar").style.background="hsl("+cur.hue+",62%,42%)";
     $("passAvatar").textContent=cur.name.charAt(0).toUpperCase();
     $("passTitle").textContent="Pass to "+cur.name;
-    $("passText").textContent="Hand the device to "+cur.name+". Your cards stay hidden until you're ready.";
+    $("passText").textContent="Hand the device to "+cur.name+".";
     $("passOverlay").classList.remove("hidden");
     return;
   }
@@ -1236,10 +1231,15 @@ function humanDraw(){
   var drawn=drawCards(p,1); S.hasDrawn=true; sndDraw();
   if(drawn.length===0){ log("No cards left to draw."); advance(1); return; }
   var dc=drawn[0]; S.drawnCardId=dc.id;
+  // Privacy: the shared log only ever says a card was drawn — never which
+  // card, and never whether it can be played. That hint is shown only on
+  // the drawer's own screen (toast below / the green outline on their own
+  // hand), so opponents learn nothing about the drawn card.
   if(canPlayOn(dc, topCard(), S.currentColor)){
-    log(p.name+" draws a card — and it can be played! Tap it to play, or pass.");
+    log(p.name+" drew a card.");
+    toast("Your drawn card can be played!");
   } else {
-    log(p.name+" draws a card — it can't be played, turn passes.");
+    log(p.name+" drew a card.");
     renderAll();
     S.busy=true;
     setTimeout(function(){ S.busy=false; advance(1); }, 900);
@@ -1270,11 +1270,11 @@ function botTakeTurn(){
   if(options.length===0){
     var drawn=drawCards(p,1); S.hasDrawn=true; sndDraw();
     if(drawn.length && canPlayOn(drawn[0], top, S.currentColor)){
-      log(p.name+" draws a card and can play it.");
+      log(p.name+" drew a card.");
       renderAll();
       setTimeout(function(){ botPlayCard(idx, drawn[0]); }, 650);
     } else {
-      log(p.name+" draws a card — no play, turn passes.");
+      log(p.name+" drew a card.");
       renderAll();
       setTimeout(function(){ advance(1); }, 650);
     }
@@ -1391,7 +1391,7 @@ $("soundBtn").addEventListener("click", function(){ soundOn=!soundOn; renderSoun
 /* Install (PWA) */
 var deferredPrompt=null;
 try{
-  var manifest={ name:"UNO Game — Play with Friends & Bots", short_name:"UNO Game", start_url:".", scope:".", display:"standalone", background_color:"#07130d", theme_color:"#0a5c36", description:"Classic UNO: solo vs bots or pass & play with friends, 2–14 players, official rules." };
+  var manifest={ name:"UNO Game — Play with Friends & Bots", short_name:"UNO Game", start_url:".", scope:".", display:"standalone", background_color:"#8ecfff", theme_color:"#8ecfff", description:"Classic UNO: solo vs bots or pass & play with friends, 2–14 players, official rules." };
   var mblob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
   var mlink=document.createElement("link"); mlink.rel="manifest"; mlink.href=URL.createObjectURL(mblob);
   document.head.appendChild(mlink);
@@ -1619,11 +1619,14 @@ function hostRemoteDraw(idx){
   var drawn=drawCards(p,1); S.hasDrawn=true; sndDraw();
   if(drawn.length===0){ log("No cards left to draw."); advance(1); return; }
   var dc=drawn[0]; S.drawnCardId=dc.id;
+  // Privacy: broadcast log stays generic ("drew a card") for everyone.
+  // Whether the drawn card is playable is only visible to that player,
+  // via hasDrawnForMe / drawnCardIdForMe in their own snapshot.
   if(canPlayOn(dc, topCard(), S.currentColor)){
-    log(p.name+" draws a card — and it can be played!");
+    log(p.name+" drew a card.");
     renderAll();
   } else {
-    log(p.name+" draws a card — it can't be played, turn passes.");
+    log(p.name+" drew a card.");
     renderAll();
     S.busy=true;
     setTimeout(function(){ S.busy=false; advance(1); }, 900);
@@ -1634,8 +1637,8 @@ function hostRemoteDraw(idx){
 function openLobby(){
   $("lobbyCode").textContent=R.code||"------";
   $("lobbySub").innerHTML = R.isHost
-    ? "Share this code with your friends — they join from their own device with <b>Online Room → Join room</b>."
-    : "You're in! Your cards will appear here once the host starts — only you can see your hand.";
+    ? "Share this code to invite friends."
+    : "You're in — waiting for the host to start.";
   $("lobbyStartBtn").classList.toggle("hidden", !R.isHost);
   $("lobbyWaiting").classList.toggle("hidden", R.isHost);
   $("roomLobby").classList.remove("hidden");
@@ -1659,9 +1662,9 @@ function renderLobby(){
   var bots=Math.max(0, setup.total-humans);
   $("lobbyNote").textContent = R.isHost
     ? (humans<2
-        ? "Waiting for at least one friend to join with the code… Table size is set to "+setup.total+" players — bots will fill any empty seats when you start."
-        : humans+" player"+(humans>1?"s":"")+" in the room."+(bots>0?" "+bots+" bot"+(bots>1?"s":"")+" will fill the table to "+setup.total+"." :"")+" Ready when you are!")
-    : humans+" player"+(humans>1?"s":"")+" in the room · table size "+setup.total+".";
+        ? "Waiting for a friend to join…"
+        : humans+" in the room."+(bots>0?" "+bots+" bot"+(bots>1?"s":"")+" fill the rest." :""))
+    : humans+" in the room.";
   if(R.isHost) $("lobbyStartBtn").disabled = humans<2;
 }
 function broadcastLobby(){
@@ -1874,12 +1877,12 @@ function applySnapshot(snap){
   S.players=snap.players.map(function(pl, i){
     var hand;
     if(i===snap.myIdx) hand=snap.myHand;
-    else { hand=[]; for(var j=0;j<pl.count;j++) hand.push({ id:-100000-i*1000-j, color:"wild", type:"wild", value:null }); }
+    else { hand=[]; for(var j=0;j<pl.count;j++) hand.push({ id:-100000-i*1000-j, color:"back", type:"back", value:null }); }
     return { name:pl.name, isBot:pl.isBot, hand:hand, score:pl.score, hue:pl.hue };
   });
   var top=snap.top;
   S.discardPile=[top];
-  S.drawPile=[]; for(var d=0;d<snap.deckCount;d++) S.drawPile.push({ id:-200000-d, color:"wild", type:"wild", value:null });
+  S.drawPile=[]; for(var d=0;d<snap.deckCount;d++) S.drawPile.push({ id:-200000-d, color:"back", type:"back", value:null });
   S.currentColor=snap.currentColor; S.direction=snap.direction; S.current=snap.current;
   S.round=snap.round; S.over=snap.over; S.busy=false; S.pendingWD4=null;
   S.hasDrawn=!!snap.hasDrawnForMe; S.drawnCardId=snap.drawnCardIdForMe;

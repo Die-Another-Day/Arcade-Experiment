@@ -42,6 +42,7 @@ const STATIC_GAMES: Record<string, { title: string; src: string }> = {
   'yaaddasht': { title: 'YAADDASHT', src: '/yaaddasht/' },
   'pehchan-kaun': { title: 'PEHCHAN KAUN', src: '/pehchan-kaun/' },
   'bus-yatra': { title: 'BUS YATRA', src: '/bus-yatra/' },
+  'uno': { title: 'UNO', src: '/uno/' },
 }
 
 export function generateStaticParams() {

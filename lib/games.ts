@@ -36,6 +36,19 @@ export const GAMES: Game[] = [
     url: '/play/bus-yatra',
   },
   {
+    id: 'uno',
+    title: 'UNO',
+    tagline: 'The classic 108-card UNO game with official rules. Play solo against bots, pass-and-play with friends, or open an online room — create a room, share the code, and friends join from their own devices. 2 to 14 players.',
+    color: '#E01E26',
+    shape: 'circle',
+    tags: ['CARDS', 'MULTIPLAYER', 'CLASSIC'],
+    players: '2-14 PLAYERS',
+    mood: 'Classic cards, live rooms',
+    status: 'LIVE',
+    progress: 100,
+    url: '/play/uno',
+  },
+  {
     id: 'jhatka',
     title: 'JHATKA',
     tagline:
@@ -308,6 +321,18 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Earn coins from fares and unlock new buses in the garage.',
     ],
     screenshots: ['/games/bus-yatra/shot-1.png', '/games/bus-yatra/shot-2.png'],
+  },
+  uno: {
+    description:
+      'UNO is the classic card game, now on Arqadex with the official 108-card deck and official rules. Play solo against bots, pass-and-play with friends on one phone, or open an online room: create a room, share the 6-letter code, and friends join from their own devices. 2 to 14 players, with Skip, Reverse, Draw Two, Wild and Wild Draw Four, UNO calls and scoring to 500. No downloads, no accounts — just play.',
+    howTo: [
+      'Pick Solo vs Bots, Pass & Play, or Online Room.',
+      'Online Room: tap Create room, share the 6-letter code with friends, and they join from their own device.',
+      'On your turn, play a card that matches the top card by colour, number or symbol — or play a Wild.',
+      'Down to one card? Call UNO, or pick up 2 cards if someone catches you.',
+      'First to empty your hand wins the round. Points are scored from the cards left in everyone else\'s hands.',
+    ],
+    screenshots: [],
   },
   jhatka: {
     description:

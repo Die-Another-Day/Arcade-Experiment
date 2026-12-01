@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>Terra Claim — Claim the Whole Earth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,23 +11,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
-    color-scheme: dark;
-    --bp-deep:#071f38;
-    --bp:#0a2c4c;
-    --bp-panel:rgba(6,29,52,.86);
-    --bp-line:#2e6da3;
-    --bp-line-soft:rgba(94,168,222,.35);
-    --ink:#eaf6ff;
-    --ink-dim:#a8cbe8;
-    --accent:#ffc531;
-    --accent-ink:#231a00;
-    --danger:#ff5d73;
-    --good:#38e1c6;
+    color-scheme: light;
+    --paper:#f7f1e1;
+    --panel:rgba(255,252,243,.94);
+    --line:#cdbb92;
+    --line-soft:rgba(163,138,92,.38);
+    --ink:#2f2b21;
+    --ink-dim:#857856;
+    --accent:#e4572e;
+    --accent-ink:#fff7ea;
+    --danger:#d64550;
+    --good:#2a9d8f;
+    --sea:#a8c9bd;
   }
   *{ box-sizing:border-box; }
   html,body{ height:100%; }
   body{
-    margin:0; background:var(--bp-deep); color:var(--ink);
+    margin:0; background:#e7dcc0; color:var(--ink);
     font-family:"IBM Plex Mono", ui-monospace, monospace;
     overflow:hidden; overscroll-behavior:none;
     -webkit-user-select:none; user-select:none;
@@ -35,15 +35,15 @@
   }
   button{ font-family:inherit; min-height:44px; cursor:pointer; }
 
-  #game{ position:fixed; inset:0; display:block; touch-action:none; background:var(--bp); }
+  #game{ position:fixed; inset:0; display:block; touch-action:none; background:var(--sea); }
 
   /* ---------- HUD ---------- */
   .hud{ position:fixed; z-index:5; pointer-events:none; }
   #hudStats{ top:calc(10px + env(safe-area-inset-top)); left:12px; display:flex; gap:8px; flex-wrap:wrap; }
   .chip{
-    background:var(--bp-panel); border:1px solid var(--bp-line);
-    padding:7px 12px; border-radius:6px; backdrop-filter:blur(4px);
-    line-height:1.25;
+    background:var(--panel); border:1px solid var(--line);
+    padding:7px 12px; border-radius:6px;
+    line-height:1.25; box-shadow:0 2px 8px rgba(90,70,30,.14);
   }
   .chip .lbl{ font-size:10px; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase; }
   .chip .val{ font-family:"Chakra Petch",sans-serif; font-size:20px; font-weight:700; }
@@ -52,17 +52,17 @@
 
   #hudBtns{ top:calc(10px + env(safe-area-inset-top)); right:12px; display:flex; gap:8px; pointer-events:auto; }
   .icon-btn{
-    width:44px; height:44px; border-radius:6px; border:1px solid var(--bp-line);
-    background:var(--bp-panel); color:var(--ink); font-size:18px; display:grid; place-items:center;
-    backdrop-filter:blur(4px);
+    width:44px; height:44px; border-radius:6px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:18px; display:grid; place-items:center;
+    box-shadow:0 2px 8px rgba(90,70,30,.14);
   }
   .icon-btn:active{ transform:scale(.94); }
 
   /* ---------- Leaderboard ---------- */
   #board{
     top:calc(66px + env(safe-area-inset-top)); right:12px; width:196px;
-    background:var(--bp-panel); border:1px solid var(--bp-line); border-radius:6px;
-    padding:10px 12px; backdrop-filter:blur(4px);
+    background:var(--panel); border:1px solid var(--line); border-radius:6px;
+    padding:10px 12px; box-shadow:0 2px 8px rgba(90,70,30,.14);
   }
   #board h3{
     margin:0 0 8px; font-family:"Chakra Petch",sans-serif; font-size:12px;
@@ -81,8 +81,8 @@
   /* ---------- Minimap ---------- */
   #miniWrap{
     left:12px; bottom:calc(12px + env(safe-area-inset-bottom));
-    background:var(--bp-panel); border:1px solid var(--bp-line); border-radius:6px; padding:6px;
-    backdrop-filter:blur(4px);
+    background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px;
+    box-shadow:0 2px 8px rgba(90,70,30,.14);
   }
   #miniWrap .lbl{ font-size:9.5px; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase; margin:0 0 4px 2px; }
   #mini{ display:block; width:172px; height:110px; }
@@ -93,8 +93,9 @@
     display:flex; flex-direction:column; align-items:center; gap:6px; width:max-content; max-width:92vw;
   }
   .feed-item{
-    background:var(--bp-panel); border:1px solid var(--bp-line); border-radius:999px;
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
     padding:6px 14px; font-size:12.5px; animation:feedIn .25s ease-out; white-space:nowrap;
+    box-shadow:0 2px 8px rgba(90,70,30,.14);
   }
   .feed-item b{ color:var(--accent); }
   @keyframes feedIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
@@ -103,14 +104,14 @@
   #claimPop{
     left:50%; top:22%; transform:translateX(-50%);
     font-family:"Chakra Petch",sans-serif; font-weight:700; font-size:30px; color:var(--accent);
-    text-shadow:0 2px 14px rgba(0,0,0,.55); opacity:0;
+    text-shadow:0 1px 0 rgba(255,252,243,.9), 0 2px 14px rgba(255,252,243,.7); opacity:0;
   }
   #claimPop.show{ animation:pop 1s ease-out; }
   @keyframes pop{ 0%{opacity:0; transform:translateX(-50%) scale(.8);} 18%{opacity:1; transform:translateX(-50%) scale(1.06);} 30%{transform:translateX(-50%) scale(1);} 75%{opacity:1;} 100%{opacity:0;} }
 
   #dangerVignette{
     position:fixed; inset:0; z-index:4; pointer-events:none; opacity:0; transition:opacity .25s;
-    box-shadow:inset 0 0 90px 30px rgba(255,45,80,.5);
+    box-shadow:inset 0 0 90px 30px rgba(214,69,80,.45);
   }
   #dangerVignette.on{ opacity:1; }
 
@@ -121,10 +122,10 @@
     pointer-events:auto;
   }
   #dpad button{
-    border:1px solid var(--bp-line); background:var(--bp-panel); color:var(--ink);
-    border-radius:10px; font-size:20px; min-height:52px; backdrop-filter:blur(4px);
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    border-radius:10px; font-size:20px; min-height:52px; box-shadow:0 2px 8px rgba(90,70,30,.14);
   }
-  #dpad button:active{ background:var(--bp-line); }
+  #dpad button:active{ background:var(--line); }
   #dpad .up{ grid-area:1/2; } #dpad .left{ grid-area:2/1; } #dpad .right{ grid-area:2/3; } #dpad .down{ grid-area:3/2; }
   @media (pointer:coarse){ #dpad{ display:grid; } #miniWrap{ bottom:calc(196px + env(safe-area-inset-bottom)); } #feed{ bottom:calc(300px + env(safe-area-inset-bottom)); } }
   @media (max-width:560px){
@@ -139,22 +140,22 @@
   /* ---------- Overlays ---------- */
   .overlay{
     position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
-    padding:18px; background:rgba(4,20,38,.72); backdrop-filter:blur(3px);
+    padding:18px; background:rgba(66,54,28,.5); backdrop-filter:blur(3px);
   }
   .overlay.hidden{ display:none; }
   .card{
     width:min(520px,100%); max-height:92dvh; overflow:auto;
-    background:linear-gradient(180deg,#0d3358,#081f38);
-    border:1px solid var(--bp-line); border-radius:12px; padding:26px 26px 22px;
-    box-shadow:0 24px 60px rgba(0,0,0,.5);
+    background:linear-gradient(180deg,#fffaf0,#f6ecd4);
+    border:1px solid var(--line); border-radius:12px; padding:26px 26px 22px;
+    box-shadow:0 24px 60px rgba(60,45,15,.35);
     background-image:
-      linear-gradient(rgba(94,168,222,.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(94,168,222,.07) 1px, transparent 1px);
+      linear-gradient(rgba(163,138,92,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(163,138,92,.07) 1px, transparent 1px);
     background-size:26px 26px;
   }
   .card .tag{
     display:inline-block; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase;
-    color:var(--good); border:1px solid rgba(56,225,198,.5); border-radius:999px; padding:4px 10px; margin-bottom:14px;
+    color:var(--good); border:1px solid rgba(42,157,143,.55); border-radius:999px; padding:4px 10px; margin-bottom:14px;
   }
   .card h1{
     font-family:"Chakra Petch",sans-serif; font-size:clamp(38px,9vw,54px); line-height:.98;
@@ -164,28 +165,28 @@
   .card h2{ font-family:"Chakra Petch",sans-serif; font-size:clamp(28px,7vw,38px); margin:0 0 6px; }
   .card p{ color:var(--ink-dim); font-size:14px; line-height:1.55; margin:8px 0; }
   .rules{ margin:14px 0 4px; padding:0; list-style:none; }
-  .rules li{ display:flex; gap:10px; padding:7px 0; font-size:13.5px; line-height:1.45; border-top:1px dashed var(--bp-line-soft); }
+  .rules li{ display:flex; gap:10px; padding:7px 0; font-size:13.5px; line-height:1.45; border-top:1px dashed var(--line-soft); }
   .rules li:first-child{ border-top:none; }
   .rules .n{
-    flex:none; width:22px; height:22px; border-radius:6px; background:var(--bp-line);
-    display:grid; place-items:center; font-size:12px; font-weight:600; color:#fff; margin-top:1px;
+    flex:none; width:22px; height:22px; border-radius:6px; background:var(--accent);
+    display:grid; place-items:center; font-size:12px; font-weight:600; color:#fff7ea; margin-top:1px;
   }
-  .mapfig{ margin:16px 0 4px; border:1px solid var(--bp-line-soft); border-radius:8px; overflow:hidden; }
+  .mapfig{ margin:16px 0 4px; border:1px solid var(--line-soft); border-radius:8px; overflow:hidden; }
   .mapfig svg{ display:block; width:100%; height:auto; }
   .big-btn{
     width:100%; margin-top:18px; border:none; border-radius:8px; padding:6px 18px;
     background:var(--accent); color:var(--accent-ink);
     font-family:"Chakra Petch",sans-serif; font-size:19px; font-weight:700; letter-spacing:.04em;
-    box-shadow:0 8px 24px rgba(255,197,49,.28);
+    box-shadow:0 8px 24px rgba(228,87,46,.3);
   }
   .big-btn:active{ transform:scale(.98); }
   .ghost-btn{
-    width:100%; margin-top:10px; border:1px solid var(--bp-line); border-radius:8px; padding:6px 18px;
+    width:100%; margin-top:10px; border:1px solid var(--line); border-radius:8px; padding:6px 18px;
     background:transparent; color:var(--ink); font-family:"Chakra Petch",sans-serif; font-size:15px; font-weight:600;
   }
   .ctrl-hint{ text-align:center; font-size:11.5px; color:var(--ink-dim); margin-top:12px; letter-spacing:.05em; }
   .statgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 4px; }
-  .statgrid .st{ border:1px solid var(--bp-line-soft); border-radius:8px; padding:12px 14px; background:rgba(6,29,52,.5); }
+  .statgrid .st{ border:1px solid var(--line-soft); border-radius:8px; padding:12px 14px; background:rgba(255,252,243,.6); }
   .statgrid .st .l{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); }
   .statgrid .st .v{ font-family:"Chakra Petch",sans-serif; font-size:26px; font-weight:700; margin-top:2px; }
   #deathReason{ color:var(--danger); font-weight:600; }
@@ -237,11 +238,11 @@
   <div class="card">
     <span class="tag">Territory strategy · One planet</span>
     <h1>TERRA<br /><span>CLAIM</span></h1>
-    <p>The whole Earth is one blueprint — every continent unclaimed. Paint it your colour before six rivals paint it theirs.</p>
+    <p>The whole Earth is one atlas — every continent unclaimed. Paint it your colour before six rivals paint it theirs.</p>
     <div class="mapfig" aria-hidden="true">
-      <svg viewBox="0 0 1000 560" role="img" aria-label="Blueprint outline of the world map">
-        <rect width="1000" height="560" fill="#0a2c4c"/>
-        <g fill="rgba(94,168,222,.10)" stroke="#7fd4ff" stroke-width="2.5" stroke-linejoin="round">
+      <svg viewBox="0 0 1000 560" role="img" aria-label="Outline of the world map">
+        <rect width="1000" height="560" fill="#a8c9bd"/>
+        <g fill="#f3e9cf" stroke="#8a7a52" stroke-width="2.5" stroke-linejoin="round">
           <polygon points="70,120 150,80 240,70 300,95 330,120 305,150 285,140 300,175 265,205 245,185 235,225 255,255 225,275 205,235 175,215 150,235 130,195 95,180 60,150"/>
           <polygon points="330,60 385,45 410,75 375,105 335,95"/>
           <polygon points="255,300 300,285 335,320 330,385 305,455 275,485 255,430 240,360 238,320"/>
@@ -252,19 +253,19 @@
           <polygon points="840,270 875,265 885,282 855,290"/>
           <polygon points="800,330 870,315 920,340 905,395 855,415 805,395 785,360"/>
         </g>
-        <g stroke="rgba(127,212,255,.4)" stroke-width="1" stroke-dasharray="6 6">
+        <g stroke="rgba(255,252,243,.45)" stroke-width="1" stroke-dasharray="6 6">
           <line x1="0" y1="280" x2="1000" y2="280"/>
           <line x1="500" y1="0" x2="500" y2="560"/>
         </g>
       </svg>
     </div>
     <ul class="rules">
-      <li><span class="n">1</span><span>Leave your land to draw a trail — loop back home to claim everything inside the loop.</span></li>
+      <li><span class="n">1</span><span>Steer in any direction — leave your land to draw a trail, loop back home to claim everything inside the loop.</span></li>
       <li><span class="n">2</span><span>Your trail is exposed out there. A rival crossing it wipes you out — and you can do the same to them.</span></li>
       <li><span class="n">3</span><span>First to paint <b>50% of Earth</b> wins the planet.</span></li>
     </ul>
     <button class="big-btn" id="playBtn">▶&nbsp; Start claiming</button>
-    <p class="ctrl-hint">WASD / Arrow keys · Swipe or D-pad on phone</p>
+    <p class="ctrl-hint">WASD / Arrow keys · Drag, swipe or D-pad on phone</p>
   </div>
 </div>
 
@@ -311,14 +312,21 @@
 
 <script>
 "use strict";
-/* ================= Terra Claim — territory engine ================= */
+/* ================= Terra Claim — smooth-steering territory engine ================= */
 var COLS = 110, ROWS = 70, TOTAL = COLS * ROWS;
-var TICK_MS = 118;
 
 var canvas = document.getElementById('game');
 var ctx = canvas.getContext('2d');
 var mini = document.getElementById('mini');
 var miniCtx = mini.getContext('2d');
+
+/* territory is rasterised at 2x grid resolution and drawn with smoothing on,
+   so borders melt into wavy, country-like coastlines instead of square blocks */
+var TSCALE = 2;
+var terrCanvas = document.createElement('canvas');
+terrCanvas.width = COLS * TSCALE; terrCanvas.height = ROWS * TSCALE;
+var terrCtx = terrCanvas.getContext('2d');
+var terrDirty = true;
 
 var owner = new Int16Array(TOTAL);      // -1 empty, else entity id
 var trailAt = new Int16Array(TOTAL);    // -1 none, else entity id
@@ -326,7 +334,7 @@ function idx(x, y){ return y * COLS + x; }
 function inBounds(x, y){ return x >= 0 && y >= 0 && x < COLS && y < ROWS; }
 owner.fill(-1); trailAt.fill(-1);
 
-/* Blueprint world map — simplified continent outlines, normalised 1000x560 */
+/* Atlas world map — simplified continent outlines, normalised 1000x560 */
 var CONTINENTS = [
   [70,120, 150,80, 240,70, 300,95, 330,120, 305,150, 285,140, 300,175, 265,205, 245,185, 235,225, 255,255, 225,275, 205,235, 175,215, 150,235, 130,195, 95,180, 60,150],
   [330,60, 385,45, 410,75, 375,105, 335,95],
@@ -347,21 +355,20 @@ var REGION_LABELS = [
 ];
 
 var ROSTER = [
-  { name: "You",    color: "#ffc531", trail: "#ffe08a" },
-  { name: "Atlas",  color: "#ff5d73", trail: "#ff9dab" },
-  { name: "Nova",   color: "#38e1c6", trail: "#8ff0dd" },
-  { name: "Orbit",  color: "#4db2ff", trail: "#9fd4ff" },
-  { name: "Vega",   color: "#7ee081", trail: "#b5efb7" },
-  { name: "Kairo",  color: "#c792ff", trail: "#e0c2ff" },
-  { name: "Zephyr", color: "#ff8a5c", trail: "#ffbfa3" }
+  { name: "You",    color: "#ff7b33", trail: "#ffb27a" },
+  { name: "Atlas",  color: "#e63946", trail: "#f28b96" },
+  { name: "Nova",   color: "#06b795", trail: "#63dcc2" },
+  { name: "Orbit",  color: "#4361ee", trail: "#93a7f5" },
+  { name: "Vega",   color: "#74b816", trail: "#b2dd7e" },
+  { name: "Kairo",  color: "#9b5de5", trail: "#c9a7f5" },
+  { name: "Zephyr", color: "#f72585", trail: "#fa8ec0" }
 ];
-var DIRS = [ {x:1,y:0}, {x:-1,y:0}, {x:0,y:1}, {x:0,y:-1} ];
 
 var entities = [];
 var counts = [];
 var state = "menu";           // menu | playing | paused | over | won
-var startTime = 0, elapsedBefore = 0, lastTickAt = 0, tickAcc = 0;
-var bestCov = 0, wonOnce = false, miniTimer = 0;
+var elapsedMs = 0, bestCov = 0, wonOnce = false;
+var hudTimer = 0, miniTimer = 0;
 var camX = 0, camY = 0;
 var soundOn = true, audioCtx = null;
 
@@ -370,51 +377,68 @@ function makeEntity(id){
   return {
     id: id, name: r.name, color: r.color, trailColor: r.trail,
     isPlayer: id === 0,
-    gx: 0, gy: 0, pgx: 0, pgy: 0,
-    dir: { x: 1, y: 0 }, want: { x: 1, y: 0 },
+    px: 0, py: 0, cx: 0, cy: 0, cell: -1,
+    ang: 0, wantAng: 0,
+    speed: id === 0 ? 8.6 : 7.9 + Math.random() * 0.9,       // cells per second
+    turn: id === 0 ? 4.4 : 3.5 + Math.random() * 0.9,        // radians per second
     trail: [], alive: false, kills: 0,
-    respawnAt: 0, outTicks: 0, inTicks: 0,
+    respawnAt: 0, outTime: 0, nextPlan: 0, nextWander: 0, wanderAng: 0,
     maxTrail: 20 + Math.floor(Math.random() * 16),
-    maxOut: 34 + Math.floor(Math.random() * 30)
+    maxOut: 4.5 + Math.random() * 3.5                        // seconds outside before heading home
   };
 }
 
 function findSpawn(){
   for (var tries = 0; tries < 300; tries++){
-    var cx = 4 + Math.floor(Math.random() * (COLS - 8));
-    var cy = 4 + Math.floor(Math.random() * (ROWS - 8));
+    var cx = 5 + Math.floor(Math.random() * (COLS - 10));
+    var cy = 5 + Math.floor(Math.random() * (ROWS - 10));
     var ok = true;
-    for (var y = cy - 4; y <= cy + 4 && ok; y++)
-      for (var x = cx - 4; x <= cx + 4 && ok; x++){
+    for (var y = cy - 5; y <= cy + 5 && ok; y++)
+      for (var x = cx - 5; x <= cx + 5 && ok; x++){
         if (!inBounds(x, y) || owner[idx(x, y)] !== -1 || trailAt[idx(x, y)] !== -1) ok = false;
       }
     for (var i = 0; i < entities.length && ok; i++){
       var e = entities[i];
-      if (e.alive && Math.abs(e.gx - cx) + Math.abs(e.gy - cy) < 16) ok = false;
+      if (e.alive && Math.abs(e.cx - cx) + Math.abs(e.cy - cy) < 17) ok = false;
     }
     if (ok) return { x: cx, y: cy };
   }
   return null;
 }
 
+/* starting land is an amoeba blob, never a square: radius wobbles with angle */
+function paintBlob(e, cx, cy){
+  var ph1 = Math.random() * 6.283, ph2 = Math.random() * 6.283;
+  for (var y = cy - 4; y <= cy + 4; y++)
+    for (var x = cx - 4; x <= cx + 4; x++){
+      if (!inBounds(x, y)) continue;
+      var dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+      if (d < 0.01){ owner[idx(x, y)] = e.id; continue; }
+      var th = Math.atan2(dy, dx);
+      var r = 2.55 + 0.5 * Math.sin(3 * th + ph1) + 0.35 * Math.sin(5 * th + ph2);
+      if (d <= r) owner[idx(x, y)] = e.id;
+    }
+}
+
 function spawnEntity(e){
   var s = findSpawn();
   if (!s) { e.respawnAt = performance.now() + 1500; return; }
-  e.gx = e.pgx = s.x; e.gy = e.pgy = s.y;
-  e.dir = DIRS[Math.floor(Math.random() * 4)];
-  e.want = { x: e.dir.x, y: e.dir.y };
-  e.trail = []; e.outTicks = 0; e.inTicks = 0; e.alive = true;
+  e.px = s.x + 0.5; e.py = s.y + 0.5;
+  e.cx = s.x; e.cy = s.y; e.cell = idx(s.x, s.y);
+  e.ang = e.wantAng = e.wanderAng = Math.random() * Math.PI * 2;
+  e.trail = []; e.outTime = 0; e.alive = true;
+  e.nextPlan = 0; e.nextWander = 0;
   e.maxTrail = 20 + Math.floor(Math.random() * 16);
-  e.maxOut = 34 + Math.floor(Math.random() * 30);
-  for (var y = s.y - 2; y <= s.y + 2; y++)
-    for (var x = s.x - 2; x <= s.x + 2; x++)
-      if (inBounds(x, y)) owner[idx(x, y)] = e.id;
+  e.maxOut = 4.5 + Math.random() * 3.5;
+  paintBlob(e, s.x, s.y);
+  terrDirty = true;
 }
 
 function clearEntity(e){
   for (var i = 0; i < TOTAL; i++) if (owner[i] === e.id) owner[i] = -1;
   for (var j = 0; j < e.trail.length; j++) trailAt[e.trail[j]] = -1;
   e.trail = [];
+  terrDirty = true;
 }
 
 function resetMatch(){
@@ -422,10 +446,10 @@ function resetMatch(){
   entities = ROSTER.map(function(_, i){ return makeEntity(i); });
   for (var i = 0; i < entities.length; i++) spawnEntity(entities[i]);
   recount();
-  bestCov = 0; wonOnce = false; elapsedBefore = 0;
-  startTime = performance.now(); lastTickAt = performance.now(); tickAcc = 0;
+  bestCov = 0; wonOnce = false; elapsedMs = 0;
+  terrDirty = true;
   document.getElementById('feed').innerHTML = "";
-  updateHUD(true);
+  updateHUD();
 }
 
 /* ---------- flood-fill claim ---------- */
@@ -449,6 +473,7 @@ function claimArea(e){
     if (cy < ROWS - 1 && owner[c + COLS] !== e.id) push(c + COLS);
   }
   for (i = 0; i < TOTAL; i++) if (owner[i] !== e.id && !seen[i]) owner[i] = e.id;
+  terrDirty = true;
 }
 
 /* ---------- BFS distance fields for bot navigation ---------- */
@@ -467,65 +492,86 @@ function bfsFrom(isSource, passable){
     }
   }
 }
-function dirToward(e, useDist){
-  var best = null, bestD = Infinity;
-  for (var k = 0; k < 4; k++){
-    var d = DIRS[k];
-    if (d.x === -e.dir.x && d.y === -e.dir.y && e.trail.length) continue;
-    var nx = e.gx + d.x, ny = e.gy + d.y;
-    if (!inBounds(nx, ny)) continue;
-    var ni = idx(nx, ny);
-    if (trailAt[ni] === e.id) continue;
-    var dd = useDist(ni);
-    if (dd >= 0 && dd < bestD){ bestD = dd; best = d; }
+/* sample headings around the bot and pick the one whose probe cell scores best */
+function steerByField(e, scoreFn){
+  var bestA = null, bestS = Infinity;
+  for (var k = 0; k < 12; k++){
+    var a = k * Math.PI / 6;
+    var qx = e.px + Math.cos(a) * 1.35, qy = e.py + Math.sin(a) * 1.35;
+    var cx = Math.floor(qx), cy = Math.floor(qy);
+    if (!inBounds(cx, cy)) continue;
+    var s = scoreFn(idx(cx, cy));
+    if (s === null || s === undefined) continue;
+    /* slight preference for continuing roughly straight */
+    var da = Math.abs(((a - e.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    s += da * 0.35;
+    if (s < bestS){ bestS = s; bestA = a; }
   }
-  return best;
-}
-function isSafeCell(e, x, y){
-  if (!inBounds(x, y)) return false;
-  return trailAt[idx(x, y)] !== e.id;
-}
-function pickSafeDir(e){
-  var options = [];
-  for (var k = 0; k < 4; k++){
-    var d = DIRS[k];
-    if (d.x === -e.dir.x && d.y === -e.dir.y && e.trail.length) continue;
-    if (isSafeCell(e, e.gx + d.x, e.gy + d.y)) options.push(d);
-  }
-  if (!options.length) return null;
-  return options[Math.floor(Math.random() * options.length)];
+  if (bestA !== null) e.wantAng = bestA;
+  return bestA !== null;
 }
 
-function botThink(e){
-  var here = idx(e.gx, e.gy);
-  var onHome = owner[here] === e.id;
-  var d;
+function botPlan(e, now){
+  var onHome = owner[e.cell] === e.id;
   if (onHome){
-    e.inTicks++; e.outTicks = 0;
-    /* head for the nearest open ground */
+    e.outTime = 0;
+    /* head for the nearest frontier of my own land, then step out */
     bfsFrom(function(i){ return owner[i] !== e.id; }, function(i){ return owner[i] === e.id; });
-    d = dirToward(e, function(ni){ return owner[ni] === e.id ? distF[ni] : 0; });
-    if (d && (e.inTicks > 3 || Math.random() < 0.6)) e.want = { x: d.x, y: d.y };
-    else if (Math.random() < 0.25){ var s = pickSafeDir(e); if (s) e.want = { x: s.x, y: s.y }; }
+    steerByField(e, function(ci){ return owner[ci] === e.id ? distF[ci] : -2; });
     return;
   }
-  e.inTicks = 0; e.outTicks++;
-  var wantHome = e.trail.length >= e.maxTrail || e.outTicks >= e.maxOut;
+  var wantHome = e.trail.length >= e.maxTrail || e.outTime >= e.maxOut;
   if (wantHome){
     bfsFrom(function(i){ return owner[i] === e.id; }, function(i){ return owner[i] !== e.id && trailAt[i] !== e.id; });
-    d = dirToward(e, function(ni){ return distF[ni]; });
-    if (d){ e.want = { x: d.x, y: d.y }; return; }
+    var ok = steerByField(e, function(ci){ return owner[ci] === e.id ? -2 : distF[ci]; });
+    if (ok) return;
   }
-  if (Math.random() < 0.20){ var s2 = pickSafeDir(e); if (s2) e.want = { x: s2.x, y: s2.y }; }
-  if (!isSafeCell(e, e.gx + e.want.x, e.gy + e.want.y) || !inBounds(e.gx + e.want.x, e.gy + e.want.y)){
-    var s3 = pickSafeDir(e); if (s3) e.want = { x: s3.x, y: s3.y };
+  /* opportunistic cut: an enemy trail nearby is worth a detour */
+  var bestCell = -1, bestD = 30;
+  var R = 6;
+  for (var y = e.cy - R; y <= e.cy + R; y++)
+    for (var x = e.cx - R; x <= e.cx + R; x++){
+      if (!inBounds(x, y)) continue;
+      var t = trailAt[idx(x, y)];
+      if (t !== -1 && t !== e.id){
+        var d = (x - e.cx) * (x - e.cx) + (y - e.cy) * (y - e.cy);
+        if (d < bestD){ bestD = d; bestCell = idx(x, y); }
+      }
+    }
+  if (bestCell >= 0){
+    e.wantAng = Math.atan2((bestCell / COLS | 0) + 0.5 - e.py, (bestCell % COLS) + 0.5 - e.px);
+    return;
+  }
+  /* otherwise wander, drifting heading a little at a time */
+  if (now >= e.nextWander){
+    e.wanderAng = e.ang + (Math.random() - 0.5) * 1.7;
+    e.nextWander = now + 650 + Math.random() * 900;
+  }
+  e.wantAng = e.wanderAng;
+}
+
+/* per-frame bot safety: never steer into my own trail or off the world */
+function botAvoid(e){
+  var ahead = 1.05;
+  function probe(a){
+    var qx = e.px + Math.cos(a) * ahead, qy = e.py + Math.sin(a) * ahead;
+    var cx = Math.floor(qx), cy = Math.floor(qy);
+    if (!inBounds(cx, cy)) return false;
+    var ci = idx(cx, cy);
+    if (trailAt[ci] === e.id && ci !== e.trail[e.trail.length - 1]) return false;
+    return true;
+  }
+  if (probe(e.wantAng)) return;
+  var offs = [0.6, -0.6, 1.1, -1.1, 1.7, -1.7, 2.4, -2.4];
+  for (var i = 0; i < offs.length; i++){
+    if (probe(e.wantAng + offs[i])){ e.wantAng += offs[i]; return; }
   }
 }
 </script>
 
 <script>
 "use strict";
-/* ================= stepping, combat, claims ================= */
+/* ================= movement, combat, claims ================= */
 function feed(html){
   var box = document.getElementById('feed');
   var el = document.createElement('div');
@@ -566,35 +612,24 @@ function killEntity(victim, killer, reason){
       feed("<b>" + victim.name + "</b> ran into their own trail.");
     }
   }
+  recount();
 }
 
-function stepEntity(e){
-  if (!e.alive) return;
-  if (!e.isPlayer) botThink(e);
-  /* apply wanted direction (no 180° turns) */
-  if (!(e.want.x === -e.dir.x && e.want.y === -e.dir.y)) e.dir = { x: e.want.x, y: e.want.y };
-  else e.want = { x: e.dir.x, y: e.dir.y };
-
-  var nx = e.gx + e.dir.x, ny = e.gy + e.dir.y;
-  if (!inBounds(nx, ny)){
-    if (e.isPlayer){ e.pgx = e.gx; e.pgy = e.gy; return; }  /* edge of the world: hold */
-    var sd = pickSafeDir(e);
-    if (sd){ e.dir = sd; e.want = { x: sd.x, y: sd.y }; nx = e.gx + sd.x; ny = e.gy + sd.y; }
-    if (!inBounds(nx, ny)){ e.pgx = e.gx; e.pgy = e.gy; return; }
-  }
-  var ni = idx(nx, ny);
-  var t = trailAt[ni];
+/* entering a new cell: lay trail, claim on return home, resolve trail hits */
+function enterCell(e, ci){
+  var t = trailAt[ci];
   if (t === e.id){
-    if (!(e.trail.length && e.trail[e.trail.length - 1] === ni)) { killEntity(e, null); return; }
-  } else if (t !== -1){
-    var victim = entities[t];
-    killEntity(victim, e, e.isPlayer ? "" : "<b>" + e.name + "</b> crossed your trail while you were out claiming.");
-    if (!e.alive) return;
-    if (victim.isPlayer) return;
+    if (ci !== e.trail[e.trail.length - 1]){
+      killEntity(e, null, "You crossed your own trail — the loop closed on you.");
+    }
+    return;
   }
-  e.pgx = e.gx; e.pgy = e.gy; e.gx = nx; e.gy = ny;
-
-  if (owner[ni] === e.id){
+  if (t !== -1){
+    var victim = entities[t];
+    killEntity(victim, e, "<b>" + e.name + "</b> crossed your trail while you were out claiming.");
+    if (!e.alive || victim.isPlayer) return;
+  }
+  if (owner[ci] === e.id){
     if (e.trail.length){
       var before = counts[e.id] || 0;
       claimArea(e);
@@ -609,8 +644,38 @@ function stepEntity(e){
         }
       }
     }
-  } else {
-    if (trailAt[ni] === -1){ trailAt[ni] = e.id; e.trail.push(ni); }
+  } else if (trailAt[ci] === -1){
+    trailAt[ci] = e.id; e.trail.push(ci);
+  }
+}
+
+function turnToward(a, target, maxStep){
+  var d = target - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  if (Math.abs(d) <= maxStep) return target;
+  return a + Math.sign(d) * maxStep;
+}
+
+function moveEntity(e, dt){
+  e.ang = turnToward(e.ang, e.wantAng, e.turn * dt);
+  var dist = e.speed * dt;
+  var guard = 0;
+  while (dist > 0 && guard++ < 10){
+    var step = Math.min(0.18, dist);
+    dist -= step;
+    e.px += Math.cos(e.ang) * step;
+    e.py += Math.sin(e.ang) * step;
+    if (e.px < 0.51) e.px = 0.51; if (e.px > COLS - 0.51) e.px = COLS - 0.51;
+    if (e.py < 0.51) e.py = 0.51; if (e.py > ROWS - 0.51) e.py = ROWS - 0.51;
+    var cx = Math.floor(e.px), cy = Math.floor(e.py);
+    var ci = idx(cx, cy);
+    if (ci !== e.cell){
+      e.cell = ci; e.cx = cx; e.cy = cy;
+      enterCell(e, ci);
+      if (!e.alive) return;
+      if (state !== "playing") return;
+    }
   }
 }
 
@@ -619,10 +684,11 @@ function headCollisions(){
     var a = entities[i]; if (!a.alive) continue;
     for (var j = i + 1; j < entities.length; j++){
       var b = entities[j]; if (!b.alive) continue;
-      if (a.gx === b.gx && a.gy === b.gy){
-        var aHome = owner[idx(a.gx, a.gy)] === a.id, bHome = owner[idx(b.gx, b.gy)] === b.id;
+      var dx = a.px - b.px, dy = a.py - b.py;
+      if (dx * dx + dy * dy < 0.55){
+        var aHome = owner[a.cell] === a.id, bHome = owner[b.cell] === b.id;
         if (aHome && !bHome) killEntity(b, a, "");
-        else if (bHome && !aHome) killEntity(a, b, b.isPlayer ? "" : "You ran straight into <b>" + b.name + "</b> on their own land.");
+        else if (bHome && !aHome) killEntity(a, b, "You ran straight into <b>" + b.name + "</b> on their own land.");
         else if (!aHome && !bHome){
           killEntity(b, a, "");
           if (a.alive) killEntity(a, null, "Head-on collision out in the open — both trails lost.");
@@ -648,21 +714,19 @@ function fmtTime(ms){
 function gameOver(reason){
   if (state !== "playing") return;
   state = "over";
-  elapsedBefore += performance.now() - startTime;
   beep(160, 0.5, 'sawtooth');
   document.getElementById('dangerVignette').classList.remove('on');
   document.getElementById('deathReason').innerHTML = reason;
   document.getElementById('finalCov').textContent = (counts[0] / TOTAL * 100).toFixed(2) + "%";
   document.getElementById('finalBest').textContent = bestCov.toFixed(2) + "%";
   document.getElementById('finalKills').textContent = entities[0].kills;
-  document.getElementById('finalTime').textContent = fmtTime(elapsedBefore);
+  document.getElementById('finalTime').textContent = fmtTime(elapsedMs);
   document.getElementById('overOverlay').classList.remove('hidden');
 }
 function checkWin(){
   if (wonOnce || state !== "playing") return;
   if (counts[0] / TOTAL >= 0.5){
     wonOnce = true; state = "won";
-    elapsedBefore += performance.now() - startTime;
     document.getElementById('winCov').textContent = (counts[0] / TOTAL * 100).toFixed(1) + "%";
     document.getElementById('winKills').textContent = entities[0].kills;
     document.getElementById('winOverlay').classList.remove('hidden');
@@ -670,25 +734,34 @@ function checkWin(){
   }
 }
 
-function tick(){
-  for (var i = 0; i < entities.length; i++) stepEntity(entities[i]);
-  headCollisions();
+function update(dt){
+  elapsedMs += dt * 1000;
   var now = performance.now();
-  for (var j = 0; j < entities.length; j++){
-    var e = entities[j];
-    if (!e.isPlayer && !e.alive && now >= e.respawnAt) spawnEntity(e);
+  for (var i = 0; i < entities.length; i++){
+    var e = entities[i];
+    if (!e.alive) continue;
+    if (!e.isPlayer){
+      if (owner[e.cell] !== e.id) e.outTime += dt;
+      if (now >= e.nextPlan){ botPlan(e, now); e.nextPlan = now + 120 + Math.random() * 70; }
+      botAvoid(e);
+    }
+    moveEntity(e, dt);
+    if (state !== "playing") return;
   }
-  recount();
+  headCollisions();
+  for (var j = 0; j < entities.length; j++){
+    var b = entities[j];
+    if (!b.isPlayer && !b.alive && now >= b.respawnAt) spawnEntity(b);
+  }
   var cov = counts[0] / TOTAL * 100;
   if (cov > bestCov) bestCov = cov;
-  updateHUD(false);
   checkWin();
 }
 
 /* ================= HUD ================= */
 var covEl = document.getElementById('covVal'), rankEl = document.getElementById('rankVal'),
     killEl = document.getElementById('killVal'), boardEl = document.getElementById('boardList');
-function updateHUD(force){
+function updateHUD(){
   covEl.innerHTML = (counts[0] ? counts[0] / TOTAL * 100 : 0).toFixed(2) + "<small>%</small>";
   rankEl.textContent = state === "menu" ? "—" : "#" + playerRank() + " / " + ROSTER.length;
   killEl.textContent = entities.length ? entities[0].kills : 0;
@@ -705,16 +778,24 @@ function updateHUD(force){
   var p = entities[0];
   document.getElementById('dangerVignette').classList.toggle('on', !!(p && p.alive && p.trail.length >= 14));
 }
-function drawMini(){
-  var mw = mini.width, mh = mini.height;
-  miniCtx.fillStyle = "#0a2c4c"; miniCtx.fillRect(0, 0, mw, mh);
-  var sx = mw / COLS, sy = mh / ROWS;
+
+function refreshTerritory(){
+  terrCtx.clearRect(0, 0, terrCanvas.width, terrCanvas.height);
   for (var y = 0; y < ROWS; y++)
     for (var x = 0; x < COLS; x++){
       var o = owner[idx(x, y)];
-      if (o >= 0){ miniCtx.fillStyle = entities[o].color; miniCtx.fillRect(x * sx, y * sy, sx + 0.6, sy + 0.6); }
+      if (o >= 0){ terrCtx.fillStyle = entities[o].color; terrCtx.fillRect(x * TSCALE, y * TSCALE, TSCALE, TSCALE); }
     }
-  miniCtx.strokeStyle = "rgba(127,212,255,.55)"; miniCtx.lineWidth = 1;
+  terrDirty = false;
+}
+
+function drawMini(){
+  var mw = mini.width, mh = mini.height;
+  if (terrDirty) refreshTerritory();
+  miniCtx.fillStyle = "#a8c9bd"; miniCtx.fillRect(0, 0, mw, mh);
+  miniCtx.imageSmoothingEnabled = true; miniCtx.imageSmoothingQuality = "high";
+  miniCtx.drawImage(terrCanvas, 0, 0, mw, mh);
+  miniCtx.strokeStyle = "rgba(122,106,72,.6)"; miniCtx.lineWidth = 1;
   for (var c = 0; c < CONTINENTS.length; c++){
     var poly = CONTINENTS[c];
     miniCtx.beginPath();
@@ -726,8 +807,10 @@ function drawMini(){
   }
   var p = entities[0];
   if (p && p.alive){
-    miniCtx.fillStyle = "#fff";
-    miniCtx.fillRect(p.gx * sx - 2, p.gy * sy - 2, 5, 5);
+    miniCtx.fillStyle = "#fff7ea";
+    miniCtx.strokeStyle = "#2f2b21"; miniCtx.lineWidth = 1;
+    var dx = p.px / COLS * mw, dy = p.py / ROWS * mh;
+    miniCtx.beginPath(); miniCtx.arc(dx, dy, 3.2, 0, 7); miniCtx.fill(); miniCtx.stroke();
   }
 }
 
@@ -741,39 +824,42 @@ function resize(){
 }
 window.addEventListener('resize', resize); resize();
 
-function render(interp){
+function render(dt){
   var cell = Math.max(20, Math.min(34, Math.floor(Math.min(W, H) / 17)));
   var p = entities[0];
-  var pcx = p ? (p.pgx + (p.gx - p.pgx) * interp) : COLS / 2;
-  var pcy = p ? (p.pgy + (p.gy - p.pgy) * interp) : ROWS / 2;
+  var pcx = p ? p.px : COLS / 2;
+  var pcy = p ? p.py : ROWS / 2;
   var tx = pcx - (W / cell) / 2, ty = pcy - (H / cell) / 2;
-  camX += (tx - camX) * 0.35; camY += (ty - camY) * 0.35;
-  if (state === "menu"){ camX = tx; camY = ty; }
+  var ease = state === "menu" ? 1 : Math.min(1, dt * 7);
+  camX += (tx - camX) * ease; camY += (ty - camY) * ease;
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = "#0a2c4c"; ctx.fillRect(0, 0, W, H);
+  /* open sea beyond the world edge */
+  ctx.fillStyle = "#8fb8a6"; ctx.fillRect(0, 0, W, H);
 
-  var x0 = Math.max(0, Math.floor(camX)), x1 = Math.min(COLS - 1, Math.ceil(camX + W / cell));
-  var y0 = Math.max(0, Math.floor(camY)), y1 = Math.min(ROWS - 1, Math.ceil(camY + H / cell));
   function SX(gx){ return (gx - camX) * cell; }
   function SY(gy){ return (gy - camY) * cell; }
 
-  /* blueprint grid */
-  ctx.strokeStyle = "rgba(94,168,222,.13)"; ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (var gx = x0; gx <= x1 + 1; gx++){ ctx.moveTo(SX(gx), SY(y0)); ctx.lineTo(SX(gx), SY(y1 + 1)); }
-  for (var gy = y0; gy <= y1 + 1; gy++){ ctx.moveTo(SX(x0), SY(gy)); ctx.lineTo(SX(x1 + 1), SY(gy)); }
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(94,168,222,.22)";
-  ctx.beginPath();
-  for (gx = x0 - (x0 % 5); gx <= x1 + 1; gx += 5){ ctx.moveTo(SX(gx), SY(y0)); ctx.lineTo(SX(gx), SY(y1 + 1)); }
-  for (gy = y0 - (y0 % 5); gy <= y1 + 1; gy += 5){ ctx.moveTo(SX(x0), SY(gy)); ctx.lineTo(SX(x1 + 1), SY(gy)); }
-  ctx.stroke();
+  /* ocean */
+  ctx.fillStyle = "#a8c9bd";
+  ctx.fillRect(SX(0), SY(0), COLS * cell, ROWS * cell);
 
-  /* continent blueprint */
-  ctx.save();
-  ctx.strokeStyle = "rgba(127,212,255,.5)"; ctx.fillStyle = "rgba(94,168,222,.06)";
-  ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]);
+  /* graticule */
+  var x0 = Math.max(0, Math.floor(camX)), x1 = Math.min(COLS - 1, Math.ceil(camX + W / cell));
+  var y0 = Math.max(0, Math.floor(camY)), y1 = Math.min(ROWS - 1, Math.ceil(camY + H / cell));
+  ctx.strokeStyle = "rgba(255,252,243,.35)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (var gx = x0 - (x0 % 5); gx <= x1 + 1; gx += 5){ ctx.moveTo(SX(gx), SY(y0)); ctx.lineTo(SX(gx), SY(y1 + 1)); }
+  for (var gy = y0 - (y0 % 5); gy <= y1 + 1; gy += 5){ ctx.moveTo(SX(x0), SY(gy)); ctx.lineTo(SX(x1 + 1), SY(gy)); }
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,252,243,.5)"; ctx.setLineDash([8, 7]);
+  ctx.beginPath();
+  ctx.moveTo(SX(0), SY(ROWS / 2)); ctx.lineTo(SX(COLS), SY(ROWS / 2));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  /* continent landmasses — parchment under the claims */
+  ctx.fillStyle = "#f3e9cf";
+  ctx.strokeStyle = "rgba(122,106,72,.75)"; ctx.lineWidth = 1.6;
   for (var c = 0; c < CONTINENTS.length; c++){
     var poly = CONTINENTS[c];
     ctx.beginPath();
@@ -783,13 +869,14 @@ function render(interp){
     }
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  ctx.setLineDash([3, 6]);
-  ctx.strokeStyle = "rgba(127,212,255,.3)";
-  ctx.beginPath();
-  ctx.moveTo(SX(0), SY(ROWS / 2)); ctx.lineTo(SX(COLS), SY(ROWS / 2));
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = "rgba(168,203,232,.5)";
+
+  /* territory — smoothed raster, so borders run like coastlines */
+  if (terrDirty) refreshTerritory();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(terrCanvas, SX(0), SY(0), COLS * cell, ROWS * cell);
+
+  /* region labels */
+  ctx.fillStyle = "rgba(94,80,54,.68)";
   ctx.font = "600 " + Math.max(10, cell * 0.42) + "px 'IBM Plex Mono', monospace";
   ctx.textAlign = "center";
   for (var L = 0; L < REGION_LABELS.length; L++){
@@ -798,138 +885,125 @@ function render(interp){
     if (lx > camX - 6 && lx < camX + W / cell + 6 && ly > camY - 4 && ly < camY + H / cell + 4)
       ctx.fillText(lab.t, SX(lx), SY(ly));
   }
-  ctx.restore();
 
   /* world edge */
-  ctx.strokeStyle = "rgba(127,212,255,.75)"; ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(122,106,72,.85)"; ctx.lineWidth = 2;
   ctx.strokeRect(SX(0), SY(0), COLS * cell, ROWS * cell);
 
-  /* territory */
-  for (var y = y0; y <= y1; y++)
-    for (var x = x0; x <= x1; x++){
-      var o = owner[idx(x, y)];
-      if (o >= 0){ ctx.fillStyle = entities[o].color; ctx.fillRect(SX(x), SY(y), cell + 0.5, cell + 0.5); }
-    }
-  /* territory edge shading */
-  ctx.fillStyle = "rgba(0,0,0,.16)";
-  for (y = y0; y <= y1; y++)
-    for (x = x0; x <= x1; x++){
-      var i2 = idx(x, y), o2 = owner[i2];
-      if (o2 < 0) continue;
-      if (y === 0 || owner[i2 - COLS] !== o2) ctx.fillRect(SX(x), SY(y), cell + 0.5, 2.5);
-      if (x === 0 || owner[i2 - 1] !== o2) ctx.fillRect(SX(x), SY(y), 2.5, cell + 0.5);
-    }
-  /* trails */
-  for (y = y0; y <= y1; y++)
-    for (x = x0; x <= x1; x++){
-      var tr = trailAt[idx(x, y)];
-      if (tr >= 0){
-        ctx.fillStyle = entities[tr].trailColor;
-        ctx.globalAlpha = 0.62;
-        ctx.fillRect(SX(x), SY(y), cell + 0.5, cell + 0.5);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = entities[tr].color;
-        var inset = cell * 0.32;
-        ctx.fillRect(SX(x) + inset, SY(y) + inset, cell - inset * 2 + 0.5, cell - inset * 2 + 0.5);
-      }
-    }
-  /* heads */
-  for (var ei = entities.length - 1; ei >= 0; ei--){
+  /* trails — smooth ribbons through the trail cells, out to the head */
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (var ei = 0; ei < entities.length; ei++){
     var e = entities[ei];
-    if (!e.alive) continue;
-    var hx = e.pgx + (e.gx - e.pgx) * interp, hy = e.pgy + (e.gy - e.pgy) * interp;
-    var px = SX(hx), py = SY(hy), pad = cell * 0.09, sz = cell - pad * 2;
-    ctx.fillStyle = "rgba(0,0,0,.35)";
-    roundRect(px + pad + 2, py + pad + 3, sz, sz, cell * 0.22); ctx.fill();
-    ctx.fillStyle = e.color;
-    roundRect(px + pad, py + pad, sz, sz, cell * 0.22); ctx.fill();
-    ctx.strokeStyle = e.isPlayer ? "#ffffff" : "rgba(7,25,44,.65)";
-    ctx.lineWidth = e.isPlayer ? 2.4 : 1.6;
-    roundRect(px + pad, py + pad, sz, sz, cell * 0.22); ctx.stroke();
-    /* eyes look toward travel direction */
-    var ex = e.dir.x, ey = e.dir.y;
-    var cxp = px + cell / 2, cyp = py + cell / 2;
-    var off = cell * 0.13, sep = cell * 0.15, r = Math.max(2, cell * 0.075);
-    ctx.fillStyle = "#10222f";
+    if (!e.alive || !e.trail.length) continue;
     ctx.beginPath();
-    ctx.arc(cxp + ex * off - ey * sep, cyp + ey * off + ex * sep, r, 0, 7);
-    ctx.arc(cxp + ex * off + ey * sep, cyp + ey * off - ex * sep, r, 0, 7);
+    for (var ti = 0; ti < e.trail.length; ti++){
+      var tc = e.trail[ti];
+      var txx = SX((tc % COLS) + 0.5), tyy = SY(((tc / COLS) | 0) + 0.5);
+      if (ti === 0) ctx.moveTo(txx, tyy); else ctx.lineTo(txx, tyy);
+    }
+    ctx.lineTo(SX(e.px), SY(e.py));
+    ctx.strokeStyle = e.trailColor; ctx.globalAlpha = 0.9; ctx.lineWidth = cell * 0.62;
+    ctx.stroke();
+    ctx.strokeStyle = e.color; ctx.globalAlpha = 0.85; ctx.lineWidth = cell * 0.3;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  /* heads — round markers, eyes looking along the heading */
+  for (var hi = entities.length - 1; hi >= 0; hi--){
+    var h = entities[hi];
+    if (!h.alive) continue;
+    var hx = SX(h.px), hy = SY(h.py), hr = cell * 0.42;
+    ctx.fillStyle = "rgba(70,55,25,.3)";
+    ctx.beginPath(); ctx.arc(hx + 2, hy + 3, hr, 0, 7); ctx.fill();
+    ctx.fillStyle = h.color;
+    ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.fill();
+    ctx.strokeStyle = h.isPlayer ? "#fff7ea" : "rgba(47,43,33,.55)";
+    ctx.lineWidth = h.isPlayer ? 2.6 : 1.6;
+    ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.stroke();
+    var ca = Math.cos(h.ang), sa = Math.sin(h.ang);
+    var off = cell * 0.13, sep = cell * 0.15, r = Math.max(2, cell * 0.075);
+    ctx.fillStyle = "#2f2b21";
+    ctx.beginPath();
+    ctx.arc(hx + ca * off - sa * sep, hy + sa * off + ca * sep, r, 0, 7);
+    ctx.arc(hx + ca * off + sa * sep, hy + sa * off - ca * sep, r, 0, 7);
     ctx.fill();
-    if (e.isPlayer){
-      ctx.fillStyle = "rgba(255,255,255,.92)";
+    if (h.isPlayer){
+      ctx.fillStyle = "#43382a";
       ctx.font = "600 10px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
-      ctx.fillText("YOU", cxp, py - 5);
+      ctx.fillText("YOU", hx, hy - hr - 5);
     }
   }
-}
-function roundRect(x, y, w, h, r){
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }
 
 /* ================= main loop ================= */
 var lastFrame = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
-  var dt = now - lastFrame; lastFrame = now;
+  var dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
   if (state === "playing"){
-    tickAcc += dt;
-    var guard = 0;
-    while (tickAcc >= TICK_MS && guard < 5){ tick(); tickAcc -= TICK_MS; guard++; if (state !== "playing"){ tickAcc = 0; break; } }
-    miniTimer += dt;
-    if (miniTimer > 220){ miniTimer = 0; drawMini(); }
-    render(Math.min(1, tickAcc / TICK_MS));
-  } else {
-    render(1);
-    if (state === "menu"){ /* slow drift over the blueprint */ }
+    update(dt);
+    hudTimer += dt; miniTimer += dt;
+    if (hudTimer > 0.15){ hudTimer = 0; updateHUD(); }
+    if (miniTimer > 0.25){ miniTimer = 0; drawMini(); }
   }
+  render(dt);
 }
 
-/* ================= input ================= */
-function setPlayerDir(x, y){
-  if (state !== "playing") return;
-  var p = entities[0]; if (!p || !p.alive) return;
-  if (x === -p.dir.x && y === -p.dir.y) return;
-  p.want = { x: x, y: y };
-}
+/* ================= input — free-angle steering ================= */
+var keysDown = {};
 document.addEventListener('keydown', function(ev){
   var k = ev.key;
-  var map = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-              w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
-  if (map[k]){ setPlayerDir(map[k][0], map[k][1]); ev.preventDefault(); }
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(k) >= 0) ev.preventDefault();
+  keysDown[k.length === 1 ? k.toLowerCase() : k] = true;
   if ((k === "p" || k === "P" || k === "Escape") && state === "playing") pauseGame();
   else if ((k === "p" || k === "P" || k === "Escape") && state === "paused") resumeGame();
 });
-var touchStart = null, lastSwipeAt = 0;
-canvas.addEventListener('touchstart', function(ev){ touchStart = { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; }, { passive: true });
-canvas.addEventListener('touchmove', function(ev){
-  ev.preventDefault();
-  if (!touchStart) return;
-  var t = ev.touches[0], dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
-  if (Math.hypot(dx, dy) > 26 && performance.now() - lastSwipeAt > 90){
-    if (Math.abs(dx) > Math.abs(dy)) setPlayerDir(Math.sign(dx), 0); else setPlayerDir(0, Math.sign(dy));
-    touchStart = { x: t.clientX, y: t.clientY }; lastSwipeAt = performance.now();
+document.addEventListener('keyup', function(ev){
+  keysDown[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key] = false;
+});
+function keyboardSteer(){
+  if (state !== "playing") return;
+  var p = entities[0]; if (!p || !p.alive) return;
+  var vx = 0, vy = 0;
+  if (keysDown["ArrowLeft"] || keysDown["a"]) vx -= 1;
+  if (keysDown["ArrowRight"] || keysDown["d"]) vx += 1;
+  if (keysDown["ArrowUp"] || keysDown["w"]) vy -= 1;
+  if (keysDown["ArrowDown"] || keysDown["s"]) vy += 1;
+  if (vx || vy) p.wantAng = Math.atan2(vy, vx);
+}
+setInterval(keyboardSteer, 30);
+
+/* drag / swipe steering: the drag direction is the heading, any angle */
+var steerAnchor = null;
+canvas.addEventListener('pointerdown', function(ev){ steerAnchor = { x: ev.clientX, y: ev.clientY }; });
+canvas.addEventListener('pointermove', function(ev){
+  if (!steerAnchor || state !== "playing") return;
+  var p = entities[0]; if (!p || !p.alive) return;
+  var dx = ev.clientX - steerAnchor.x, dy = ev.clientY - steerAnchor.y;
+  if (Math.hypot(dx, dy) > 18){
+    p.wantAng = Math.atan2(dy, dx);
+    steerAnchor = { x: ev.clientX, y: ev.clientY };
   }
-}, { passive: false });
-canvas.addEventListener('touchend', function(){ touchStart = null; }, { passive: true });
+});
+canvas.addEventListener('pointerup', function(){ steerAnchor = null; });
+canvas.addEventListener('pointercancel', function(){ steerAnchor = null; });
+
 var dpadBtns = document.querySelectorAll('#dpad button');
 for (var b = 0; b < dpadBtns.length; b++){
   (function(btn){
     btn.addEventListener('pointerdown', function(ev){
       ev.preventDefault();
+      if (state !== "playing") return;
+      var p = entities[0]; if (!p || !p.alive) return;
       var parts = btn.getAttribute('data-dir').split(',');
-      setPlayerDir(parseInt(parts[0], 10), parseInt(parts[1], 10));
+      p.wantAng = Math.atan2(parseInt(parts[1], 10), parseInt(parts[0], 10));
     });
   })(dpadBtns[b]);
 }
 
 /* ================= flow / buttons ================= */
-function hideAll(){ 
+function hideAll(){
   document.getElementById('startOverlay').classList.add('hidden');
   document.getElementById('pauseOverlay').classList.add('hidden');
   document.getElementById('overOverlay').classList.add('hidden');
@@ -940,21 +1014,21 @@ function startGame(){
   resetMatch();
   state = "playing";
   var p = entities[0];
-  camX = p.gx - 10; camY = p.gy - 7;
+  camX = p.px - 10; camY = p.py - 7;
   drawMini();
+  updateHUD();
   feed("Claim the planet — first to <b>50%</b> wins.");
   beep(440, 0.1, 'sine');
 }
 function pauseGame(){
   if (state !== "playing") return;
   state = "paused";
-  elapsedBefore += performance.now() - startTime;
   document.getElementById('pauseOverlay').classList.remove('hidden');
 }
 function resumeGame(){
   if (state !== "paused") return;
   document.getElementById('pauseOverlay').classList.add('hidden');
-  state = "playing"; startTime = performance.now(); lastFrame = performance.now(); tickAcc = 0;
+  state = "playing"; lastFrame = performance.now();
 }
 document.getElementById('playBtn').addEventListener('click', startGame);
 document.getElementById('againBtn').addEventListener('click', startGame);
@@ -964,7 +1038,7 @@ document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 document.getElementById('pauseBtn').addEventListener('click', function(){ if (state === "playing") pauseGame(); else if (state === "paused") resumeGame(); });
 document.getElementById('continueBtn').addEventListener('click', function(){
   document.getElementById('winOverlay').classList.add('hidden');
-  state = "playing"; startTime = performance.now(); lastFrame = performance.now(); tickAcc = 0;
+  state = "playing"; lastFrame = performance.now();
 });
 var soundBtn = document.getElementById('soundBtn');
 soundBtn.addEventListener('click', function(){
@@ -975,10 +1049,10 @@ soundBtn.addEventListener('click', function(){
 });
 document.addEventListener('visibilitychange', function(){ if (document.hidden && state === "playing") pauseGame(); });
 
-/* boot: show the blueprint world behind the start card */
+/* boot: show the atlas world behind the start card */
 resetMatch();
 state = "menu";
-camX = entities[0].gx - 10; camY = entities[0].gy - 7;
+camX = entities[0].px - 10; camY = entities[0].py - 7;
 drawMini();
 requestAnimationFrame(loop);
 </script>

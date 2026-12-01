@@ -1439,18 +1439,26 @@ function setRoomStatus(msg){
 }
 function peerAvailable(){ return typeof window.Peer!=="undefined"; }
 
-/* Explicit broker + ICE config: STUN finds the device's public address and the
-   free public TURN relay carries the connection when both phones are behind
-   strict mobile NATs (the PeerJS defaults ship no TURN, so room connections
-   silently died on many mobile networks). */
+/* Explicit ICE config. STUN finds each device's public address, but two
+   phones on DIFFERENT networks (mobile carriers especially) sit behind
+   strict NATs where a direct connection is impossible — the call can then
+   only be carried by a TURN relay. Any single free relay can be down or
+   refuse, so several independent relays are listed: the browser tries them
+   all and uses whichever answers. (Shipping just one relay is what made
+   cross-device joins fail even though room creation worked.) */
 var PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:"stun:stun.l.google.com:19302" },
   { urls:"stun:stun1.l.google.com:19302" },
+  { urls:"stun:stun.cloudflare.com:3478" },
+  { urls:"turn:0.peerjs.com:3478", username:"peerjs", credential:"peerjsp" },
   { urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject" },
   { urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject" },
-  { urls:"turn:openrelay.metered.ca:443?transport=tcp", username:"openrelayproject", credential:"openrelayproject" }
+  { urls:"turn:openrelay.metered.ca:443?transport=tcp", username:"openrelayproject", credential:"openrelayproject" },
+  { urls:"turn:freeturn.net:3478", username:"free", credential:"free" },
+  { urls:"turn:freeturn.net:3478?transport=tcp", username:"free", credential:"free" },
+  { urls:"turns:freeturn.net:5349", username:"free", credential:"free" }
 ] } };
-var roomCreateTimer=null, roomCreateAttempts=0;
+var roomCreateTimer=null, roomCreateAttempts=0, roomCreateRetryTimer=null;
 function createRoom(){
   if(!peerAvailable()){ setRoomStatus("Online play could not load — check your internet connection and try again, or play Solo / Pass & Play."); toast("Online play could not load — check your connection"); return; }
   roomCreateAttempts=0;
@@ -1458,6 +1466,7 @@ function createRoom(){
 }
 function attemptCreateRoom(){
   roomCreateAttempts++;
+  clearTimeout(roomCreateRetryTimer); roomCreateRetryTimer=null;
   leaveRoom(true);
   R.isHost=true; R.code=genRoomCode(); R.myIdx=0; R.guests=[]; R.started=false;
   setRoomStatus(roomCreateAttempts>1 ? "Retrying — creating your room (attempt "+roomCreateAttempts+" of 3)…" : "Creating your room…");
@@ -1492,15 +1501,21 @@ function attemptCreateRoom(){
 }
 function retryOrFailCreate(why){
   clearTimeout(roomCreateTimer);
+  // A failing peer fires several errors in a row (socket-error, then
+  // socket-closed, then the 12s watchdog) — without this guard each one
+  // scheduled its own retry, so a storm of half-dead peers kept replacing
+  // each other and the room never settled. One retry at a time.
+  if(roomCreateRetryTimer) return;
   if(roomCreateAttempts<3){
     setRoomStatus(why+" Trying again with a fresh code…");
-    setTimeout(attemptCreateRoom, 700);
+    roomCreateRetryTimer=setTimeout(function(){ roomCreateRetryTimer=null; attemptCreateRoom(); }, 700);
   } else {
     finishCreateFail(why+" The room could not be created after 3 tries — check your internet connection (the free room service must be reachable), then tap Create room again. Solo vs Bots and Pass & Play work without internet.");
   }
 }
 function finishCreateFail(msg){
   clearTimeout(roomCreateTimer);
+  clearTimeout(roomCreateRetryTimer); roomCreateRetryTimer=null;
   var btn=$("createRoomBtn"); if(btn) btn.disabled=false;
   if(R.peer){ try{ R.peer.destroy(); }catch(e){} R.peer=null; }
   R.isHost=false; R.code=null;
@@ -1508,10 +1523,13 @@ function finishCreateFail(msg){
   toast("Room not created — see the message under “Your room”");
 }
 function hostOnConnection(conn){
-  conn.on("open", function(){
-    conn.on("data", function(msg){ hostOnGuestData(conn, msg||{}); });
-    conn.on("close", function(){ hostOnGuestClose(conn); });
-  });
+  // Attach handlers immediately, NOT inside conn "open": a guest sends its
+  // "hello" the instant its side of the channel opens, and a message that
+  // lands before the host's "data" listener exists is lost — the guest then
+  // sat in "connecting" forever even though the connection itself was fine.
+  conn.on("data", function(msg){ hostOnGuestData(conn, msg||{}); });
+  conn.on("close", function(){ hostOnGuestClose(conn); });
+  conn.on("error", function(){ hostOnGuestClose(conn); });
 }
 function hostGuestOf(conn){ for(var i=0;i<R.guests.length;i++) if(R.guests[i].conn===conn) return R.guests[i]; return null; }
 function hostOnGuestData(conn, msg){
@@ -1712,39 +1730,105 @@ function broadcastState(){
 }
 
 /* ---- Guest side ---- */
+var joinAttempts=0, joinRetryTimer=null, joinSlowTimer=null;
 function joinRoom(){
   if(!peerAvailable()){ setRoomStatus("Online play could not load — check your internet connection and try again."); return; }
+  if(typeof window.RTCPeerConnection==="undefined"){
+    setRoomStatus("This browser can't run live online play — if you opened the game from inside another app (WhatsApp, Instagram…), open it in Chrome or Safari instead, then join.");
+    return;
+  }
   var code=($("joinCodeInput").value||"").trim().toUpperCase();
   if(code.length!==6){ setRoomStatus("Enter the 6-letter room code your friend shared."); return; }
+  joinAttempts=0;
+  clearTimeout(joinRetryTimer); joinRetryTimer=null;
+  attemptJoinRoom(code);
+}
+function attemptJoinRoom(code){
+  joinAttempts++;
+  clearTimeout(joinSlowTimer); joinSlowTimer=null;
   leaveRoom(true);
   R.isHost=false; R.code=code; R.started=false; R.lobbyPlayers=null;
-  setRoomStatus("Connecting to room "+code+"…");
-  try{ R.peer=new Peer(PEER_OPTS); }catch(e){ setRoomStatus("Could not connect — please try again."); return; }
+  setRoomStatus(joinAttempts>1 ? "Trying again — connecting to room "+code+" (attempt "+joinAttempts+" of 2)…" : "Connecting to room "+code+"…");
+  var peer=null;
+  try{ peer=new Peer(PEER_OPTS); }catch(e){ retryOrFailJoin(code, "Could not start the connection"); return; }
+  R.peer=peer;
+  var welcomed=false, connOpened=false;
+  // Joining across two different networks can take a while when the
+  // connection has to be carried by a relay — 20s was too short and gave
+  // up on joins that were seconds from succeeding. 40s, with a midway
+  // "still connecting" note so it doesn't look frozen.
   clearTimeout(R.joinTimer);
   R.joinTimer=setTimeout(function(){
-    if(!R.started && $("roomLobby").classList.contains("hidden") && R.code===code && !R.isHost){
-      setRoomStatus("Room "+code+" didn't answer — check the code, and make sure your friend created the room and is still on the lobby screen. Then tap Join room again.");
-      toast("Room "+code+" didn't answer");
-    }
-  }, 20000);
-  R.peer.on("open", function(){
-    var conn=R.peer.connect(PEER_PREFIX+code.toLowerCase(), { reliable:true });
+    if(R.peer!==peer) return;
+    if(!welcomed && !R.started && !R.isHost) retryOrFailJoin(code, "Room "+code+" didn't answer in time");
+  }, 40000);
+  joinSlowTimer=setTimeout(function(){
+    if(R.peer===peer && !welcomed && !R.isHost) setRoomStatus("Still connecting to room "+code+" — joining across different networks can take a few seconds…");
+  }, 15000);
+  peer.on("open", function(){
+    if(R.peer!==peer) return;
+    var conn=peer.connect(PEER_PREFIX+code.toLowerCase(), { reliable:true });
     R.hostConn=conn;
-    conn.on("open", function(){ conn.send({ type:"hello", name:myRoomName() }); });
-    conn.on("data", function(msg){ guestOnMessage(msg||{}); });
+    conn.on("open", function(){
+      if(R.hostConn!==conn) return;
+      connOpened=true;
+      try{ conn.send({ type:"hello", name:myRoomName() }); }catch(e){}
+    });
+    conn.on("data", function(msg){
+      if(R.hostConn!==conn) return;
+      if(msg && msg.type==="welcome"){ welcomed=true; clearTimeout(joinSlowTimer); }
+      guestOnMessage(msg||{});
+    });
     conn.on("close", function(){
+      if(R.hostConn!==conn) return;
       toast("Disconnected from the room");
       if(S && S.mode==="online"){ quitToMenu(); }
       $("roomLobby").classList.add("hidden");
       setRoomStatus("Disconnected — the host left or the connection dropped.");
       R.hostConn=null;
     });
-    conn.on("error", function(){ setRoomStatus("Could not reach that room — check the code and that the host still has it open."); });
+    conn.on("error", function(){
+      if(R.hostConn!==conn) return;
+      if(!welcomed) retryOrFailJoin(code, "Could not reach that room");
+      else setRoomStatus("Could not reach that room — check the code and that the host still has it open.");
+    });
+    conn.on("iceStateChanged", function(state){
+      if(R.hostConn!==conn) return;
+      // The old code never watched ICE state: when the direct path between
+      // the two phones was blocked and no relay answered, the connection
+      // just hung silently until the watchdog. Fail fast and retry once
+      // with a completely fresh peer instead.
+      if((state==="failed" || state==="closed") && !connOpened && !welcomed){
+        retryOrFailJoin(code, "The connection between the two devices was blocked");
+      }
+    });
   });
-  R.peer.on("error", function(err){
-    if(err && err.type==="peer-unavailable") setRoomStatus("Room "+code+" not found — check the code, and make sure your friend created the room and is still on the lobby screen.");
+  peer.on("error", function(err){
+    if(R.peer!==peer) return;
+    if(err && err.type==="peer-unavailable"){
+      if(!welcomed) retryOrFailJoin(code, "Room "+code+" not found");
+      else setRoomStatus("Room "+code+" not found — check the code, and make sure your friend created the room and is still on the lobby screen.");
+    }
+    else if(!welcomed) retryOrFailJoin(code, "Connection problem ("+((err&&err.type)||"network")+")");
     else setRoomStatus("Connection problem ("+((err&&err.type)||"network")+") — check your internet and try again.");
   });
+}
+function retryOrFailJoin(code, why){
+  clearTimeout(R.joinTimer);
+  clearTimeout(joinSlowTimer); joinSlowTimer=null;
+  if(joinRetryTimer) return; // one retry at a time — errors arrive in bursts
+  if(joinAttempts<2){
+    setRoomStatus(why+" — trying once more…");
+    joinRetryTimer=setTimeout(function(){
+      joinRetryTimer=null;
+      if(R.code===code && !R.isHost && !R.started) attemptJoinRoom(code);
+    }, 900);
+  } else {
+    if(R.peer){ try{ R.peer.destroy(); }catch(e){} R.peer=null; }
+    R.hostConn=null; R.code=null;
+    setRoomStatus(why+" — check the code, make sure your friend created the room and is still on the lobby screen, and that both phones have internet. If you opened the game from inside another app (WhatsApp / Instagram), open it in Chrome or Safari instead. Then tap Join room again.");
+    toast("Couldn't join room "+code);
+  }
 }
 function sendIntent(intent){
   if(R.hostConn && R.hostConn.open){ try{ R.hostConn.send({ type:"intent", intent:intent }); }catch(e){} }
@@ -1825,6 +1909,9 @@ function applySnapshot(snap){
   if(!snap.over) $("roundModal").classList.add("hidden");
 }
 function leaveRoom(silent){
+  clearTimeout(R.joinTimer);
+  clearTimeout(joinSlowTimer); joinSlowTimer=null;
+  if(joinRetryTimer){ clearTimeout(joinRetryTimer); joinRetryTimer=null; }
   R.guests.forEach(function(g){ try{ g.conn.close(); }catch(e){} });
   R.guests=[];
   if(R.hostConn){ try{ R.hostConn.close(); }catch(e){} R.hostConn=null; }

@@ -49,6 +49,19 @@ export const GAMES: Game[] = [
     url: '/play/uno',
   },
   {
+    id: 'terra-claim',
+    title: 'TERRA CLAIM',
+    tagline: 'Claim territory across a blueprint world map. Paint the Earth in your colour, cut off rival trails, and be the first to own half the planet. Solo vs 6 AI rivals.',
+    color: '#2E9BFF',
+    shape: 'circle',
+    tags: ['TERRITORY', 'MULTIPLAYER', 'STRATEGY'],
+    players: 'SOLO VS BOTS',
+    mood: 'Claim the planet',
+    status: 'LIVE',
+    progress: 100,
+    url: '/play/terra-claim',
+  },
+  {
     id: 'jhatka',
     title: 'JHATKA',
     tagline:
@@ -331,6 +344,18 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'On your turn, play a card that matches the top card by colour, number or symbol — or play a Wild.',
       'Down to one card? Call UNO, or pick up 2 cards if someone catches you.',
       'First to empty your hand wins the round. Points are scored from the cards left in everyone else\'s hands.',
+    ],
+    screenshots: [],
+  },
+  'terra-claim': {
+    description:
+      'TERRA CLAIM is a territory game on a blueprint world map. You start with a small patch of Earth in your colour and paint your way across the planet — loop back to your land to claim everything inside, but if a rival cuts your trail while you are out, you are done. Play solo against 6 AI rivals and be the first to own 50% of the map. No downloads, no accounts — just claim.',
+    howTo: [
+      'Move with your mouse, arrow keys, or WASD — on mobile, drag to steer.',
+      'Leave your land to draw a trail, then loop back home to claim everything inside it.',
+      'Never let a rival touch your trail while you are outside your land.',
+      'Cut rival trails to knock them out and take their land.',
+      'First to 50% of the map wins.',
     ],
     screenshots: [],
   },

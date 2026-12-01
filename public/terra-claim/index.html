@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Terra Claim — Claim the Whole Earth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: dark;
+    --bp-deep:#071f38;
+    --bp:#0a2c4c;
+    --bp-panel:rgba(6,29,52,.86);
+    --bp-line:#2e6da3;
+    --bp-line-soft:rgba(94,168,222,.35);
+    --ink:#eaf6ff;
+    --ink-dim:#a8cbe8;
+    --accent:#ffc531;
+    --accent-ink:#231a00;
+    --danger:#ff5d73;
+    --good:#38e1c6;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; background:var(--bp-deep); color:var(--ink);
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    overflow:hidden; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{ font-family:inherit; min-height:44px; cursor:pointer; }
+
+  #game{ position:fixed; inset:0; display:block; touch-action:none; background:var(--bp); }
+
+  /* ---------- HUD ---------- */
+  .hud{ position:fixed; z-index:5; pointer-events:none; }
+  #hudStats{ top:calc(10px + env(safe-area-inset-top)); left:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{
+    background:var(--bp-panel); border:1px solid var(--bp-line);
+    padding:7px 12px; border-radius:6px; backdrop-filter:blur(4px);
+    line-height:1.25;
+  }
+  .chip .lbl{ font-size:10px; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase; }
+  .chip .val{ font-family:"Chakra Petch",sans-serif; font-size:20px; font-weight:700; }
+  .chip .val small{ font-size:12px; color:var(--ink-dim); font-weight:500; }
+  #covChip .val{ color:var(--accent); }
+
+  #hudBtns{ top:calc(10px + env(safe-area-inset-top)); right:12px; display:flex; gap:8px; pointer-events:auto; }
+  .icon-btn{
+    width:44px; height:44px; border-radius:6px; border:1px solid var(--bp-line);
+    background:var(--bp-panel); color:var(--ink); font-size:18px; display:grid; place-items:center;
+    backdrop-filter:blur(4px);
+  }
+  .icon-btn:active{ transform:scale(.94); }
+
+  /* ---------- Leaderboard ---------- */
+  #board{
+    top:calc(66px + env(safe-area-inset-top)); right:12px; width:196px;
+    background:var(--bp-panel); border:1px solid var(--bp-line); border-radius:6px;
+    padding:10px 12px; backdrop-filter:blur(4px);
+  }
+  #board h3{
+    margin:0 0 8px; font-family:"Chakra Petch",sans-serif; font-size:12px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--ink-dim); font-weight:600;
+  }
+  #board ol{ margin:0; padding:0; list-style:none; }
+  #board li{
+    display:flex; align-items:center; gap:8px; padding:3px 0; font-size:12.5px;
+  }
+  #board li .dot{ width:10px; height:10px; border-radius:3px; flex:none; }
+  #board li .nm{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #board li .pc{ color:var(--ink-dim); font-size:12px; }
+  #board li.me{ color:var(--accent); font-weight:600; }
+  #board li.dead{ opacity:.38; }
+
+  /* ---------- Minimap ---------- */
+  #miniWrap{
+    left:12px; bottom:calc(12px + env(safe-area-inset-bottom));
+    background:var(--bp-panel); border:1px solid var(--bp-line); border-radius:6px; padding:6px;
+    backdrop-filter:blur(4px);
+  }
+  #miniWrap .lbl{ font-size:9.5px; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase; margin:0 0 4px 2px; }
+  #mini{ display:block; width:172px; height:110px; }
+
+  /* ---------- Feed & popups ---------- */
+  #feed{
+    left:50%; bottom:calc(132px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:6px; width:max-content; max-width:92vw;
+  }
+  .feed-item{
+    background:var(--bp-panel); border:1px solid var(--bp-line); border-radius:999px;
+    padding:6px 14px; font-size:12.5px; animation:feedIn .25s ease-out; white-space:nowrap;
+  }
+  .feed-item b{ color:var(--accent); }
+  @keyframes feedIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+  .feed-item.out{ opacity:0; transition:opacity .4s; }
+
+  #claimPop{
+    left:50%; top:22%; transform:translateX(-50%);
+    font-family:"Chakra Petch",sans-serif; font-weight:700; font-size:30px; color:var(--accent);
+    text-shadow:0 2px 14px rgba(0,0,0,.55); opacity:0;
+  }
+  #claimPop.show{ animation:pop 1s ease-out; }
+  @keyframes pop{ 0%{opacity:0; transform:translateX(-50%) scale(.8);} 18%{opacity:1; transform:translateX(-50%) scale(1.06);} 30%{transform:translateX(-50%) scale(1);} 75%{opacity:1;} 100%{opacity:0;} }
+
+  #dangerVignette{
+    position:fixed; inset:0; z-index:4; pointer-events:none; opacity:0; transition:opacity .25s;
+    box-shadow:inset 0 0 90px 30px rgba(255,45,80,.5);
+  }
+  #dangerVignette.on{ opacity:1; }
+
+  /* ---------- D-pad (touch) ---------- */
+  #dpad{
+    right:14px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:6;
+    display:none; grid-template-columns:52px 52px 52px; grid-template-rows:52px 52px 52px; gap:6px;
+    pointer-events:auto;
+  }
+  #dpad button{
+    border:1px solid var(--bp-line); background:var(--bp-panel); color:var(--ink);
+    border-radius:10px; font-size:20px; min-height:52px; backdrop-filter:blur(4px);
+  }
+  #dpad button:active{ background:var(--bp-line); }
+  #dpad .up{ grid-area:1/2; } #dpad .left{ grid-area:2/1; } #dpad .right{ grid-area:2/3; } #dpad .down{ grid-area:3/2; }
+  @media (pointer:coarse){ #dpad{ display:grid; } #miniWrap{ bottom:calc(196px + env(safe-area-inset-bottom)); } #feed{ bottom:calc(300px + env(safe-area-inset-bottom)); } }
+  @media (max-width:560px){
+    #hudStats{ max-width:calc(100vw - 112px); }
+    .chip{ padding:5px 9px; }
+    #board{ width:158px; top:calc(118px + env(safe-area-inset-top)); }
+    #board li{ font-size:11.5px; }
+    .chip .val{ font-size:17px; }
+    #mini{ width:128px; height:82px; }
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+    padding:18px; background:rgba(4,20,38,.72); backdrop-filter:blur(3px);
+  }
+  .overlay.hidden{ display:none; }
+  .card{
+    width:min(520px,100%); max-height:92dvh; overflow:auto;
+    background:linear-gradient(180deg,#0d3358,#081f38);
+    border:1px solid var(--bp-line); border-radius:12px; padding:26px 26px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+    background-image:
+      linear-gradient(rgba(94,168,222,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,168,222,.07) 1px, transparent 1px);
+    background-size:26px 26px;
+  }
+  .card .tag{
+    display:inline-block; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--good); border:1px solid rgba(56,225,198,.5); border-radius:999px; padding:4px 10px; margin-bottom:14px;
+  }
+  .card h1{
+    font-family:"Chakra Petch",sans-serif; font-size:clamp(38px,9vw,54px); line-height:.98;
+    margin:0 0 6px; font-weight:700; letter-spacing:.01em;
+  }
+  .card h1 span{ color:var(--accent); }
+  .card h2{ font-family:"Chakra Petch",sans-serif; font-size:clamp(28px,7vw,38px); margin:0 0 6px; }
+  .card p{ color:var(--ink-dim); font-size:14px; line-height:1.55; margin:8px 0; }
+  .rules{ margin:14px 0 4px; padding:0; list-style:none; }
+  .rules li{ display:flex; gap:10px; padding:7px 0; font-size:13.5px; line-height:1.45; border-top:1px dashed var(--bp-line-soft); }
+  .rules li:first-child{ border-top:none; }
+  .rules .n{
+    flex:none; width:22px; height:22px; border-radius:6px; background:var(--bp-line);
+    display:grid; place-items:center; font-size:12px; font-weight:600; color:#fff; margin-top:1px;
+  }
+  .mapfig{ margin:16px 0 4px; border:1px solid var(--bp-line-soft); border-radius:8px; overflow:hidden; }
+  .mapfig svg{ display:block; width:100%; height:auto; }
+  .big-btn{
+    width:100%; margin-top:18px; border:none; border-radius:8px; padding:6px 18px;
+    background:var(--accent); color:var(--accent-ink);
+    font-family:"Chakra Petch",sans-serif; font-size:19px; font-weight:700; letter-spacing:.04em;
+    box-shadow:0 8px 24px rgba(255,197,49,.28);
+  }
+  .big-btn:active{ transform:scale(.98); }
+  .ghost-btn{
+    width:100%; margin-top:10px; border:1px solid var(--bp-line); border-radius:8px; padding:6px 18px;
+    background:transparent; color:var(--ink); font-family:"Chakra Petch",sans-serif; font-size:15px; font-weight:600;
+  }
+  .ctrl-hint{ text-align:center; font-size:11.5px; color:var(--ink-dim); margin-top:12px; letter-spacing:.05em; }
+  .statgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 4px; }
+  .statgrid .st{ border:1px solid var(--bp-line-soft); border-radius:8px; padding:12px 14px; background:rgba(6,29,52,.5); }
+  .statgrid .st .l{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); }
+  .statgrid .st .v{ font-family:"Chakra Petch",sans-serif; font-size:26px; font-weight:700; margin-top:2px; }
+  #deathReason{ color:var(--danger); font-weight:600; }
+  @media (prefers-reduced-motion: reduce){
+    .feed-item, #claimPop.show{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+<div id="dangerVignette"></div>
+
+<!-- HUD -->
+<div class="hud" id="hudStats">
+  <div class="chip" id="covChip"><div class="lbl">Earth claimed</div><div class="val" id="covVal">0.00<small>%</small></div></div>
+  <div class="chip"><div class="lbl">Rank</div><div class="val" id="rankVal">—</div></div>
+  <div class="chip"><div class="lbl">Trail cuts</div><div class="val" id="killVal">0</div></div>
+</div>
+
+<div class="hud" id="hudBtns">
+  <button class="icon-btn" id="pauseBtn" aria-label="Pause game" title="Pause">❚❚</button>
+  <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound">♪</button>
+</div>
+
+<div class="hud" id="board">
+  <h3>Leaderboard</h3>
+  <ol id="boardList"></ol>
+</div>
+
+<div class="hud" id="miniWrap">
+  <p class="lbl">Whole Earth</p>
+  <canvas id="mini" width="220" height="140"></canvas>
+</div>
+
+<div class="hud" id="feed"></div>
+<div class="hud" id="claimPop"></div>
+
+<!-- Touch D-pad -->
+<div class="hud" id="dpad">
+  <button class="up" data-dir="0,-1" aria-label="Move up">▲</button>
+  <button class="left" data-dir="-1,0" aria-label="Move left">◀</button>
+  <button class="right" data-dir="1,0" aria-label="Move right">▶</button>
+  <button class="down" data-dir="0,1" aria-label="Move down">▼</button>
+</div>
+
+<!-- START -->
+<div class="overlay" id="startOverlay">
+  <div class="card">
+    <span class="tag">Territory strategy · One planet</span>
+    <h1>TERRA<br /><span>CLAIM</span></h1>
+    <p>The whole Earth is one blueprint — every continent unclaimed. Paint it your colour before six rivals paint it theirs.</p>
+    <div class="mapfig" aria-hidden="true">
+      <svg viewBox="0 0 1000 560" role="img" aria-label="Blueprint outline of the world map">
+        <rect width="1000" height="560" fill="#0a2c4c"/>
+        <g fill="rgba(94,168,222,.10)" stroke="#7fd4ff" stroke-width="2.5" stroke-linejoin="round">
+          <polygon points="70,120 150,80 240,70 300,95 330,120 305,150 285,140 300,175 265,205 245,185 235,225 255,255 225,275 205,235 175,215 150,235 130,195 95,180 60,150"/>
+          <polygon points="330,60 385,45 410,75 375,105 335,95"/>
+          <polygon points="255,300 300,285 335,320 330,385 305,455 275,485 255,430 240,360 238,320"/>
+          <polygon points="485,110 520,80 565,75 600,100 585,135 600,155 555,165 545,140 515,160 490,145 475,125"/>
+          <polygon points="490,195 555,180 605,200 620,250 600,320 565,385 530,375 505,320 480,265 478,220"/>
+          <polygon points="600,95 680,60 790,50 900,70 965,110 940,160 880,175 905,205 845,215 830,185 780,205 770,240 735,205 715,255 690,210 660,170 620,150 600,125"/>
+          <polygon points="760,265 800,258 815,275 785,285 762,278"/>
+          <polygon points="840,270 875,265 885,282 855,290"/>
+          <polygon points="800,330 870,315 920,340 905,395 855,415 805,395 785,360"/>
+        </g>
+        <g stroke="rgba(127,212,255,.4)" stroke-width="1" stroke-dasharray="6 6">
+          <line x1="0" y1="280" x2="1000" y2="280"/>
+          <line x1="500" y1="0" x2="500" y2="560"/>
+        </g>
+      </svg>
+    </div>
+    <ul class="rules">
+      <li><span class="n">1</span><span>Leave your land to draw a trail — loop back home to claim everything inside the loop.</span></li>
+      <li><span class="n">2</span><span>Your trail is exposed out there. A rival crossing it wipes you out — and you can do the same to them.</span></li>
+      <li><span class="n">3</span><span>First to paint <b>50% of Earth</b> wins the planet.</span></li>
+    </ul>
+    <button class="big-btn" id="playBtn">▶&nbsp; Start claiming</button>
+    <p class="ctrl-hint">WASD / Arrow keys · Swipe or D-pad on phone</p>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="card">
+    <h2>Paused</h2>
+    <p>The planet waits. Your trail, however, is still out there when you return.</p>
+    <button class="big-btn" id="resumeBtn">Resume</button>
+    <button class="ghost-btn" id="restartBtn1">Restart match</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay hidden" id="overOverlay">
+  <div class="card">
+    <span class="tag" id="overTag">Run ended</span>
+    <h2 id="overTitle">Trail cut.</h2>
+    <p id="deathReason"></p>
+    <div class="statgrid">
+      <div class="st"><div class="l">Earth claimed</div><div class="v" id="finalCov">0%</div></div>
+      <div class="st"><div class="l">Best this match</div><div class="v" id="finalBest">0%</div></div>
+      <div class="st"><div class="l">Trail cuts</div><div class="v" id="finalKills">0</div></div>
+      <div class="st"><div class="l">Survived</div><div class="v" id="finalTime">0:00</div></div>
+    </div>
+    <button class="big-btn" id="againBtn">↻&nbsp; Claim again</button>
+  </div>
+</div>
+
+<!-- VICTORY -->
+<div class="overlay hidden" id="winOverlay">
+  <div class="card">
+    <span class="tag">Planet secured</span>
+    <h2>You own half the Earth.</h2>
+    <p>50% of the planet is painted your colour. That's a win — keep going for total domination, or start a fresh match.</p>
+    <div class="statgrid">
+      <div class="st"><div class="l">Earth claimed</div><div class="v" id="winCov">50%</div></div>
+      <div class="st"><div class="l">Trail cuts</div><div class="v" id="winKills">0</div></div>
+    </div>
+    <button class="big-btn" id="continueBtn">Keep claiming</button>
+    <button class="ghost-btn" id="restartBtn2">New match</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Terra Claim — territory engine ================= */
+var COLS = 110, ROWS = 70, TOTAL = COLS * ROWS;
+var TICK_MS = 118;
+
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+var mini = document.getElementById('mini');
+var miniCtx = mini.getContext('2d');
+
+var owner = new Int16Array(TOTAL);      // -1 empty, else entity id
+var trailAt = new Int16Array(TOTAL);    // -1 none, else entity id
+function idx(x, y){ return y * COLS + x; }
+function inBounds(x, y){ return x >= 0 && y >= 0 && x < COLS && y < ROWS; }
+owner.fill(-1); trailAt.fill(-1);
+
+/* Blueprint world map — simplified continent outlines, normalised 1000x560 */
+var CONTINENTS = [
+  [70,120, 150,80, 240,70, 300,95, 330,120, 305,150, 285,140, 300,175, 265,205, 245,185, 235,225, 255,255, 225,275, 205,235, 175,215, 150,235, 130,195, 95,180, 60,150],
+  [330,60, 385,45, 410,75, 375,105, 335,95],
+  [255,300, 300,285, 335,320, 330,385, 305,455, 275,485, 255,430, 240,360, 238,320],
+  [485,110, 520,80, 565,75, 600,100, 585,135, 600,155, 555,165, 545,140, 515,160, 490,145, 475,125],
+  [490,195, 555,180, 605,200, 620,250, 600,320, 565,385, 530,375, 505,320, 480,265, 478,220],
+  [600,95, 680,60, 790,50, 900,70, 965,110, 940,160, 880,175, 905,205, 845,215, 830,185, 780,205, 770,240, 735,205, 715,255, 690,210, 660,170, 620,150, 600,125],
+  [760,265, 800,258, 815,275, 785,285, 762,278],
+  [840,270, 875,265, 885,282, 855,290],
+  [800,330, 870,315, 920,340, 905,395, 855,415, 805,395, 785,360]
+];
+var REGION_LABELS = [
+  { x: 185, y: 165, t: "NORTH AMERICA" }, { x: 282, y: 385, t: "SOUTH AMERICA" },
+  { x: 535, y: 128, t: "EUROPE" }, { x: 548, y: 285, t: "AFRICA" },
+  { x: 775, y: 125, t: "ASIA" }, { x: 852, y: 368, t: "AUSTRALIA" },
+  { x: 130, y: 452, t: "PACIFIC OCEAN" }, { x: 672, y: 452, t: "INDIAN OCEAN" },
+  { x: 415, y: 330, t: "ATLANTIC OCEAN" }
+];
+
+var ROSTER = [
+  { name: "You",    color: "#ffc531", trail: "#ffe08a" },
+  { name: "Atlas",  color: "#ff5d73", trail: "#ff9dab" },
+  { name: "Nova",   color: "#38e1c6", trail: "#8ff0dd" },
+  { name: "Orbit",  color: "#4db2ff", trail: "#9fd4ff" },
+  { name: "Vega",   color: "#7ee081", trail: "#b5efb7" },
+  { name: "Kairo",  color: "#c792ff", trail: "#e0c2ff" },
+  { name: "Zephyr", color: "#ff8a5c", trail: "#ffbfa3" }
+];
+var DIRS = [ {x:1,y:0}, {x:-1,y:0}, {x:0,y:1}, {x:0,y:-1} ];
+
+var entities = [];
+var counts = [];
+var state = "menu";           // menu | playing | paused | over | won
+var startTime = 0, elapsedBefore = 0, lastTickAt = 0, tickAcc = 0;
+var bestCov = 0, wonOnce = false, miniTimer = 0;
+var camX = 0, camY = 0;
+var soundOn = true, audioCtx = null;
+
+function makeEntity(id){
+  var r = ROSTER[id];
+  return {
+    id: id, name: r.name, color: r.color, trailColor: r.trail,
+    isPlayer: id === 0,
+    gx: 0, gy: 0, pgx: 0, pgy: 0,
+    dir: { x: 1, y: 0 }, want: { x: 1, y: 0 },
+    trail: [], alive: false, kills: 0,
+    respawnAt: 0, outTicks: 0, inTicks: 0,
+    maxTrail: 20 + Math.floor(Math.random() * 16),
+    maxOut: 34 + Math.floor(Math.random() * 30)
+  };
+}
+
+function findSpawn(){
+  for (var tries = 0; tries < 300; tries++){
+    var cx = 4 + Math.floor(Math.random() * (COLS - 8));
+    var cy = 4 + Math.floor(Math.random() * (ROWS - 8));
+    var ok = true;
+    for (var y = cy - 4; y <= cy + 4 && ok; y++)
+      for (var x = cx - 4; x <= cx + 4 && ok; x++){
+        if (!inBounds(x, y) || owner[idx(x, y)] !== -1 || trailAt[idx(x, y)] !== -1) ok = false;
+      }
+    for (var i = 0; i < entities.length && ok; i++){
+      var e = entities[i];
+      if (e.alive && Math.abs(e.gx - cx) + Math.abs(e.gy - cy) < 16) ok = false;
+    }
+    if (ok) return { x: cx, y: cy };
+  }
+  return null;
+}
+
+function spawnEntity(e){
+  var s = findSpawn();
+  if (!s) { e.respawnAt = performance.now() + 1500; return; }
+  e.gx = e.pgx = s.x; e.gy = e.pgy = s.y;
+  e.dir = DIRS[Math.floor(Math.random() * 4)];
+  e.want = { x: e.dir.x, y: e.dir.y };
+  e.trail = []; e.outTicks = 0; e.inTicks = 0; e.alive = true;
+  e.maxTrail = 20 + Math.floor(Math.random() * 16);
+  e.maxOut = 34 + Math.floor(Math.random() * 30);
+  for (var y = s.y - 2; y <= s.y + 2; y++)
+    for (var x = s.x - 2; x <= s.x + 2; x++)
+      if (inBounds(x, y)) owner[idx(x, y)] = e.id;
+}
+
+function clearEntity(e){
+  for (var i = 0; i < TOTAL; i++) if (owner[i] === e.id) owner[i] = -1;
+  for (var j = 0; j < e.trail.length; j++) trailAt[e.trail[j]] = -1;
+  e.trail = [];
+}
+
+function resetMatch(){
+  owner.fill(-1); trailAt.fill(-1);
+  entities = ROSTER.map(function(_, i){ return makeEntity(i); });
+  for (var i = 0; i < entities.length; i++) spawnEntity(entities[i]);
+  recount();
+  bestCov = 0; wonOnce = false; elapsedBefore = 0;
+  startTime = performance.now(); lastTickAt = performance.now(); tickAcc = 0;
+  document.getElementById('feed').innerHTML = "";
+  updateHUD(true);
+}
+
+/* ---------- flood-fill claim ---------- */
+var seen = new Uint8Array(TOTAL);
+var queue = new Int32Array(TOTAL);
+function claimArea(e){
+  var i, c;
+  for (i = 0; i < e.trail.length; i++){ c = e.trail[i]; owner[c] = e.id; trailAt[c] = -1; }
+  e.trail = [];
+  seen.fill(0);
+  var qh = 0, qt = 0;
+  function push(c){ if (!seen[c]){ seen[c] = 1; queue[qt++] = c; } }
+  for (var x = 0; x < COLS; x++){ if (owner[idx(x, 0)] !== e.id) push(idx(x, 0)); if (owner[idx(x, ROWS - 1)] !== e.id) push(idx(x, ROWS - 1)); }
+  for (var y = 0; y < ROWS; y++){ if (owner[idx(0, y)] !== e.id) push(idx(0, y)); if (owner[idx(COLS - 1, y)] !== e.id) push(idx(COLS - 1, y)); }
+  while (qh < qt){
+    c = queue[qh++];
+    var cx = c % COLS, cy = (c / COLS) | 0;
+    if (cx > 0 && owner[c - 1] !== e.id) push(c - 1);
+    if (cx < COLS - 1 && owner[c + 1] !== e.id) push(c + 1);
+    if (cy > 0 && owner[c - COLS] !== e.id) push(c - COLS);
+    if (cy < ROWS - 1 && owner[c + COLS] !== e.id) push(c + COLS);
+  }
+  for (i = 0; i < TOTAL; i++) if (owner[i] !== e.id && !seen[i]) owner[i] = e.id;
+}
+
+/* ---------- BFS distance fields for bot navigation ---------- */
+var distF = new Int32Array(TOTAL);
+function bfsFrom(isSource, passable){
+  distF.fill(-1);
+  var qh = 0, qt = 0;
+  for (var i = 0; i < TOTAL; i++) if (isSource(i)){ distF[i] = 0; queue[qt++] = i; }
+  while (qh < qt){
+    var c = queue[qh++], cx = c % COLS, cy = (c / COLS) | 0, d = distF[c] + 1;
+    var nb = [c - 1, c + 1, c - COLS, c + COLS];
+    var ok = [cx > 0, cx < COLS - 1, cy > 0, cy < ROWS - 1];
+    for (var k = 0; k < 4; k++){
+      var n = nb[k];
+      if (ok[k] && distF[n] === -1 && passable(n)){ distF[n] = d; queue[qt++] = n; }
+    }
+  }
+}
+function dirToward(e, useDist){
+  var best = null, bestD = Infinity;
+  for (var k = 0; k < 4; k++){
+    var d = DIRS[k];
+    if (d.x === -e.dir.x && d.y === -e.dir.y && e.trail.length) continue;
+    var nx = e.gx + d.x, ny = e.gy + d.y;
+    if (!inBounds(nx, ny)) continue;
+    var ni = idx(nx, ny);
+    if (trailAt[ni] === e.id) continue;
+    var dd = useDist(ni);
+    if (dd >= 0 && dd < bestD){ bestD = dd; best = d; }
+  }
+  return best;
+}
+function isSafeCell(e, x, y){
+  if (!inBounds(x, y)) return false;
+  return trailAt[idx(x, y)] !== e.id;
+}
+function pickSafeDir(e){
+  var options = [];
+  for (var k = 0; k < 4; k++){
+    var d = DIRS[k];
+    if (d.x === -e.dir.x && d.y === -e.dir.y && e.trail.length) continue;
+    if (isSafeCell(e, e.gx + d.x, e.gy + d.y)) options.push(d);
+  }
+  if (!options.length) return null;
+  return options[Math.floor(Math.random() * options.length)];
+}
+
+function botThink(e){
+  var here = idx(e.gx, e.gy);
+  var onHome = owner[here] === e.id;
+  var d;
+  if (onHome){
+    e.inTicks++; e.outTicks = 0;
+    /* head for the nearest open ground */
+    bfsFrom(function(i){ return owner[i] !== e.id; }, function(i){ return owner[i] === e.id; });
+    d = dirToward(e, function(ni){ return owner[ni] === e.id ? distF[ni] : 0; });
+    if (d && (e.inTicks > 3 || Math.random() < 0.6)) e.want = { x: d.x, y: d.y };
+    else if (Math.random() < 0.25){ var s = pickSafeDir(e); if (s) e.want = { x: s.x, y: s.y }; }
+    return;
+  }
+  e.inTicks = 0; e.outTicks++;
+  var wantHome = e.trail.length >= e.maxTrail || e.outTicks >= e.maxOut;
+  if (wantHome){
+    bfsFrom(function(i){ return owner[i] === e.id; }, function(i){ return owner[i] !== e.id && trailAt[i] !== e.id; });
+    d = dirToward(e, function(ni){ return distF[ni]; });
+    if (d){ e.want = { x: d.x, y: d.y }; return; }
+  }
+  if (Math.random() < 0.20){ var s2 = pickSafeDir(e); if (s2) e.want = { x: s2.x, y: s2.y }; }
+  if (!isSafeCell(e, e.gx + e.want.x, e.gy + e.want.y) || !inBounds(e.gx + e.want.x, e.gy + e.want.y)){
+    var s3 = pickSafeDir(e); if (s3) e.want = { x: s3.x, y: s3.y };
+  }
+}
+</script>
+
+<script>
+"use strict";
+/* ================= stepping, combat, claims ================= */
+function feed(html){
+  var box = document.getElementById('feed');
+  var el = document.createElement('div');
+  el.className = 'feed-item'; el.innerHTML = html;
+  box.appendChild(el);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 450); }, 3400);
+}
+function beep(freq, dur, type){
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (err) { /* audio unavailable — game continues silently */ }
+}
+
+function killEntity(victim, killer, reason){
+  if (!victim.alive) return;
+  clearEntity(victim);
+  victim.alive = false;
+  if (killer) killer.kills++;
+  if (victim.isPlayer){
+    gameOver(reason || "A rival crossed your trail while you were out claiming.");
+  } else {
+    victim.respawnAt = performance.now() + 2600;
+    if (killer && killer.isPlayer){
+      feed("You cut <b>" + victim.name + "</b>'s trail — territory wiped!");
+      beep(660, 0.18, 'triangle');
+    } else if (killer){
+      feed("<b>" + killer.name + "</b> cut " + victim.name + "'s trail.");
+    } else {
+      feed("<b>" + victim.name + "</b> ran into their own trail.");
+    }
+  }
+}
+
+function stepEntity(e){
+  if (!e.alive) return;
+  if (!e.isPlayer) botThink(e);
+  /* apply wanted direction (no 180° turns) */
+  if (!(e.want.x === -e.dir.x && e.want.y === -e.dir.y)) e.dir = { x: e.want.x, y: e.want.y };
+  else e.want = { x: e.dir.x, y: e.dir.y };
+
+  var nx = e.gx + e.dir.x, ny = e.gy + e.dir.y;
+  if (!inBounds(nx, ny)){
+    if (e.isPlayer){ e.pgx = e.gx; e.pgy = e.gy; return; }  /* edge of the world: hold */
+    var sd = pickSafeDir(e);
+    if (sd){ e.dir = sd; e.want = { x: sd.x, y: sd.y }; nx = e.gx + sd.x; ny = e.gy + sd.y; }
+    if (!inBounds(nx, ny)){ e.pgx = e.gx; e.pgy = e.gy; return; }
+  }
+  var ni = idx(nx, ny);
+  var t = trailAt[ni];
+  if (t === e.id){
+    if (!(e.trail.length && e.trail[e.trail.length - 1] === ni)) { killEntity(e, null); return; }
+  } else if (t !== -1){
+    var victim = entities[t];
+    killEntity(victim, e, e.isPlayer ? "" : "<b>" + e.name + "</b> crossed your trail while you were out claiming.");
+    if (!e.alive) return;
+    if (victim.isPlayer) return;
+  }
+  e.pgx = e.gx; e.pgy = e.gy; e.gx = nx; e.gy = ny;
+
+  if (owner[ni] === e.id){
+    if (e.trail.length){
+      var before = counts[e.id] || 0;
+      claimArea(e);
+      recount();
+      if (e.isPlayer){
+        var gained = ((counts[0] - before) / TOTAL * 100);
+        if (gained > 0.05){
+          var pop = document.getElementById('claimPop');
+          pop.textContent = "+" + gained.toFixed(2) + "%";
+          pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
+          beep(520, 0.12, 'sine'); setTimeout(function(){ beep(780, 0.14, 'sine'); }, 70);
+        }
+      }
+    }
+  } else {
+    if (trailAt[ni] === -1){ trailAt[ni] = e.id; e.trail.push(ni); }
+  }
+}
+
+function headCollisions(){
+  for (var i = 0; i < entities.length; i++){
+    var a = entities[i]; if (!a.alive) continue;
+    for (var j = i + 1; j < entities.length; j++){
+      var b = entities[j]; if (!b.alive) continue;
+      if (a.gx === b.gx && a.gy === b.gy){
+        var aHome = owner[idx(a.gx, a.gy)] === a.id, bHome = owner[idx(b.gx, b.gy)] === b.id;
+        if (aHome && !bHome) killEntity(b, a, "");
+        else if (bHome && !aHome) killEntity(a, b, b.isPlayer ? "" : "You ran straight into <b>" + b.name + "</b> on their own land.");
+        else if (!aHome && !bHome){
+          killEntity(b, a, "");
+          if (a.alive) killEntity(a, null, "Head-on collision out in the open — both trails lost.");
+        }
+      }
+    }
+  }
+}
+
+function recount(){
+  counts = new Array(ROSTER.length).fill(0);
+  for (var i = 0; i < TOTAL; i++) if (owner[i] >= 0) counts[owner[i]]++;
+}
+function playerRank(){
+  var order = entities.map(function(e){ return e.id; }).sort(function(a, b){ return (counts[b] || 0) - (counts[a] || 0); });
+  return order.indexOf(0) + 1;
+}
+function fmtTime(ms){
+  var s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function gameOver(reason){
+  if (state !== "playing") return;
+  state = "over";
+  elapsedBefore += performance.now() - startTime;
+  beep(160, 0.5, 'sawtooth');
+  document.getElementById('dangerVignette').classList.remove('on');
+  document.getElementById('deathReason').innerHTML = reason;
+  document.getElementById('finalCov').textContent = (counts[0] / TOTAL * 100).toFixed(2) + "%";
+  document.getElementById('finalBest').textContent = bestCov.toFixed(2) + "%";
+  document.getElementById('finalKills').textContent = entities[0].kills;
+  document.getElementById('finalTime').textContent = fmtTime(elapsedBefore);
+  document.getElementById('overOverlay').classList.remove('hidden');
+}
+function checkWin(){
+  if (wonOnce || state !== "playing") return;
+  if (counts[0] / TOTAL >= 0.5){
+    wonOnce = true; state = "won";
+    elapsedBefore += performance.now() - startTime;
+    document.getElementById('winCov').textContent = (counts[0] / TOTAL * 100).toFixed(1) + "%";
+    document.getElementById('winKills').textContent = entities[0].kills;
+    document.getElementById('winOverlay').classList.remove('hidden');
+    beep(523, 0.15, 'triangle'); setTimeout(function(){ beep(659, 0.15, 'triangle'); }, 130); setTimeout(function(){ beep(784, 0.3, 'triangle'); }, 260);
+  }
+}
+
+function tick(){
+  for (var i = 0; i < entities.length; i++) stepEntity(entities[i]);
+  headCollisions();
+  var now = performance.now();
+  for (var j = 0; j < entities.length; j++){
+    var e = entities[j];
+    if (!e.isPlayer && !e.alive && now >= e.respawnAt) spawnEntity(e);
+  }
+  recount();
+  var cov = counts[0] / TOTAL * 100;
+  if (cov > bestCov) bestCov = cov;
+  updateHUD(false);
+  checkWin();
+}
+
+/* ================= HUD ================= */
+var covEl = document.getElementById('covVal'), rankEl = document.getElementById('rankVal'),
+    killEl = document.getElementById('killVal'), boardEl = document.getElementById('boardList');
+function updateHUD(force){
+  covEl.innerHTML = (counts[0] ? counts[0] / TOTAL * 100 : 0).toFixed(2) + "<small>%</small>";
+  rankEl.textContent = state === "menu" ? "—" : "#" + playerRank() + " / " + ROSTER.length;
+  killEl.textContent = entities.length ? entities[0].kills : 0;
+  var order = entities.map(function(e){ return e.id; }).sort(function(a, b){ return (counts[b] || 0) - (counts[a] || 0); });
+  var html = "";
+  for (var i = 0; i < order.length; i++){
+    var e = entities[order[i]];
+    html += '<li class="' + (e.isPlayer ? "me" : "") + (e.alive ? "" : " dead") + '">' +
+      '<span class="dot" style="background:' + e.color + '"></span>' +
+      '<span class="nm">' + e.name + (e.alive ? "" : " ✝") + '</span>' +
+      '<span class="pc">' + (counts[e.id] / TOTAL * 100).toFixed(1) + '%</span></li>';
+  }
+  boardEl.innerHTML = html;
+  var p = entities[0];
+  document.getElementById('dangerVignette').classList.toggle('on', !!(p && p.alive && p.trail.length >= 14));
+}
+function drawMini(){
+  var mw = mini.width, mh = mini.height;
+  miniCtx.fillStyle = "#0a2c4c"; miniCtx.fillRect(0, 0, mw, mh);
+  var sx = mw / COLS, sy = mh / ROWS;
+  for (var y = 0; y < ROWS; y++)
+    for (var x = 0; x < COLS; x++){
+      var o = owner[idx(x, y)];
+      if (o >= 0){ miniCtx.fillStyle = entities[o].color; miniCtx.fillRect(x * sx, y * sy, sx + 0.6, sy + 0.6); }
+    }
+  miniCtx.strokeStyle = "rgba(127,212,255,.55)"; miniCtx.lineWidth = 1;
+  for (var c = 0; c < CONTINENTS.length; c++){
+    var poly = CONTINENTS[c];
+    miniCtx.beginPath();
+    for (var k = 0; k < poly.length; k += 2){
+      var px = poly[k] / 1000 * mw, py = poly[k + 1] / 560 * mh;
+      if (k === 0) miniCtx.moveTo(px, py); else miniCtx.lineTo(px, py);
+    }
+    miniCtx.closePath(); miniCtx.stroke();
+  }
+  var p = entities[0];
+  if (p && p.alive){
+    miniCtx.fillStyle = "#fff";
+    miniCtx.fillRect(p.gx * sx - 2, p.gy * sy - 2, 5, 5);
+  }
+}
+
+/* ================= rendering ================= */
+var W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+}
+window.addEventListener('resize', resize); resize();
+
+function render(interp){
+  var cell = Math.max(20, Math.min(34, Math.floor(Math.min(W, H) / 17)));
+  var p = entities[0];
+  var pcx = p ? (p.pgx + (p.gx - p.pgx) * interp) : COLS / 2;
+  var pcy = p ? (p.pgy + (p.gy - p.pgy) * interp) : ROWS / 2;
+  var tx = pcx - (W / cell) / 2, ty = pcy - (H / cell) / 2;
+  camX += (tx - camX) * 0.35; camY += (ty - camY) * 0.35;
+  if (state === "menu"){ camX = tx; camY = ty; }
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#0a2c4c"; ctx.fillRect(0, 0, W, H);
+
+  var x0 = Math.max(0, Math.floor(camX)), x1 = Math.min(COLS - 1, Math.ceil(camX + W / cell));
+  var y0 = Math.max(0, Math.floor(camY)), y1 = Math.min(ROWS - 1, Math.ceil(camY + H / cell));
+  function SX(gx){ return (gx - camX) * cell; }
+  function SY(gy){ return (gy - camY) * cell; }
+
+  /* blueprint grid */
+  ctx.strokeStyle = "rgba(94,168,222,.13)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (var gx = x0; gx <= x1 + 1; gx++){ ctx.moveTo(SX(gx), SY(y0)); ctx.lineTo(SX(gx), SY(y1 + 1)); }
+  for (var gy = y0; gy <= y1 + 1; gy++){ ctx.moveTo(SX(x0), SY(gy)); ctx.lineTo(SX(x1 + 1), SY(gy)); }
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(94,168,222,.22)";
+  ctx.beginPath();
+  for (gx = x0 - (x0 % 5); gx <= x1 + 1; gx += 5){ ctx.moveTo(SX(gx), SY(y0)); ctx.lineTo(SX(gx), SY(y1 + 1)); }
+  for (gy = y0 - (y0 % 5); gy <= y1 + 1; gy += 5){ ctx.moveTo(SX(x0), SY(gy)); ctx.lineTo(SX(x1 + 1), SY(gy)); }
+  ctx.stroke();
+
+  /* continent blueprint */
+  ctx.save();
+  ctx.strokeStyle = "rgba(127,212,255,.5)"; ctx.fillStyle = "rgba(94,168,222,.06)";
+  ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]);
+  for (var c = 0; c < CONTINENTS.length; c++){
+    var poly = CONTINENTS[c];
+    ctx.beginPath();
+    for (var k = 0; k < poly.length; k += 2){
+      var wx = poly[k] / 1000 * COLS, wy = poly[k + 1] / 560 * ROWS;
+      if (k === 0) ctx.moveTo(SX(wx), SY(wy)); else ctx.lineTo(SX(wx), SY(wy));
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.setLineDash([3, 6]);
+  ctx.strokeStyle = "rgba(127,212,255,.3)";
+  ctx.beginPath();
+  ctx.moveTo(SX(0), SY(ROWS / 2)); ctx.lineTo(SX(COLS), SY(ROWS / 2));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(168,203,232,.5)";
+  ctx.font = "600 " + Math.max(10, cell * 0.42) + "px 'IBM Plex Mono', monospace";
+  ctx.textAlign = "center";
+  for (var L = 0; L < REGION_LABELS.length; L++){
+    var lab = REGION_LABELS[L];
+    var lx = lab.x / 1000 * COLS, ly = lab.y / 560 * ROWS;
+    if (lx > camX - 6 && lx < camX + W / cell + 6 && ly > camY - 4 && ly < camY + H / cell + 4)
+      ctx.fillText(lab.t, SX(lx), SY(ly));
+  }
+  ctx.restore();
+
+  /* world edge */
+  ctx.strokeStyle = "rgba(127,212,255,.75)"; ctx.lineWidth = 2;
+  ctx.strokeRect(SX(0), SY(0), COLS * cell, ROWS * cell);
+
+  /* territory */
+  for (var y = y0; y <= y1; y++)
+    for (var x = x0; x <= x1; x++){
+      var o = owner[idx(x, y)];
+      if (o >= 0){ ctx.fillStyle = entities[o].color; ctx.fillRect(SX(x), SY(y), cell + 0.5, cell + 0.5); }
+    }
+  /* territory edge shading */
+  ctx.fillStyle = "rgba(0,0,0,.16)";
+  for (y = y0; y <= y1; y++)
+    for (x = x0; x <= x1; x++){
+      var i2 = idx(x, y), o2 = owner[i2];
+      if (o2 < 0) continue;
+      if (y === 0 || owner[i2 - COLS] !== o2) ctx.fillRect(SX(x), SY(y), cell + 0.5, 2.5);
+      if (x === 0 || owner[i2 - 1] !== o2) ctx.fillRect(SX(x), SY(y), 2.5, cell + 0.5);
+    }
+  /* trails */
+  for (y = y0; y <= y1; y++)
+    for (x = x0; x <= x1; x++){
+      var tr = trailAt[idx(x, y)];
+      if (tr >= 0){
+        ctx.fillStyle = entities[tr].trailColor;
+        ctx.globalAlpha = 0.62;
+        ctx.fillRect(SX(x), SY(y), cell + 0.5, cell + 0.5);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = entities[tr].color;
+        var inset = cell * 0.32;
+        ctx.fillRect(SX(x) + inset, SY(y) + inset, cell - inset * 2 + 0.5, cell - inset * 2 + 0.5);
+      }
+    }
+  /* heads */
+  for (var ei = entities.length - 1; ei >= 0; ei--){
+    var e = entities[ei];
+    if (!e.alive) continue;
+    var hx = e.pgx + (e.gx - e.pgx) * interp, hy = e.pgy + (e.gy - e.pgy) * interp;
+    var px = SX(hx), py = SY(hy), pad = cell * 0.09, sz = cell - pad * 2;
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    roundRect(px + pad + 2, py + pad + 3, sz, sz, cell * 0.22); ctx.fill();
+    ctx.fillStyle = e.color;
+    roundRect(px + pad, py + pad, sz, sz, cell * 0.22); ctx.fill();
+    ctx.strokeStyle = e.isPlayer ? "#ffffff" : "rgba(7,25,44,.65)";
+    ctx.lineWidth = e.isPlayer ? 2.4 : 1.6;
+    roundRect(px + pad, py + pad, sz, sz, cell * 0.22); ctx.stroke();
+    /* eyes look toward travel direction */
+    var ex = e.dir.x, ey = e.dir.y;
+    var cxp = px + cell / 2, cyp = py + cell / 2;
+    var off = cell * 0.13, sep = cell * 0.15, r = Math.max(2, cell * 0.075);
+    ctx.fillStyle = "#10222f";
+    ctx.beginPath();
+    ctx.arc(cxp + ex * off - ey * sep, cyp + ey * off + ex * sep, r, 0, 7);
+    ctx.arc(cxp + ex * off + ey * sep, cyp + ey * off - ex * sep, r, 0, 7);
+    ctx.fill();
+    if (e.isPlayer){
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.font = "600 10px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+      ctx.fillText("YOU", cxp, py - 5);
+    }
+  }
+}
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ================= main loop ================= */
+var lastFrame = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  var dt = now - lastFrame; lastFrame = now;
+  if (state === "playing"){
+    tickAcc += dt;
+    var guard = 0;
+    while (tickAcc >= TICK_MS && guard < 5){ tick(); tickAcc -= TICK_MS; guard++; if (state !== "playing"){ tickAcc = 0; break; } }
+    miniTimer += dt;
+    if (miniTimer > 220){ miniTimer = 0; drawMini(); }
+    render(Math.min(1, tickAcc / TICK_MS));
+  } else {
+    render(1);
+    if (state === "menu"){ /* slow drift over the blueprint */ }
+  }
+}
+
+/* ================= input ================= */
+function setPlayerDir(x, y){
+  if (state !== "playing") return;
+  var p = entities[0]; if (!p || !p.alive) return;
+  if (x === -p.dir.x && y === -p.dir.y) return;
+  p.want = { x: x, y: y };
+}
+document.addEventListener('keydown', function(ev){
+  var k = ev.key;
+  var map = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+              w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
+  if (map[k]){ setPlayerDir(map[k][0], map[k][1]); ev.preventDefault(); }
+  if ((k === "p" || k === "P" || k === "Escape") && state === "playing") pauseGame();
+  else if ((k === "p" || k === "P" || k === "Escape") && state === "paused") resumeGame();
+});
+var touchStart = null, lastSwipeAt = 0;
+canvas.addEventListener('touchstart', function(ev){ touchStart = { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; }, { passive: true });
+canvas.addEventListener('touchmove', function(ev){
+  ev.preventDefault();
+  if (!touchStart) return;
+  var t = ev.touches[0], dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  if (Math.hypot(dx, dy) > 26 && performance.now() - lastSwipeAt > 90){
+    if (Math.abs(dx) > Math.abs(dy)) setPlayerDir(Math.sign(dx), 0); else setPlayerDir(0, Math.sign(dy));
+    touchStart = { x: t.clientX, y: t.clientY }; lastSwipeAt = performance.now();
+  }
+}, { passive: false });
+canvas.addEventListener('touchend', function(){ touchStart = null; }, { passive: true });
+var dpadBtns = document.querySelectorAll('#dpad button');
+for (var b = 0; b < dpadBtns.length; b++){
+  (function(btn){
+    btn.addEventListener('pointerdown', function(ev){
+      ev.preventDefault();
+      var parts = btn.getAttribute('data-dir').split(',');
+      setPlayerDir(parseInt(parts[0], 10), parseInt(parts[1], 10));
+    });
+  })(dpadBtns[b]);
+}
+
+/* ================= flow / buttons ================= */
+function hideAll(){ 
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('pauseOverlay').classList.add('hidden');
+  document.getElementById('overOverlay').classList.add('hidden');
+  document.getElementById('winOverlay').classList.add('hidden');
+}
+function startGame(){
+  hideAll();
+  resetMatch();
+  state = "playing";
+  var p = entities[0];
+  camX = p.gx - 10; camY = p.gy - 7;
+  drawMini();
+  feed("Claim the planet — first to <b>50%</b> wins.");
+  beep(440, 0.1, 'sine');
+}
+function pauseGame(){
+  if (state !== "playing") return;
+  state = "paused";
+  elapsedBefore += performance.now() - startTime;
+  document.getElementById('pauseOverlay').classList.remove('hidden');
+}
+function resumeGame(){
+  if (state !== "paused") return;
+  document.getElementById('pauseOverlay').classList.add('hidden');
+  state = "playing"; startTime = performance.now(); lastFrame = performance.now(); tickAcc = 0;
+}
+document.getElementById('playBtn').addEventListener('click', startGame);
+document.getElementById('againBtn').addEventListener('click', startGame);
+document.getElementById('restartBtn1').addEventListener('click', startGame);
+document.getElementById('restartBtn2').addEventListener('click', startGame);
+document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+document.getElementById('pauseBtn').addEventListener('click', function(){ if (state === "playing") pauseGame(); else if (state === "paused") resumeGame(); });
+document.getElementById('continueBtn').addEventListener('click', function(){
+  document.getElementById('winOverlay').classList.add('hidden');
+  state = "playing"; startTime = performance.now(); lastFrame = performance.now(); tickAcc = 0;
+});
+var soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', function(){
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? "♪" : "✕";
+  soundBtn.style.opacity = soundOn ? "1" : "0.55";
+  if (soundOn) beep(520, 0.08, 'sine');
+});
+document.addEventListener('visibilitychange', function(){ if (document.hidden && state === "playing") pauseGame(); });
+
+/* boot: show the blueprint world behind the start card */
+resetMatch();
+state = "menu";
+camX = entities[0].gx - 10; camY = entities[0].gy - 7;
+drawMini();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

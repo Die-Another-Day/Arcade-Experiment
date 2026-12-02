@@ -234,8 +234,28 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
       } as React.CSSProperties)
     : undefined
 
+  // Terra Claim-only shell tint, same pattern as UNO: the game itself
+  // is a warm atlas palette (parchment, sea-green, terracotta), so the
+  // ARQADEX / VAULT / timer header above it used to look like a
+  // separate dark strip. Override the theme variables on this wrapper
+  // only when gameId is 'terra-claim' — every other game gets no
+  // override and behaves exactly as before.
+  const terraShellVars = gameId === 'terra-claim'
+    ? ({
+        '--bg': '#f7f1e1',
+        '--bg2': '#efe6cf',
+        '--panel': '#f7f1e1',
+        '--text': '#3a2e1f',
+        '--muted': '#6b5a41',
+        '--accent': '#2e7d6b',
+        '--accent2': '#c96f4a',
+        '--on-accent': '#ffffff',
+        '--border': 'rgba(58, 46, 31, 0.25)',
+      } as React.CSSProperties)
+    : undefined
+
   return (
-    <div ref={wrapRef} className="flex flex-col w-full h-screen overflow-hidden" style={{ ...unoShellVars, background: 'var(--bg)', color: 'var(--text)' }}>
+    <div ref={wrapRef} className="flex flex-col w-full h-screen overflow-hidden" style={{ ...unoShellVars, ...terraShellVars, background: 'var(--bg)', color: 'var(--text)' }}>
       <CustomCursor />
       <header
         className="flex items-center gap-3 px-4 py-3 shrink-0"

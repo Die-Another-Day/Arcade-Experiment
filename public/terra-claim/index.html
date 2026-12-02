@@ -519,8 +519,9 @@ function makeEntity(id){
     isPlayer: id === 0,
     px: 0, py: 0, cx: 0, cy: 0, cell: -1,
     ang: 0, wantAng: 0,
-    speed: id === 0 ? 12.6 : 11.3 + Math.random() * 0.9,       // cells per second
-    turn: id === 0 ? 6.4 : 4.4 + Math.random() * 0.9,        // radians per second
+    speed: id === 0 ? 9.7 : 8.8 + Math.random() * 0.7,       // cells per second
+    turn: id === 0 ? 5.8 : 4.2 + Math.random() * 0.8,        // radians per second
+    curSpeed: 0,
     trail: [], alive: false, kills: 0,
     respawnAt: 0, outTime: 0, nextPlan: 0, nextWander: 0, wanderAng: 0,
     maxTrail: 27 + Math.floor(Math.random() * 22),
@@ -579,6 +580,7 @@ function spawnEntity(e){
   e.cx = s.x; e.cy = s.y; e.cell = idx(s.x, s.y);
   e.ang = e.wantAng = e.wanderAng = Math.random() * Math.PI * 2;
   e.trail = []; e.outTime = 0; e.alive = true;
+  e.curSpeed = e.speed * 0.35;
   e.nextPlan = 0; e.nextWander = 0;
   e.maxTrail = 27 + Math.floor(Math.random() * 22);
   e.maxOut = 4.5 + Math.random() * 3.5;
@@ -813,7 +815,9 @@ function turnToward(a, target, maxStep){
 
 function moveEntity(e, dt){
   e.ang = turnToward(e.ang, e.wantAng, e.turn * dt);
-  var dist = e.speed * dt;
+  /* pace eases toward cruising speed instead of snapping to it — gliding, not jerking */
+  e.curSpeed += (e.speed - e.curSpeed) * (1 - Math.exp(-dt * 4.5));
+  var dist = e.curSpeed * dt;
   var guard = 0;
   while (dist > 0 && guard++ < 10){
     var step = Math.min(0.1, dist);
@@ -1156,17 +1160,16 @@ function keyboardSteer(){
 }
 setInterval(keyboardSteer, 30);
 
-/* drag / swipe steering: the drag direction is the heading, any angle */
+/* drag / swipe steering — a virtual joystick: the anchor stays where the
+   finger landed and the heading is the true angle from anchor to finger,
+   so a diagonal drag steers diagonally in one motion — never south-then-west */
 var steerAnchor = null;
 canvas.addEventListener('pointerdown', function(ev){ steerAnchor = { x: ev.clientX, y: ev.clientY }; });
 canvas.addEventListener('pointermove', function(ev){
   if (!steerAnchor || state !== "playing") return;
   var p = entities[0]; if (!p || !p.alive) return;
   var dx = ev.clientX - steerAnchor.x, dy = ev.clientY - steerAnchor.y;
-  if (Math.hypot(dx, dy) > 9){
-    p.wantAng = Math.atan2(dy, dx);
-    steerAnchor = { x: ev.clientX, y: ev.clientY };
-  }
+  if (Math.hypot(dx, dy) > 12) p.wantAng = Math.atan2(dy, dx);
 });
 canvas.addEventListener('pointerup', function(){ steerAnchor = null; });
 canvas.addEventListener('pointercancel', function(){ steerAnchor = null; });
@@ -1178,8 +1181,22 @@ function hideAll(){
   document.getElementById('overOverlay').classList.add('hidden');
   document.getElementById('winOverlay').classList.add('hidden');
 }
+/* take the game fullscreen on start so the host page's top bar (site title,
+   theme and colour controls) leaves the screen while playing — best effort:
+   if the host frame does not allow fullscreen, the game simply continues */
+function goFullscreen(){
+  try {
+    if (document.fullscreenElement) return;
+    var el = document.documentElement;
+    if (el.requestFullscreen){
+      var r = el.requestFullscreen();
+      if (r && r.catch) r.catch(function(){});
+    }
+  } catch (err) { /* fullscreen unavailable here — game continues as-is */ }
+}
 function startLevel(i){
   levelIndex = i;
+  goFullscreen();
   hideAll();
   resetMatch();
   state = "playing";

@@ -106,6 +106,25 @@
     text-align:center; color:#0f4c8c; background:#eaf4ff; border:1px dashed rgba(0,114,188,.55);
     border-radius:14px; padding:.6rem .4rem .6rem calc(.4rem + .22em); margin:.7rem 0;
   }
+  .invite-link-box{
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:.55rem .7rem;
+    font-size:.82rem; font-weight:700; color:#0f4c8c; word-break:break-all; line-height:1.45; margin:.55rem 0 .2rem;
+  }
+  .invite-link-box span{ color:var(--muted); font-weight:600; display:block; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.2rem; }
+  .cute-input-row{ display:flex; gap:.5rem; align-items:stretch; }
+  .cute-input-row input{ flex:1 1 auto; min-width:0; }
+  .name-grid .cute-input-row input{ width:auto; }
+  .dice-btn{ flex:0 0 auto; width:2.9rem; border-radius:10px; border:1px solid var(--line); background:#fff7d6; font-size:1.25rem; line-height:1; }
+  .dice-btn:active{ transform:scale(.96); }
+  .invite-hero{ text-align:center; }
+  .invite-hero .invite-emoji{ font-size:2.6rem; line-height:1; }
+  .invite-name-field{ text-align:left; margin-top:1rem; }
+  .invite-name-field label{ font-weight:800; font-size:.95rem; display:block; margin-bottom:.45rem; }
+  .invite-name-field input{
+    width:100%; background:#fff; border:2px solid rgba(0,114,188,.35); color:var(--text);
+    border-radius:12px; padding:.75rem .85rem; font-weight:800; font-size:1.1rem; text-align:center;
+  }
+  .invite-note{ font-size:.86rem; color:var(--muted); font-weight:600; line-height:1.5; margin-top:.6rem; text-align:center; }
   .lobby-list{ list-style:none; margin:.7rem 0 0; padding:0; display:grid; gap:.45rem; }
   .lobby-list li{
     display:flex; align-items:center; gap:.6rem; background:#f2f8ff;
@@ -366,7 +385,7 @@
 
       <div class="room-panel hidden" id="roomPanel">
         <h3>🏠 Your room</h3>
-        <p>Share the code — friends join from their own phone. Keep this phone online as host.</p>
+        <p>Create a room, then send your friend the <b>invite link</b> — it brings them straight here, asks for their name, and joins automatically. Keep this phone online as host.</p>
         <div class="room-actions">
           <button type="button" class="btn btn-red" id="createRoomBtn">Create room</button>
         </div>
@@ -393,6 +412,7 @@
       <div class="field" id="namesWrap">
         <label>Player names</label>
         <div class="name-grid" id="nameInputs"></div>
+        <p class="fill-note">Everyone starts with a random cute name — keep it, type your own, or tap 🎲 for a new one.</p>
       </div>
 
       <div class="field">
@@ -568,10 +588,12 @@
     <h2 class="center-text">Room lobby</h2>
     <p class="center-text" id="lobbySub">Share this code to invite friends.</p>
     <div class="room-code-big" id="lobbyCode">------</div>
-    <div class="btn-row" style="margin-top:0;">
+    <div class="invite-link-box" id="lobbyLinkBox"><span>Invite link — friends tap it &amp; join directly</span><span id="lobbyLinkText" style="text-transform:none; letter-spacing:0; font-size:.84rem; color:#0f4c8c;">Creating link…</span></div>
+    <div class="btn-row" style="margin-top:.6rem;">
       <button type="button" class="btn btn-gold" id="copyCodeBtn">Copy room code</button>
-      <button type="button" class="btn btn-ghost" id="copyInviteBtn">Copy invite message</button>
+      <button type="button" class="btn btn-red" id="copyInviteBtn">🔗 Copy invite link</button>
     </div>
+    <p class="invite-note">Send the link to a friend — it opens the game, asks only for their name, and joins this room automatically. No code typing needed.</p>
     <ul class="lobby-list" id="lobbyList"></ul>
     <p class="fill-note" id="lobbyNote"></p>
     <div class="btn-row">
@@ -579,6 +601,33 @@
       <button type="button" class="btn btn-ghost" id="lobbyLeaveBtn">Leave room</button>
     </div>
     <p class="center-text hidden" id="lobbyWaiting" style="margin-top:.7rem;">Waiting for the host to start the game…</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="inviteJoinOverlay" role="dialog" aria-modal="true" aria-label="Join your friend's UNO room">
+  <div class="modal">
+    <div class="invite-hero">
+      <div class="invite-emoji" aria-hidden="true">🎉</div>
+      <h2 style="margin-top:.4rem;">You're invited to UNO!</h2>
+      <p>Your friend invited you to room</p>
+      <div class="room-code-big" id="inviteRoomCode" style="font-size:2rem; margin:.6rem 0 .2rem;">------</div>
+      <p style="font-size:.9rem;">Just pick your name — you'll join the room right away. No code to type, nothing else to do.</p>
+    </div>
+    <div class="invite-name-field">
+      <label for="inviteNameInput">Your name</label>
+      <div class="cute-input-row">
+        <input type="text" id="inviteNameInput" maxlength="20" autocomplete="off" aria-label="Your name for the game" />
+        <button type="button" class="dice-btn" id="inviteShuffleBtn" aria-label="Get a new cute name" title="New cute name">🎲</button>
+      </div>
+      <p class="fill-note">We gave you a cute name — keep it, change it, or tap 🎲 for another.</p>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-red btn-big" id="inviteJoinBtn">Join room →</button>
+    </div>
+    <div class="btn-row" style="margin-top:.5rem;">
+      <button type="button" class="btn btn-ghost" id="inviteCancelBtn">Not now — go to menu</button>
+    </div>
+    <p class="room-status center-text" id="inviteJoinStatus" role="status"></p>
   </div>
 </div>
 
@@ -594,6 +643,29 @@ var COLOR_NAME = { red:"Red", yellow:"Yellow", green:"Green", blue:"Blue", wild:
 var COLOR_HEX = { red:"#e01e26", yellow:"#f7d117", green:"#009444", blue:"#2057c9" };
 var AVATAR_HUES = [0,28,45,95,140,175,205,235,265,295,320,15,60,120];
 var BOT_NAMES = ["Zara","Kian","Ruby","Omar","Nina","Leo","Ivy","Arjun","Mia","Felix","Tara","Rex","Sana","Dev"];
+/* Cute random names — nobody is "You" or "Player 2" any more. Every
+   player gets a fun gamer-style name by default (e.g. "Fluffy Panda",
+   "Sleepy Muffin"), different on every device and every visit, so in an
+   online room everyone shows up with their own distinct cute name. */
+var CUTE_ADJ = ["Happy","Sleepy","Bouncy","Cozy","Cheeky","Dizzy","Fluffy","Giggly","Jolly","Mellow","Peppy","Snuggly","Sunny","Tiny","Wobbly","Zappy","Brave","Chirpy","Dreamy","Fuzzy"];
+var CUTE_NOUN = ["Panda","Muffin","Cupcake","Bunny","Koala","Peanut","Bubble","Pudding","Waffle","Mochi","Boba","Cookie","Teddy","Penguin","Noodle","Peach","Mango","Berry","Donut","Biscuit","Kitten","Puppy","Turtle","Otter"];
+function randomCuteName(used){
+  used = used || [];
+  for(var tries=0; tries<30; tries++){
+    var n = CUTE_ADJ[Math.floor(Math.random()*CUTE_ADJ.length)] + " " + CUTE_NOUN[Math.floor(Math.random()*CUTE_NOUN.length)];
+    if(used.indexOf(n)===-1) return n;
+  }
+  return CUTE_NOUN[Math.floor(Math.random()*CUTE_NOUN.length)] + " " + Math.floor(Math.random()*90+10);
+}
+var myCuteName = randomCuteName();
+var cuteNamesCache = [myCuteName];
+function cuteNameForSlot(i, usedSoFar){
+  if(i===0) return myCuteName;
+  if(cuteNamesCache[i] && (usedSoFar||[]).indexOf(cuteNamesCache[i])===-1) return cuteNamesCache[i];
+  var n = randomCuteName(usedSoFar||cuteNamesCache.slice(0,i));
+  cuteNamesCache[i]=n;
+  return n;
+}
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 var toastTimer=null;
@@ -702,15 +774,46 @@ function log(msg){ S.lastAction = msg; $("logLine").textContent = msg; }
 /* ================= Setup UI ================= */
 var setup = { mode:"bots", total:4, humans:1 };
 function renderNameInputs(){
-  var wrap = $("nameInputs"); wrap.innerHTML="";
-  var count = setup.mode==="bots" ? 1 : setup.humans;
+  var wrap = $("nameInputs");
+  // Preserve anything the player already typed so changing a slider
+  // doesn't wipe their names.
+  var prev=[];
+  for(var p=0;p<6;p++){ var old=$("pname"+p); if(old) prev[p]=old.value; }
+  wrap.innerHTML="";
+  var count = setup.mode==="bots" ? 1 : setup.mode==="online" ? 1 : setup.humans;
+  var used=[];
   for(var i=0;i<count;i++){
+    var row=document.createElement("div");
+    row.className="cute-input-row";
     var inp=document.createElement("input");
-    inp.type="text"; inp.maxLength=14; inp.id="pname"+i;
-    inp.placeholder = i===0 ? "Your name" : "Player "+(i+1)+" name";
-    inp.value = i===0 ? "You" : "Player "+(i+1);
+    inp.type="text"; inp.maxLength=20; inp.id="pname"+i;
+    var fallback = cuteNameForSlot(i, used);
+    used.push(fallback);
+    var prevVal = (prev[i]||"").trim();
+    var isOldDefault = !prevVal || prevVal==="You" || prevVal==="Player "+(i+1);
+    inp.value = isOldDefault ? fallback : prev[i];
+    if(i===0) myCuteName = inp.value;
+    inp.placeholder = fallback;
     inp.setAttribute("aria-label","Name for human player "+(i+1));
-    wrap.appendChild(inp);
+    row.appendChild(inp);
+    if(i===0 || setup.mode==="pass"){
+      var dice=document.createElement("button");
+      dice.type="button"; dice.className="dice-btn"; dice.textContent="🎲";
+      dice.title="New cute name"; dice.setAttribute("aria-label","Get a new cute name for player "+(i+1));
+      (function(input, slot){
+        dice.addEventListener("click", function(){
+          var others=[];
+          for(var q=0;q<count;q++){ var o=$("pname"+q); if(o && q!==slot) others.push(o.value.trim()); }
+          var nn=randomCuteName(others);
+          input.value=nn;
+          cuteNamesCache[slot]=nn;
+          if(slot===0) myCuteName=nn;
+          input.focus();
+        });
+      })(inp, i);
+      row.appendChild(dice);
+    }
+    wrap.appendChild(row);
   }
 }
 function syncSetup(){
@@ -765,7 +868,7 @@ function startMatch(){
   var hCount = setup.mode==="bots" ? 1 : setup.humans;
   for(var i=0;i<hCount;i++){
     var v=($("pname"+i)&&$("pname"+i).value||"").trim();
-    humanNames.push(v || (i===0?"You":"Player "+(i+1)));
+    humanNames.push(v || cuteNameForSlot(i, humanNames));
   }
   var botPool = shuffle(BOT_NAMES.slice());
   for(var k=0;k<setup.total;k++){
@@ -1430,8 +1533,38 @@ function genRoomCode(){
   return out;
 }
 function myRoomName(){
+  var inv=($("inviteNameInput")&&$("inviteNameInput").value||"").trim();
+  if(inv) return inv.slice(0,20);
   var v=($("pname0")&&$("pname0").value||"").trim();
-  return v || "You";
+  if(v && v!=="You") return v;
+  return myCuteName || randomCuteName();
+}
+function getInviteLink(code){
+  if(!code) return "";
+  var base="";
+  try{
+    var u=new URL(window.location.href);
+    u.search=""; u.hash="";
+    base=u.toString();
+  }catch(e){
+    base=String(window.location.href||"").split(/[?#]/)[0];
+  }
+  return base + "?room=" + encodeURIComponent(code);
+}
+function roomCodeFromUrl(){
+  try{
+    var u=new URL(window.location.href);
+    var c=(u.searchParams.get("room")||u.searchParams.get("join")||u.searchParams.get("code")||"").trim().toUpperCase();
+    if(/^[A-Z0-9]{6}$/.test(c)) return c;
+    var h=(u.hash||"").replace(/^#\/?/,"");
+    var m=h.match(/room=([A-Za-z0-9]{6})/) || h.match(/^([A-Za-z0-9]{6})$/);
+    if(m) return m[1].toUpperCase();
+  }catch(e){}
+  return null;
+}
+function refreshLobbyLink(){
+  var t=$("lobbyLinkText");
+  if(t && R.code) t.textContent=getInviteLink(R.code);
 }
 function setRoomStatus(msg){
   var el=$("roomStatus"); el.textContent = msg||"";
@@ -1536,7 +1669,7 @@ function hostOnGuestData(conn, msg){
   if(msg.type==="hello"){
     if(R.started){ try{ conn.send({ type:"roomError", message:"This room's game has already started — ask the host for a new room." }); }catch(e){} return; }
     if(R.guests.length+1>=setup.total){ try{ conn.send({ type:"roomError", message:"This room is full ("+setup.total+" players)." }); }catch(e){} return; }
-    var g={ conn:conn, name:String(msg.name||"Friend").slice(0,14), idx:R.guests.length+1 };
+    var g={ conn:conn, name:String(msg.name||randomCuteName()).slice(0,20), idx:R.guests.length+1 };
     R.guests.push(g);
     conn.send({ type:"welcome", idx:g.idx, code:R.code });
     broadcastLobby();
@@ -1636,8 +1769,9 @@ function hostRemoteDraw(idx){
 /* ---- Lobby ---- */
 function openLobby(){
   $("lobbyCode").textContent=R.code||"------";
+  refreshLobbyLink();
   $("lobbySub").innerHTML = R.isHost
-    ? "Share this code to invite friends."
+    ? "Send the invite link below — friends tap it, enter their name, and they're in."
     : "You're in — waiting for the host to start.";
   $("lobbyStartBtn").classList.toggle("hidden", !R.isHost);
   $("lobbyWaiting").classList.toggle("hidden", R.isHost);
@@ -1942,12 +2076,61 @@ $("lobbyStartBtn").addEventListener("click", function(){ if(R.isHost && R.guests
 $("lobbyLeaveBtn").addEventListener("click", function(){ leaveRoom(); $("roomLobby").classList.add("hidden"); setRoomStatus("You left the room."); });
 $("copyCodeBtn").addEventListener("click", function(){ if(R.code) copyText(R.code, "Room code "+R.code+" copied — send it to your friends!"); });
 $("copyInviteBtn").addEventListener("click", function(){
-  if(R.code) copyText("Join my UNO game! Open UNO Game, choose Online Room → Join room, and enter code: "+R.code, "Invite copied — paste it to your friends!");
+  if(R.code) copyText(getInviteLink(R.code), "Invite link copied — send it to your friend, they join with just their name!");
+});
+
+/* ---- Invite link landing: friend opens ?room=CODE ---- */
+var pendingInviteCode = null;
+function showInviteJoin(code){
+  pendingInviteCode = code;
+  setup.mode = "online"; setup.humans = 1;
+  syncSetup();
+  var jc = $("joinCodeInput"); if(jc) jc.value = code;
+  var rc = $("inviteRoomCode"); if(rc) rc.textContent = code;
+  var ni = $("inviteNameInput");
+  if(ni && !ni.value) ni.value = myCuteName;
+  if(ni && (ni.value==="You" || !ni.value.trim())) ni.value = myCuteName;
+  $("inviteJoinStatus").textContent = "";
+  $("inviteJoinOverlay").classList.remove("hidden");
+  setTimeout(function(){ if(ni){ ni.focus(); ni.select(); } }, 60);
+}
+$("inviteShuffleBtn").addEventListener("click", function(){
+  var ni=$("inviteNameInput");
+  var nn=randomCuteName([]);
+  if(ni) ni.value=nn;
+  myCuteName=nn; cuteNamesCache[0]=nn;
+  var p0=$("pname0"); if(p0) p0.value=nn;
+  if(ni) ni.focus();
+});
+$("inviteNameInput").addEventListener("input", function(e){
+  var v=e.target.value;
+  var p0=$("pname0"); if(p0) p0.value=v;
+  if(v.trim()){ myCuteName=v.trim(); cuteNamesCache[0]=myCuteName; }
+});
+$("inviteNameInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("inviteJoinBtn").click(); } });
+$("inviteCancelBtn").addEventListener("click", function(){
+  $("inviteJoinOverlay").classList.add("hidden");
+  // Keep the code filled in on the menu so they can still join manually.
+  toast("Room code " + (pendingInviteCode||"") + " is filled in under Online Room");
+});
+$("inviteJoinBtn").addEventListener("click", function(){
+  var ni=$("inviteNameInput");
+  var name=(ni&&ni.value||"").trim() || myCuteName || randomCuteName();
+  if(ni) ni.value=name;
+  myCuteName=name; cuteNamesCache[0]=name;
+  var p0=$("pname0"); if(p0) p0.value=name;
+  if(pendingInviteCode){ var jc=$("joinCodeInput"); if(jc) jc.value=pendingInviteCode; }
+  $("inviteJoinOverlay").classList.add("hidden");
+  joinRoom();
 });
 
 /* Init */
 renderSoundBtn();
 syncSetup();
+(function initInviteFromUrl(){
+  var code = roomCodeFromUrl();
+  if(code) showInviteJoin(code);
+})();
 })();
 </script>
 </body>

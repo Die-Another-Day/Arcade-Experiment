@@ -1,23 +1,26 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import GameShell from '@/components/GameShell'
-import { GAMES } from '@/lib/games'
+import { GAMES, gameDetail } from '@/lib/games'
 
-/** Per-game metadata so each play page can rank on its own title instead of
- *  every game sharing the generic homepage title. Canonical uses the
- *  trailing-slash URL the static export actually serves. */
+/** Per-game metadata so each play page can rank on its own keyword title
+ *  ("Play UNO Online Free") instead of every game sharing the generic
+ *  homepage title. Canonical uses the trailing-slash URL the static
+ *  export actually serves. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const game = GAMES.find((g) => g.id === slug)
   const staticGame = STATIC_GAMES[slug]
-  const title = game
-    ? `${game.title} — Play Instantly on ARQADEX`
-    : staticGame
-      ? `${staticGame.title} — Play Instantly on ARQADEX`
-      : 'ARQADEX — Play Instantly. No Downloads.'
+  const title = game?.seoTitle
+    ?? (game
+      ? `Play ${game.title} Online Free — Arqadex`
+      : staticGame
+        ? `${staticGame.title} — Play Instantly on ARQADEX`
+        : 'ARQADEX — Play Online Games Instantly, No Downloads')
   const description =
+    game?.seoDescription ??
     game?.tagline ??
-    'Play instantly in your browser — no downloads, no installs. Duel friends in live rooms or play solo on Arqadex.'
+    'Play free online games instantly in your browser — no downloads, no installs. Duel friends in live rooms or play solo on Arqadex.'
   const url = `https://arqadex.site/play/${slug}/`
   return {
     title,
@@ -56,5 +59,45 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const game = STATIC_GAMES[slug]
   if (!game) notFound()
-  return <GameShell gameId={slug} title={game.title} src={game.src} />
+  // Crawlable text below the game frame: the game itself lives in an
+  // iframe, so without this the page has almost no indexable content.
+  // Small and tasteful — the frame above is a full viewport tall, so
+  // players only reach this by scrolling. It never touches the shell
+  // header tints (those live inside GameShell).
+  const meta = GAMES.find((g) => g.id === slug)
+  const detail = meta ? gameDetail(meta) : null
+  return (
+    <>
+      <GameShell gameId={slug} title={game.title} src={game.src} />
+      {meta && detail && (
+        <section className="px-4 py-10" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
+          <div className="max-w-3xl mx-auto">
+            <h2 className="text-xl font-black mb-2" style={{ fontFamily: 'var(--font-orbitron)' }}>
+              Play {meta.title} Online Free on Arqadex
+            </h2>
+            <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--muted)' }}>
+              {detail.description}
+            </p>
+            <h3 className="text-sm font-bold tracking-widest mb-2" style={{ color: 'var(--accent)', fontFamily: 'var(--font-orbitron)' }}>
+              HOW TO PLAY
+            </h3>
+            <ol className="space-y-1.5 mb-6">
+              {detail.howTo.slice(0, 5).map((step, i) => (
+                <li key={i} className="flex gap-3 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+                  <span className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>{i + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {meta.title} is free to play online on Arqadex — no download, no sign-up, no install.
+              Play solo against bots or with friends in live rooms, on any phone or computer.
+              More free online games on Arqadex: UNO, Ludo, Snake and Ladders, Terra Claim, Neon Duel and Bus Yatra.{' '}
+              <a href="/" style={{ color: 'var(--accent)', fontWeight: 700 }}>Browse all games →</a>
+            </p>
+          </div>
+        </section>
+      )}
+    </>
+  )
 }

@@ -14,7 +14,7 @@ const jsonLd = {
       name: 'ARQADEX',
       url: `${SITE_URL}/`,
       description:
-        'Play games and apps instantly in your browser — no downloads, no installs. Duel friends in live rooms, play solo, and publish your own HTML5 games on Arqadex.',
+        'Play free online games instantly in your browser — UNO, Ludo, Snake and Ladders, Terra Claim, Neon Duel and more. Solo vs bots or multiplayer rooms with friends. No downloads, no installs.',
       inLanguage: 'en',
     },
     {
@@ -38,9 +38,9 @@ const jsonLd = {
 }
 
 export const metadata: Metadata = {
-  title: 'ARQADEX — Play Instantly. No Downloads.',
-  description: 'Play games and apps instantly in your browser — no downloads, no installs. Duel friends in live rooms, play solo, and publish your own HTML5 games on Arqadex.',
-  keywords: ['arqadex', 'play instantly', 'no download games', 'browser games', 'web games', 'multiplayer games', 'indie games', 'html5 games', 'neon duel', 'couples games', 'group games', 'two player games', 'jhatka', 'tap dhamaka', 'hawa hockey', 'yaaddasht', 'pehchan kaun', 'chatpata games', 'couple games online'],
+  title: 'ARQADEX — Play Online Games Instantly, No Downloads',
+  description: 'Play free online games instantly — UNO, Ludo, Snake and Ladders, Terra Claim and more. Solo vs bots or multiplayer rooms with friends. No downloads, no sign-ups.',
+  keywords: ['arqadex', 'online games', 'play games online free', 'free online games', 'play uno online', 'play ludo online', 'snake and ladders online', 'play instantly', 'no download games', 'browser games', 'web games', 'multiplayer games online', 'multiplayer games', 'indie games', 'html5 games', 'neon duel', 'couples games', 'group games', 'two player games', 'jhatka', 'tap dhamaka', 'hawa hockey', 'yaaddasht', 'pehchan kaun', 'chatpata games', 'couple games online'],
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: `${SITE_URL}/` },
   authors: [{ name: 'Arqadex' }],
@@ -52,8 +52,8 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
   openGraph: {
-    title: 'ARQADEX — Play Instantly. No Downloads.',
-    description: 'Games that open in seconds in your browser. Live multiplayer rooms, solo games, and an open door for developers.',
+    title: 'ARQADEX — Play Online Games Instantly, No Downloads',
+    description: 'Play free online games in seconds in your browser — UNO, Ludo, Snake and Ladders, Terra Claim and more. Live multiplayer rooms, solo games, and an open door for developers.',
     url: 'https://arqadex.site',
     siteName: 'ARQADEX',
     type: 'website',
@@ -61,8 +61,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ARQADEX — Play Instantly. No Downloads.',
-    description: 'Games that open in seconds in your browser. Live multiplayer rooms, solo games, and an open door for developers.',
+    title: 'ARQADEX — Play Online Games Instantly, No Downloads',
+    description: 'Play free online games in seconds in your browser — UNO, Ludo, Snake and Ladders, Terra Claim and more. Live multiplayer rooms, solo games, and an open door for developers.',
     images: ['/og-image.png'],
   },
   icons: {

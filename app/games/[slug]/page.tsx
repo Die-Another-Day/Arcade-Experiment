@@ -8,14 +8,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const game = GAMES.find((g) => g.id === slug)
   if (!game) return { title: 'Game not found — ARQADEX' }
   const url = `https://arqadex.site/games/${slug}/`
+  const title = game.seoTitle ?? `${game.title} — ARQADEX`
+  const description = game.seoDescription ?? game.tagline
   return {
-    title: `${game.title} — ARQADEX`,
-    description: game.tagline,
+    title,
+    description,
     // Installing from this page puts THIS game on the home screen.
     manifest: `/games/${slug}/manifest.json`,
     alternates: { canonical: url },
-    openGraph: { title: `${game.title} — ARQADEX`, description: game.tagline, url, siteName: 'ARQADEX', type: 'website' },
-    twitter: { card: 'summary', title: `${game.title} — ARQADEX`, description: game.tagline },
+    openGraph: { title, description, url, siteName: 'ARQADEX', type: 'website' },
+    twitter: { card: 'summary', title, description },
   }
 }
 

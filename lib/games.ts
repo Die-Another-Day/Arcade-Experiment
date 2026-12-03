@@ -4,6 +4,10 @@ export type Game = {
   id: string
   title: string
   tagline: string
+  /** Search-engine title/description for this game's play + detail pages.
+   *  When absent, the play page falls back to "Play <Title> Online Free". */
+  seoTitle?: string
+  seoDescription?: string
   tags: string[]
   color: string
   status: GameStatus
@@ -31,6 +35,8 @@ export const GAMES: Game[] = [
     tags: ['3D', 'SIMULATOR', 'INDIAN', 'MUSIC'],
     players: '1P + BOTS',
     mood: 'DESI ROAD TRIP',
+    seoTitle: 'Play Bus Yatra Online Free — 3D Bus Simulator | Arqadex',
+    seoDescription: 'Play Bus Yatra online free — drive 8 buses across 10 real Indian routes or travel as a passenger. 3D bus simulator in your browser, no download.',
     status: 'LIVE',
     progress: 100,
     url: '/play/bus-yatra',
@@ -44,6 +50,8 @@ export const GAMES: Game[] = [
     tags: ['CARDS', 'MULTIPLAYER', 'CLASSIC'],
     players: '2-14 PLAYERS',
     mood: 'Classic cards, live rooms',
+    seoTitle: 'Play UNO Online Free — Arqadex',
+    seoDescription: 'Play UNO online free in your browser — official rules, solo vs bots, pass and play, or online rooms with friends. No download, no sign-up.',
     status: 'LIVE',
     progress: 100,
     url: '/play/uno',
@@ -57,6 +65,8 @@ export const GAMES: Game[] = [
     tags: ['TERRITORY', 'MULTIPLAYER', 'STRATEGY'],
     players: 'SOLO VS BOTS',
     mood: 'Claim the planet',
+    seoTitle: 'Terra Claim — Play Territory Game Online Free | Arqadex',
+    seoDescription: 'Play Terra Claim online free — claim territory on a world map, cut rival trails and own 50% of the planet. Solo vs 6 AI rivals, no download.',
     status: 'LIVE',
     progress: 100,
     url: '/play/terra-claim',
@@ -70,6 +80,8 @@ export const GAMES: Game[] = [
     tags: ['BOARD', 'MULTIPLAYER', 'CLASSIC'],
     players: '2-4 PLAYERS',
     mood: 'Roll the dice',
+    seoTitle: 'Play Ludo Online Free with Friends — Arqadex',
+    seoDescription: 'Play Ludo online free with friends — classic board game, 2 to 4 players, solo vs bots, pass and play or online rooms. No download, no sign-up.',
     status: 'LIVE',
     progress: 100,
     url: '/play/ludo',
@@ -83,6 +95,8 @@ export const GAMES: Game[] = [
     tags: ['BOARD', 'MULTIPLAYER', 'CLASSIC'],
     players: '2-4 PLAYERS',
     mood: 'Climb and slide',
+    seoTitle: 'Play Snake and Ladders Online Free — Arqadex',
+    seoDescription: 'Play Snake and Ladders online free — climb ladders, dodge snakes and race to square 100. 2 to 4 players, bots or friends, no download.',
     status: 'LIVE',
     progress: 100,
     url: '/play/snake-and-ladders',
@@ -99,6 +113,8 @@ export const GAMES: Game[] = [
     url: '/play/jhatka',
     players: '2 PLAYERS',
     mood: 'Bijli se tez',
+    seoTitle: 'Play Jhatka Online Free — Reaction Duel Game | Arqadex',
+    seoDescription: 'Play Jhatka online free — a fast reaction duel for couples. Tap the instant the screen turns green. Best of 3 rounds, no download.',
     shape: 'bolt',
   },
   {
@@ -113,6 +129,8 @@ export const GAMES: Game[] = [
     url: '/play/tap-dhamaka',
     players: '2 PLAYERS',
     mood: 'Ungliyaan aag',
+    seoTitle: 'Play Tap Dhamaka Online Free — Tap Race Game | Arqadex',
+    seoDescription: 'Play Tap Dhamaka online free — a 10-second tap race for couples. Most taps wins the round. Best of 3, no download, no sign-up.',
     shape: 'circle',
   },
   {
@@ -127,6 +145,8 @@ export const GAMES: Game[] = [
     url: '/play/hawa-hockey',
     players: '2 PLAYERS',
     mood: 'Goal ya go home',
+    seoTitle: 'Play Hawa Hockey Online Free — Air Hockey Game | Arqadex',
+    seoDescription: 'Play Hawa Hockey online free — air hockey for couples on one phone. First to 3 goals wins. No download, no sign-up.',
     shape: 'duel',
   },
   {
@@ -141,6 +161,8 @@ export const GAMES: Game[] = [
     url: '/play/yaaddasht',
     players: '2 PLAYERS',
     mood: 'Bhool gaye to gaye',
+    seoTitle: 'Play Yaaddasht Online Free — Memory Game | Arqadex',
+    seoDescription: 'Play Yaaddasht online free — a memory card duel for couples. Match 8 pairs before your partner does. No download, no sign-up.',
     shape: 'hex',
   },
   {
@@ -155,6 +177,8 @@ export const GAMES: Game[] = [
     url: '/play/pehchan-kaun',
     players: '2 PLAYERS',
     mood: 'Pyaar ka test',
+    seoTitle: 'Play Pehchan Kaun Online Free — Couples Quiz | Arqadex',
+    seoDescription: 'Play Pehchan Kaun online free — the couples quiz that tests how well your partner knows you. 6 rounds, no download.',
     shape: 'merge',
   },
   {
@@ -169,6 +193,8 @@ export const GAMES: Game[] = [
     url: '/play/protocol-zero',
     players: 'SOLO',
     mood: 'High pressure',
+    seoTitle: 'Play Protocol Zero Online Free — Reflex Game | Arqadex',
+    seoDescription: 'Play Protocol Zero online free — a high-pressure reflex experiment with escalating neural simulations. No download, no sign-up.',
     shape: 'radar',
   },
   {
@@ -183,6 +209,8 @@ export const GAMES: Game[] = [
     url: '/play/baldys-escape',
     players: 'SOLO',
     mood: 'Fast & glitchy',
+    seoTitle: 'Play Baldys Escape Online Free — Runner Game | Arqadex',
+    seoDescription: 'Play Baldys Escape online free — a fast glitch runner through corrupted digital worlds. Jump, dodge, survive. No download.',
     shape: 'hex',
   },
   {
@@ -197,6 +225,8 @@ export const GAMES: Game[] = [
     url: '/play/merge-ball',
     players: 'SOLO',
     mood: 'Chaotic & chill',
+    seoTitle: 'Play Merge Ball Online Free — Physics Puzzle | Arqadex',
+    seoDescription: 'Play Merge Ball online free — a physics merge puzzle with neon arcade style. Drop, collide and evolve spheres. No download.',
     shape: 'merge',
   },
   {
@@ -211,6 +241,8 @@ export const GAMES: Game[] = [
     url: '/signal-collapse/',
     players: 'SOLO',
     mood: 'Race the collapse',
+    seoTitle: 'Play Signal Collapse Online Free — Puzzle Game | Arqadex',
+    seoDescription: 'Play Signal Collapse online free — trace corrupted signals through a collapsing neon network before time runs out. No download.',
     shape: 'radar',
   },
   {
@@ -225,6 +257,8 @@ export const GAMES: Game[] = [
     url: '/vi-battle/',
     players: 'SOLO',
     mood: 'Shout to fight',
+    seoTitle: 'Play Vi-Battle Online Free — Voice Combat Game | Arqadex',
+    seoDescription: 'Play Vi-Battle online free — voice-controlled combat where your shouts drive the battle. No download, no sign-up.',
     shape: 'duel',
   },
   {
@@ -239,6 +273,8 @@ export const GAMES: Game[] = [
     url: '/play/quantum-drift',
     players: 'SOLO',
     mood: 'Bend the track',
+    seoTitle: 'Play Quantum Drift Online Free — Racing Game | Arqadex',
+    seoDescription: 'Play Quantum Drift online free — race through superposition tracks in a physics racer. Bend the track, no download.',
     shape: 'circle',
   },
   {
@@ -253,6 +289,8 @@ export const GAMES: Game[] = [
     url: '/multiplayer-psych/',
     players: 'MULTIPLAYER',
     mood: 'People are the mechanic',
+    seoTitle: 'Multiplayer Psych — Social Experiment Game | Arqadex',
+    seoDescription: 'Multiplayer Psych online — a social experiment game where group behaviour shapes the story. Play with friends, no download.',
     shape: 'duel',
   },
   {
@@ -267,6 +305,8 @@ export const GAMES: Game[] = [
     url: '/play/neon-duel',
     players: 'MULTIPLAYER',
     mood: 'Fastest finger wins',
+    seoTitle: 'Play Neon Duel Online Free — Reaction Duel Game | Arqadex',
+    seoDescription: 'Play Neon Duel online free — fastest-finger reaction duels with friends in live rooms. Create a room, share the link, no download.',
     shape: 'duel',
   },
   {
@@ -281,6 +321,8 @@ export const GAMES: Game[] = [
     url: '/play/neon-outlaw',
     players: 'SOLO',
     mood: 'Outrun the heat',
+    seoTitle: 'Play Neon Outlaw Online Free — Open City Racer | Arqadex',
+    seoDescription: 'Play Neon Outlaw online free — an open-city street racing game. Do jobs, win races and survive the heat. No download.',
     shape: 'duel',
   },
   {
@@ -295,6 +337,8 @@ export const GAMES: Game[] = [
     url: '/reflex/',
     players: 'SOLO',
     mood: 'Pure reaction',
+    seoTitle: 'Play Reflex Rush Online Free — Reaction Test | Arqadex',
+    seoDescription: 'Play Reflex Rush online free — the arcade reaction test. Wait for the flash, strike fast, beat your best. No download.',
     shape: 'bolt',
   },
   {
@@ -309,6 +353,8 @@ export const GAMES: Game[] = [
     url: '/aim/',
     players: 'SOLO',
     mood: 'Pure aim',
+    seoTitle: 'Play Aim Trainer Online Free — Aim Game | Arqadex',
+    seoDescription: 'Play Aim Trainer online free — 30 seconds of pure aim. Click fast, miss nothing, chase the high score. No download.',
     shape: 'circle',
   },
   {

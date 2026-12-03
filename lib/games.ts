@@ -62,6 +62,32 @@ export const GAMES: Game[] = [
     url: '/play/terra-claim',
   },
   {
+    id: 'ludo',
+    title: 'LUDO',
+    tagline: 'The classic board game — roll the dice, race all four tokens home, and send rivals back to base. 2 to 4 players, solo vs bots or pass-and-play with friends, plus a Snakes & Ladders tab.',
+    color: '#e63946',
+    shape: 'circle',
+    tags: ['BOARD', 'MULTIPLAYER', 'CLASSIC'],
+    players: '2-4 PLAYERS',
+    mood: 'Roll the dice',
+    status: 'LIVE',
+    progress: 100,
+    url: '/play/ludo',
+  },
+  {
+    id: 'snake-and-ladders',
+    title: 'SNAKE AND LADDERS',
+    tagline: 'The timeless board classic — roll the dice, climb the ladders, dodge the snakes, and be the first to square 100. 2 to 4 players, solo vs bots or pass-and-play with friends.',
+    color: '#2a9d8f',
+    shape: 'circle',
+    tags: ['BOARD', 'MULTIPLAYER', 'CLASSIC'],
+    players: '2-4 PLAYERS',
+    mood: 'Climb and slide',
+    status: 'LIVE',
+    progress: 100,
+    url: '/play/snake-and-ladders',
+  },
+  {
     id: 'jhatka',
     title: 'JHATKA',
     tagline:
@@ -359,6 +385,29 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
     ],
     screenshots: [],
   },
+  ludo: {
+    description:
+      'LUDO is the classic board game, now on Arqadex. Roll the dice, bring your tokens out of base, race them around the board and home — and send rivals back to base when you land on them. 2 to 4 players, solo vs bots or pass-and-play with friends on one device, with a Snakes & Ladders tab in the same game. No downloads, no accounts — just roll.',
+    howTo: [
+      'Tap the dice to roll. You need a 6 to bring a token out of base.',
+      'Tap one of your tokens to move it by the rolled number.',
+      'Land on a rival token to send it back to base.',
+      'Get all four tokens home first to win.',
+      'Switch to the Snakes & Ladders tab for a second classic board.',
+    ],
+    screenshots: [],
+  },
+  'snake-and-ladders': {
+    description:
+      'SNAKE AND LADDERS is the timeless board classic, now on Arqadex. Roll the dice and race to square 100 — climb the ladders to shoot ahead, but watch out for the snakes waiting to slide you back down. 2 to 4 players, solo vs bots or pass-and-play with friends on one device. No downloads, no accounts — just roll.',
+    howTo: [
+      'Tap the dice to roll and move your token forward.',
+      'Land on the foot of a ladder to climb straight to the top.',
+      'Land on a snake head and you slide all the way down its tail.',
+      'First player to reach square 100 exactly wins.',
+    ],
+    screenshots: [],
+  },
   jhatka: {
     description:
       'JHATKA is a Chatpata reaction duel for couples — and anyone with fast fingers. Stare at the screen. The moment it turns green, slam your side. Too early and you get the jhatka; too slow and you lose the round. Best of 3 rounds on one phone, first to 2 wins. Play together on the same phone, or practice solo against the bot.',
@@ -547,3 +596,4 @@ export function pickOfDay(date = new Date()): Game {
   for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0
   return LIVE_GAMES[hash % LIVE_GAMES.length]
 }
+

@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Ludo &amp; Snakes and Ladders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f6f3;
+    --surface:#ffffff;
+    --surface-2:#eef1ec;
+    --ink:#1d2420;
+    --ink-soft:#4c5850;
+    --line:#d9ded6;
+    --accent:#0e7a5f;
+    --accent-ink:#ffffff;
+    --gold:#e9a13b;
+    --red:#e2483d;
+    --green:#2f9e57;
+    --yellow:#f0b41c;
+    --blue:#2f6fd0;
+    --board-frame:#20312a;
+    --shadow:0 10px 28px rgba(24,42,34,.14);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141a17;
+      --surface:#1e2622;
+      --surface-2:#27312c;
+      --ink:#eef3ef;
+      --ink-soft:#a9b8ae;
+      --line:#37443c;
+      --accent:#2fbf9a;
+      --accent-ink:#0d1f19;
+      --board-frame:#0c120f;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:16px; line-height:1.45;
+  }
+  button, select, input{ font:inherit; }
+  button{ min-height:44px; }
+  .wrap{ max-width:680px; margin:0 auto; padding:14px 14px 40px; }
+
+  h1,h2{ font-family:"Baloo 2","Nunito",sans-serif; margin:0; }
+
+  /* ---------- game switch tabs ---------- */
+  .tabs{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:6px; box-shadow:var(--shadow);
+  }
+  .tab{
+    border:0; border-radius:10px; background:transparent; color:var(--ink-soft);
+    font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.08rem;
+    padding:10px 6px; cursor:pointer; min-height:48px;
+  }
+  .tab[aria-selected="true"]{ background:var(--accent); color:var(--accent-ink); }
+  .tab small{ display:block; font-family:"Nunito",sans-serif; font-weight:700; font-size:.72rem; opacity:.85; }
+
+  /* ---------- setup card ---------- */
+  .setup{
+    margin-top:12px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:12px; box-shadow:var(--shadow);
+  }
+  .setup-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  .field{ flex:1 1 140px; }
+  .field label{ display:block; font-size:.78rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    border:2px solid var(--line); background:var(--surface-2); color:var(--ink);
+    border-radius:999px; padding:8px 14px; font-weight:800; cursor:pointer; min-height:44px;
+  }
+  .chip[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent); color:var(--accent-ink); }
+  .setup-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .btn{
+    border:0; border-radius:10px; padding:10px 18px; font-weight:800; cursor:pointer;
+    background:var(--surface-2); color:var(--ink); border:1px solid var(--line); min-height:48px;
+  }
+  .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:transparent; }
+  .btn:active{ transform:scale(.97); }
+  .players-line{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .pname{
+    display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:.86rem;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:6px 12px 6px 8px;
+  }
+  .dot{ width:14px; height:14px; border-radius:50%; flex:none; box-shadow:inset 0 -2px 3px rgba(0,0,0,.25); border:2px solid rgba(255,255,255,.75); }
+  .pname .tag{ font-size:.68rem; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; }
+  .pname button{ min-height:32px; min-width:32px; border:0; background:transparent; cursor:pointer; font-size:1rem; padding:2px; }
+
+  /* ---------- play area ---------- */
+  .game{ margin-top:12px; }
+  .hidden{ display:none !important; }
+  .turnbar{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:10px 12px; box-shadow:var(--shadow);
+  }
+  .turnbar .who{ display:flex; align-items:center; gap:8px; font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.05rem; }
+  .turnbar .msg{ flex:1 1 180px; color:var(--ink-soft); font-weight:700; font-size:.92rem; }
+  .dicezone{ display:flex; align-items:center; gap:12px; }
+  .die{
+    width:56px; height:56px; border-radius:12px; background:#fff; color:#20242a;
+    border:2px solid #cfd4cf; box-shadow:0 4px 10px rgba(0,0,0,.18);
+    display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+    padding:8px; flex:none;
+  }
+  .die i{ width:9px; height:9px; border-radius:50%; background:#20242a; align-self:center; justify-self:center; visibility:hidden; }
+  .die i.on{ visibility:visible; }
+  .die.rolling{ animation:shake .45s ease-in-out; }
+  @keyframes shake{
+    0%{ transform:rotate(0) translate(0,0); } 20%{ transform:rotate(-14deg) translate(-3px,2px); }
+    40%{ transform:rotate(11deg) translate(3px,-2px); } 60%{ transform:rotate(-9deg) translate(-2px,-3px); }
+    80%{ transform:rotate(7deg) translate(2px,2px); } 100%{ transform:rotate(0) translate(0,0); }
+  }
+  .rollbtn{
+    background:var(--gold); color:#3a2703; border:0; border-radius:12px;
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.05rem;
+    padding:10px 20px; cursor:pointer; min-height:52px; box-shadow:0 4px 0 #b97e1e;
+  }
+  .rollbtn:disabled{ opacity:.45; box-shadow:none; cursor:default; }
+  .rollbtn:not(:disabled):active{ transform:translateY(3px); box-shadow:0 1px 0 #b97e1e; }
+
+  .board-shell{
+    margin-top:12px; background:var(--board-frame); border-radius:18px; padding:10px;
+    box-shadow:var(--shadow);
+  }
+  .board{
+    position:relative; width:100%; aspect-ratio:1/1; border-radius:8px; overflow:hidden;
+    background:#fff; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  }
+
+  /* ---------- Ludo board ---------- */
+  .ludo-grid{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr); }
+  .cell{ border:1px solid #b9beb9; background:#fff; position:relative; }
+  .cell.base-red{ background:var(--red); } .cell.base-green{ background:var(--green); }
+  .cell.base-yellow{ background:var(--yellow); } .cell.base-blue{ background:var(--blue); }
+  .cell.home-red{ background:#f3a49e; } .cell.home-green{ background:#9fd4ae; }
+  .cell.home-yellow{ background:#f8d67c; } .cell.home-blue{ background:#a9c6ee; }
+  .cell.start-red{ background:var(--red); } .cell.start-green{ background:var(--green); }
+  .cell.start-yellow{ background:var(--yellow); } .cell.start-blue{ background:var(--blue); }
+  .cell.base-inner{ background:#fff; border-color:#d7dbd7; }
+  .cell.nob{ border-color:transparent; background:transparent; }
+  .cell .star{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#8a8f8a; font-size:clamp(8px,2.4vw,15px); }
+  .cell .base-spot{ position:absolute; inset:14%; border-radius:50%; border:2px solid rgba(0,0,0,.14); }
+  .center-home{
+    position:absolute; left:40%; top:40%; width:20%; height:20%;
+    background:conic-gradient(from 45deg, var(--green) 0 25%, var(--yellow) 0 50%, var(--blue) 0 75%, var(--red) 0 100%);
+    border:1px solid #9aa09a;
+  }
+  .tokens{ position:absolute; inset:0; }
+  .token{
+    position:absolute; width:6.1%; aspect-ratio:1/1; border-radius:50%;
+    transform:translate(-50%,-50%); transition:left .16s ease, top .16s ease;
+    border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 2px 5px rgba(0,0,0,.35), inset 0 -3px 5px rgba(0,0,0,.25);
+    display:flex; align-items:center; justify-content:center; z-index:3;
+  }
+  .token::after{ content:""; width:42%; height:42%; border-radius:50%; background:rgba(255,255,255,.85); box-shadow:inset 0 -1px 2px rgba(0,0,0,.2); }
+  .token.t-red{ background:var(--red); } .token.t-green{ background:var(--green); }
+  .token.t-yellow{ background:var(--yellow); } .token.t-blue{ background:var(--blue); }
+  .token.movable{ cursor:pointer; z-index:6; animation:bob .7s ease-in-out infinite alternate; outline:3px solid #fff; }
+  @keyframes bob{ from{ margin-top:0; } to{ margin-top:-6px; } }
+  .token.finished{ opacity:.95; }
+
+  /* ---------- Snakes board ---------- */
+  .snakes-grid{ position:absolute; inset:0; z-index:1; display:grid; grid-template-columns:repeat(10,1fr); grid-template-rows:repeat(10,1fr); }
+  .scell{ position:relative; border:1px solid rgba(90,80,40,.22); }
+  .scell.a{ background:#fbeec0; } .scell.b{ background:#d9edcb; }
+  @media (prefers-color-scheme: dark){
+    .scell.a{ background:#f7ecc9; } .scell.b{ background:#dcefd4; }
+  }
+  .scell .num{ position:absolute; top:2px; left:4px; z-index:1; font-size:clamp(8px,2.2vw,13px); font-weight:800; color:#57492a; background:rgba(255,255,255,.55); border-radius:4px; padding:0 2px; }
+  .scell .tagmark{ position:absolute; right:1px; bottom:0; z-index:1; font-size:clamp(10px,2.8vw,16px); line-height:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .snakes-svg{ position:absolute; inset:0; z-index:3; width:100%; height:100%; pointer-events:none; }
+  #snakesBoard .tokens{ z-index:4; }
+  .board-legend{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .board-legend span{ font-size:.8rem; font-weight:800; background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:5px 10px; color:var(--ink); }
+
+  /* ---------- online panel ---------- */
+  .online-panel{ margin-top:12px; border-top:1px dashed var(--line); padding-top:12px; }
+  .online-panel h3{ margin:0 0 4px; font-family:"Baloo 2",sans-serif; font-size:1.05rem; }
+  .online-status{ font-weight:700; color:var(--ink-soft); font-size:.92rem; margin:4px 0 10px; }
+  .online-status b{ color:var(--ink); }
+  .online-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  .online-row input{
+    flex:1 1 150px; min-height:48px; border:2px solid var(--line); border-radius:10px;
+    padding:10px 12px; background:var(--surface); color:var(--ink); font-weight:800;
+    text-transform:uppercase; letter-spacing:.14em;
+  }
+  .room-code{
+    font-family:"Baloo 2",sans-serif; font-size:1.9rem; font-weight:800; letter-spacing:.22em;
+    background:var(--surface-2); border:2px dashed var(--accent); border-radius:12px;
+    padding:6px 16px; color:var(--ink); text-align:center;
+  }
+  .lobby-list{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .invited-note{ background:#fff3d6; color:#5c4300; border:1px solid var(--gold); border-radius:10px; padding:8px 12px; font-weight:800; font-size:.9rem; margin-top:8px; }
+  @media (prefers-color-scheme: dark){ .invited-note{ background:#3a2f14; color:#ffd97a; } }
+  .stoken{
+    position:absolute; width:6.4%; aspect-ratio:1/1; border-radius:50%;
+    transform:translate(-50%,-50%); transition:left .18s ease, top .18s ease; z-index:5;
+    border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.4), inset 0 -3px 5px rgba(0,0,0,.25);
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(8px,2.4vw,14px); font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+
+  /* ---------- log + winner ---------- */
+  .log{
+    margin-top:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:10px 12px; box-shadow:var(--shadow); max-height:132px; overflow:auto;
+    font-size:.9rem; font-weight:600; color:var(--ink-soft);
+  }
+  .log p{ margin:2px 0; }
+  .log p:first-child{ color:var(--ink); }
+  .winner{
+    margin-top:12px; border-radius:var(--radius); padding:16px; text-align:center;
+    background:var(--surface); border:2px solid var(--gold); box-shadow:var(--shadow);
+  }
+  .winner h2{ font-size:1.5rem; }
+  .winner p{ color:var(--ink-soft); font-weight:700; margin:6px 0 12px; }
+  .rules{ margin-top:14px; color:var(--ink-soft); font-size:.88rem; font-weight:600; }
+  .rules summary{ cursor:pointer; font-weight:800; color:var(--ink); min-height:36px; display:flex; align-items:center; }
+  .rules li{ margin:3px 0; }
+  @media (prefers-reduced-motion: reduce){
+    .die.rolling, .token.movable{ animation:none; }
+    .token, .stoken{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="tabs" role="tablist" aria-label="Choose a game">
+    <button class="tab" id="tab-ludo" role="tab" aria-selected="true">🎲 Ludo<small>Race all 4 tokens home</small></button>
+    <button class="tab" id="tab-snakes" role="tab" aria-selected="false">🐍 Snakes &amp; Ladders<small>Climb to 100, dodge snakes</small></button>
+  </div>
+
+  <section class="setup" aria-label="Game setup">
+    <div class="setup-row">
+      <div class="field">
+        <label>Players</label>
+        <div class="chips" id="countChips">
+          <button class="chip" data-count="2" aria-pressed="false">2</button>
+          <button class="chip" data-count="3" aria-pressed="false">3</button>
+          <button class="chip" data-count="4" aria-pressed="true">4</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Mode</label>
+        <div class="chips" id="modeChips">
+          <button class="chip" data-mode="bots" aria-pressed="true">🤖 Vs Computer</button>
+          <button class="chip" data-mode="pass" aria-pressed="false">👥 Pass &amp; Play</button>
+          <button class="chip" data-mode="online" aria-pressed="false">🌐 Online</button>
+        </div>
+      </div>
+    </div>
+    <div class="players-line" id="playersLine"></div>
+
+    <div class="online-panel hidden" id="onlinePanel">
+      <h3>🌐 Play online with a partner</h3>
+      <p class="online-status" id="onlineStatus">Create a room and share the code, or join a friend's room with their code. Works for <b>both games</b> — the host picks Ludo or Snakes &amp; Ladders. Empty seats are filled by bots when the game starts.</p>
+      <div class="invited-note hidden" id="invitedNote"></div>
+      <div class="online-row">
+        <button class="btn primary" id="createRoomBtn">＋ Create room</button>
+      </div>
+      <div class="online-row" id="roomCodeRow">
+        <div class="room-code hidden" id="roomCodeBox">------</div>
+        <button class="btn hidden" id="copyCodeBtn">📋 Copy code</button>
+      </div>
+      <div class="online-row">
+        <input id="joinCodeInput" maxlength="6" placeholder="ENTER 6-LETTER CODE" aria-label="Room code" autocomplete="off" />
+        <button class="btn" id="joinRoomBtn">Join room</button>
+      </div>
+      <div class="lobby-list" id="lobbyList"></div>
+      <div class="online-row">
+        <button class="btn primary hidden" id="startOnlineBtn">▶ Start game</button>
+        <button class="btn hidden" id="leaveRoomBtn">Leave room</button>
+      </div>
+    </div>
+
+    <div class="setup-actions">
+      <button class="btn primary" id="newGameBtn">↻ New game</button>
+      <button class="btn" id="shuffleBtn">🎲 Shuffle names</button>
+      <button class="btn" id="fsBtn">⛶ Full screen</button>
+    </div>
+  </section>
+
+  <!-- ============ LUDO ============ -->
+  <section class="game" id="ludoSection" aria-label="Ludo game">
+    <div class="turnbar">
+      <div class="who"><span class="dot" id="ludoTurnDot"></span><span id="ludoTurnName">—</span></div>
+      <div class="msg" id="ludoMsg">Roll the dice to start.</div>
+      <div class="dicezone">
+        <div class="die" id="ludoDie" aria-label="Ludo dice"></div>
+        <button class="rollbtn" id="ludoRoll">Roll</button>
+      </div>
+    </div>
+    <div class="board-shell">
+      <div class="board" id="ludoBoard">
+        <div class="ludo-grid" id="ludoGrid"></div>
+        <div class="center-home"></div>
+        <div class="tokens" id="ludoTokens"></div>
+      </div>
+    </div>
+    <div class="winner hidden" id="ludoWinner">
+      <h2 id="ludoWinnerTitle">🏆 Winner!</h2>
+      <p id="ludoWinnerText"></p>
+      <button class="btn primary" id="ludoAgain">Play again</button>
+    </div>
+    <div class="log" id="ludoLog" aria-live="polite"></div>
+    <details class="rules">
+      <summary>How to play — Ludo</summary>
+      <ul>
+        <li>Roll a <b>6</b> to bring a token out of your base.</li>
+        <li>Tap a glowing token to move it. Land on an opponent to send them back to base.</li>
+        <li>★ squares and your starting square are safe — nobody can be captured there.</li>
+        <li>Rolling a 6, capturing, or taking a token home gives you another turn. Three 6s in a row loses the turn.</li>
+        <li>You need the exact roll to enter the centre. First to get all 4 tokens home wins.</li>
+        <li><b>Online:</b> Mode me 🌐 Online chuno — ek player Create room karke 6-letter code bheje, baaki usi code se Join karein. Host Start dabaye, game sabke phone par sync chalega.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ============ SNAKES & LADDERS ============ -->
+  <section class="game hidden" id="snakesSection" aria-label="Snakes and Ladders game">
+    <div class="turnbar">
+      <div class="who"><span class="dot" id="snakesTurnDot"></span><span id="snakesTurnName">—</span></div>
+      <div class="msg" id="snakesMsg">Roll the dice to start.</div>
+      <div class="dicezone">
+        <div class="die" id="snakesDie" aria-label="Snakes and ladders dice"></div>
+        <button class="rollbtn" id="snakesRoll">Roll</button>
+      </div>
+    </div>
+    <div class="board-shell">
+      <div class="board" id="snakesBoard">
+        <div class="snakes-grid" id="snakesGrid"></div>
+        <svg class="snakes-svg" id="snakesSvg" viewBox="0 0 600 600" aria-hidden="true"></svg>
+        <div class="tokens" id="snakesTokens"></div>
+      </div>
+    </div>
+    <div class="board-legend" aria-label="Board legend">
+      <span>🐍 Big coloured snake — head par jao to tail tak slide</span>
+      <span>🪜 Brown ladder — neeche wale sire se upar chadho</span>
+    </div>
+    <div class="winner hidden" id="snakesWinner">
+      <h2 id="snakesWinnerTitle">🏆 Winner!</h2>
+      <p id="snakesWinnerText"></p>
+      <button class="btn primary" id="snakesAgain">Play again</button>
+    </div>
+    <div class="log" id="snakesLog" aria-live="polite"></div>
+    <details class="rules">
+      <summary>How to play — Snakes &amp; Ladders</summary>
+      <ul>
+        <li>Roll the dice and move forward that many squares.</li>
+        <li>Land at the bottom of a <b>ladder</b> to climb up. Land on a <b>snake's head</b> and you slide down to its tail.</li>
+        <li>You need the exact roll to land on <b>100</b> — if the roll is too big, you stay where you are.</li>
+        <li>First player to reach 100 wins.</li>
+        <li><b>Online:</b> 🌐 Online mode me room code se doston ke saath apne-apne phone se khelo — host jo game (Ludo / Snakes) chune, sabke liye wahi chalega.</li>
+      </ul>
+    </details>
+  </section>
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+/* ================= shared ================= */
+var CUTE_A = ["Fluffy","Sleepy","Bouncy","Happy","Chubby","Wiggly","Sunny","Merry","Pudgy","Dizzy","Cozy","Peppy"];
+var CUTE_B = ["Panda","Muffin","Bunny","Pudding","Tiger","Penguin","Koala","Cupcake","Donut","Kitten","Peanut","Mango"];
+function cuteName(used){
+  for (var tries = 0; tries < 40; tries++){
+    var n = CUTE_A[Math.floor(Math.random()*CUTE_A.length)] + " " + CUTE_B[Math.floor(Math.random()*CUTE_B.length)];
+    if (!used || used.indexOf(n) === -1) return n;
+  }
+  return "Player " + Math.floor(Math.random()*900 + 100);
+}
+var COLORS = [
+  { id:"red",    css:"var(--red)",    hex:"#e2483d", label:"Red" },
+  { id:"green",  css:"var(--green)",  hex:"#2f9e57", label:"Green" },
+  { id:"yellow", css:"var(--yellow)", hex:"#f0b41c", label:"Yellow" },
+  { id:"blue",   css:"var(--blue)",   hex:"#2f6fd0", label:"Blue" }
+];
+var settings = { count: 4, mode: "bots" };
+var names = [];
+function rollNames(){
+  names = []; var used = [];
+  for (var i = 0; i < 4; i++){ var n = cuteName(used); used.push(n); names.push(n); }
+  renderPlayersLine();
+}
+function activeSeats(){
+  if (settings.count === 2) return [0, 2];
+  if (settings.count === 3) return [0, 1, 2];
+  return [0, 1, 2, 3];
+}
+/* ================= online (PeerJS, host-authoritative) ================= */
+var online = { role:null, code:"", peer:null, conns:[], conn:null, mySeat:0, started:false, lobbyNames:[], humanSeats:[true], applying:false };
+function isOnline(){ return settings.mode === "online"; }
+function isBot(seatIdx){
+  if (settings.mode === "bots") return seatIdx !== 0;
+  if (isOnline()){
+    if (online.role === "host") return !online.humanSeats[seatIdx];
+    return false; /* guests never auto-play; the host runs bot seats and broadcasts */
+  }
+  return false;
+}
+function myViewSeat(){ return isOnline() && online.role === "guest" ? online.mySeat : 0; }
+function controlsSeat(seatIdx){
+  if (isOnline()){
+    if (online.role === "guest") return seatIdx === online.mySeat;
+    if (online.role === "host") return seatIdx === 0 || !online.humanSeats[seatIdx];
+    return seatIdx === 0;
+  }
+  return !isBot(seatIdx);
+}
+function seatSuffix(seatIdx){
+  if (isBot(seatIdx)) return " (Bot)";
+  if (isOnline() && seatIdx === myViewSeat()) return " (You)";
+  if (isOnline() && seatIdx === 0) return " (Host)";
+  return "";
+}
+function renderPlayersLine(){
+  var el = document.getElementById("playersLine"); el.innerHTML = "";
+  activeSeats().forEach(function(seatIdx, i){
+    var c = COLORS[seatIdx];
+    var span = document.createElement("span"); span.className = "pname";
+    var tag = c.label;
+    if (isBot(i)) tag = "Bot · " + c.label;
+    else if (isOnline() && i === myViewSeat()) tag = "You · " + c.label;
+    else if (isOnline() && i === 0) tag = "Host · " + c.label;
+    else if (isOnline()) tag = "Online · " + c.label;
+    span.innerHTML = '<span class="dot" style="background:' + c.hex + '"></span>' + escapeHtml(names[i]) +
+      '<span class="tag">' + tag + '</span>';
+    el.appendChild(span);
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+function makeDie(el, value){
+  el.innerHTML = "";
+  for (var i = 0; i < 9; i++){ var d = document.createElement("i"); el.appendChild(d); }
+  setDie(el, value);
+}
+var DIE_DOTS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function setDie(el, value){
+  var dots = DIE_DOTS[value] || [];
+  var kids = el.children;
+  for (var i = 0; i < kids.length; i++) kids[i].className = dots.indexOf(i) !== -1 ? "on" : "";
+}
+function animateDie(el, cb){
+  el.classList.add("rolling");
+  var n = 0;
+  var iv = setInterval(function(){ setDie(el, 1 + Math.floor(Math.random()*6)); if (++n > 5) clearInterval(iv); }, 70);
+  setTimeout(function(){ el.classList.remove("rolling"); cb(); }, 470);
+}
+function rollValue(){ return 1 + Math.floor(Math.random()*6); }
+function addLog(id, text){
+  var log = document.getElementById(id);
+  var p = document.createElement("p"); p.textContent = text;
+  log.insertBefore(p, log.firstChild);
+  while (log.children.length > 30) log.removeChild(log.lastChild);
+}
+function $(id){ return document.getElementById(id); }
+
+/* ================= LUDO ================= */
+var TRACK = [
+  [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+  [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+  [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+  [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
+];
+var OFFSETS = { red:0, green:13, yellow:26, blue:39 };
+var HOME_COL = {
+  red:[[7,1],[7,2],[7,3],[7,4],[7,5]],
+  green:[[1,7],[2,7],[3,7],[4,7],[5,7]],
+  yellow:[[7,13],[7,12],[7,11],[7,10],[7,9]],
+  blue:[[13,7],[12,7],[11,7],[10,7],[9,7]]
+};
+var BASE_SPOTS = {
+  red:[[2,2],[2,3],[3,2],[3,3]], green:[[2,11],[2,12],[3,11],[3,12]],
+  yellow:[[11,11],[11,12],[12,11],[12,12]], blue:[[11,2],[11,3],[12,2],[12,3]]
+};
+var SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
+var FINISH_OFF = { red:[-1.1,-1.1], green:[1.1,-1.1], yellow:[1.1,1.1], blue:[-1.1,1.1] };
+
+function buildLudoGrid(){
+  var grid = $("ludoGrid"); grid.innerHTML = "";
+  function key(r,c){ return r + "," + c; }
+  var baseMap = {}, homeMap = {}, startMap = {}, innerMap = {}, spotMap = {};
+  var bases = [ ["red",0,0],["green",0,9],["yellow",9,9],["blue",9,0] ];
+  bases.forEach(function(b){
+    for (var r = b[1]; r < b[1]+6; r++) for (var c = b[2]; c < b[2]+6; c++){
+      var inner = r >= b[1]+1 && r <= b[1]+4 && c >= b[2]+1 && c <= b[2]+4;
+      if (inner) innerMap[key(r,c)] = true; else baseMap[key(r,c)] = b[0];
+    }
+  });
+  Object.keys(BASE_SPOTS).forEach(function(col){ BASE_SPOTS[col].forEach(function(s){ spotMap[key(s[0],s[1])] = col; }); });
+  Object.keys(HOME_COL).forEach(function(col){ HOME_COL[col].forEach(function(s){ homeMap[key(s[0],s[1])] = col; }); });
+  startMap[key(6,1)] = "red"; startMap[key(1,8)] = "green"; startMap[key(8,13)] = "yellow"; startMap[key(13,6)] = "blue";
+  var trackSet = {}; TRACK.forEach(function(s){ trackSet[key(s[0],s[1])] = true; });
+  for (var r = 0; r < 15; r++) for (var c = 0; c < 15; c++){
+    var d = document.createElement("div"); d.className = "cell"; var k = key(r,c);
+    if (r >= 6 && r <= 8 && c >= 6 && c <= 8){ d.className = "cell nob"; }
+    else if (spotMap[k]){ d.className = "cell base-inner"; var sp = document.createElement("span"); sp.className = "base-spot"; sp.style.background = COLORS.filter(function(x){return x.id===spotMap[k];})[0].hex; d.appendChild(sp); }
+    else if (innerMap[k]) d.className = "cell base-inner";
+    else if (baseMap[k]) d.className = "cell base-" + baseMap[k];
+    else if (homeMap[k]) d.className = "cell home-" + homeMap[k];
+    else if (startMap[k]) d.className = "cell start-" + startMap[k];
+    if (trackSet[k]){
+      var gi = TRACK.findIndex(function(s){ return s[0]===r && s[1]===c; });
+      if (SAFE.indexOf(gi) !== -1 && !startMap[k]){ var st = document.createElement("span"); st.className = "star"; st.textContent = "★"; d.appendChild(st); }
+    }
+    grid.appendChild(d);
+  }
+}
+
+var L = null;
+function newLudo(){
+  var seats = activeSeats();
+  L = {
+    seats: seats, turn: 0, dice: 0, phase: "roll", busy: false, sixes: 0,
+    ranks: [], over: false,
+    players: seats.map(function(seatIdx, i){
+      return { seat: seatIdx, color: COLORS[seatIdx], name: names[i], tokens: [-1,-1,-1,-1], rank: 0 };
+    })
+  };
+  $("ludoLog").innerHTML = "";
+  $("ludoWinner").classList.add("hidden");
+  setDie($("ludoDie"), 6);
+  addLog("ludoLog", "New Ludo game — " + settings.count + " players, " + (settings.mode === "bots" ? "vs Computer" : isOnline() ? "Online room" : "Pass & Play") + ".");
+  renderLudo(); updateLudoTurn("Roll the dice to start.");
+  maybeBotLudo();
+}
+function ludoPlayer(){ return L.players[L.turn]; }
+function tokenCoord(p, prog, tokenIdx){
+  if (prog === -1){ var b = BASE_SPOTS[p.color.id][tokenIdx]; return [b[0], b[1]]; }
+  if (prog >= 56){ var o = FINISH_OFF[p.color.id]; return [7 + o[1]*0.55, 7 + o[0]*0.55]; }
+  if (prog >= 51){ var h = HOME_COL[p.color.id][prog - 51]; return [h[0], h[1]]; }
+  var g = (OFFSETS[p.color.id] + prog) % 52; return TRACK[g];
+}
+function movableTokens(p, dice){
+  var out = [];
+  p.tokens.forEach(function(prog, i){
+    if (prog === -1){ if (dice === 6) out.push(i); }
+    else if (prog + dice <= 56) out.push(i);
+  });
+  return out;
+}
+function renderLudo(){
+  var layer = $("ludoTokens"); layer.innerHTML = "";
+  var groups = {};
+  L.players.forEach(function(p, pi){
+    p.tokens.forEach(function(prog, ti){
+      var co = tokenCoord(p, prog, ti);
+      var k = co[0].toFixed(2) + "," + co[1].toFixed(2);
+      if (!groups[k]) groups[k] = [];
+      groups[k].push({ p:p, pi:pi, ti:ti, prog:prog, co:co });
+    });
+  });
+  Object.keys(groups).forEach(function(k){
+    var arr = groups[k];
+    arr.forEach(function(item, idx){
+      var el = document.createElement("div");
+      el.className = "token t-" + item.p.color.id + (item.prog === 56 ? " finished" : "");
+      var off = arr.length > 1 ? [(idx % 2 === 0 ? -1 : 1) * 0.16, (idx < 2 ? -1 : 1) * 0.16] : [0,0];
+      var row = item.co[0] + off[1], col = item.co[1] + off[0];
+      el.style.left = ((col + 0.5) / 15 * 100) + "%";
+      el.style.top = ((row + 0.5) / 15 * 100) + "%";
+      if (arr.length > 1) el.style.width = "5%";
+      if (L.phase === "move" && !L.busy && L.turn === item.pi && controlsSeat(L.turn) && movableTokens(item.p, L.dice).indexOf(item.ti) !== -1){
+        el.classList.add("movable");
+        el.setAttribute("role","button"); el.setAttribute("aria-label","Move " + item.p.color.label + " token");
+        (function(pi, ti){ el.addEventListener("click", function(){
+          if (L.turn !== pi) return;
+          if (isOnline() && online.role === "guest") sendIntent({ t:"move", game:"ludo", token:ti });
+          else doLudoMove(ti);
+        }); })(item.pi, item.ti);
+      }
+      layer.appendChild(el);
+    });
+  });
+  broadcastState();
+}
+function updateLudoTurn(msg){
+  var p = ludoPlayer();
+  $("ludoTurnDot").style.background = p.color.hex;
+  $("ludoTurnName").textContent = p.name + seatSuffix(L.turn);
+  if (msg) $("ludoMsg").textContent = msg;
+  $("ludoRoll").disabled = L.busy || L.phase !== "roll" || !controlsSeat(L.turn) || L.over || (isOnline() && !online.started);
+}
+function ludoRoll(){
+  if (!L || L.busy || L.phase !== "roll" || L.over) return;
+  L.busy = true; updateLudoTurn();
+  animateDie($("ludoDie"), function(){
+    L.dice = rollValue(); setDie($("ludoDie"), L.dice);
+    L.busy = false;
+    afterLudoRoll();
+  });
+}
+function afterLudoRoll(){
+  var p = ludoPlayer();
+  if (L.dice === 6){ L.sixes++; } else L.sixes = 0;
+  if (L.sixes >= 3){
+    addLog("ludoLog", p.name + " rolled three 6s in a row — turn lost!");
+    L.sixes = 0; endLudoTurn("Three 6s! " + p.name + " loses the turn."); return;
+  }
+  var mv = movableTokens(p, L.dice);
+  if (mv.length === 0){
+    addLog("ludoLog", p.name + " rolled " + L.dice + " — no token can move.");
+    endLudoTurn(p.name + " rolled " + L.dice + " — no move possible."); return;
+  }
+  L.phase = "move";
+  if (isBot(L.turn) && !(isOnline() && online.role === "guest")){
+    updateLudoTurn(p.name + " rolled " + L.dice + "…");
+    L.busy = true;
+    setTimeout(function(){ L.busy = false; doLudoMove(chooseBotToken(p, mv)); }, 650);
+  } else if (isOnline() && !controlsSeat(L.turn)) {
+    updateLudoTurn(p.name + " rolled " + L.dice + " — unki chaal ka wait karo…");
+  } else {
+    updateLudoTurn(p.name + " rolled " + L.dice + " — tap a glowing token.");
+  }
+  renderLudo();
+}
+function chooseBotToken(p, mv){
+  var best = mv[0], bestScore = -1e9;
+  mv.forEach(function(ti){
+    var prog = p.tokens[ti], score = Math.random() * 4;
+    if (prog === -1) score += 60;
+    else {
+      var np = prog + L.dice;
+      if (np === 56) score += 55;
+      if (np >= 51 && np < 56) score += 18;
+      if (np < 51){
+        var g = (OFFSETS[p.color.id] + np) % 52;
+        if (SAFE.indexOf(g) !== -1) score += 16;
+        L.players.forEach(function(op){
+          if (op === p) return;
+          op.tokens.forEach(function(opp){
+            if (opp >= 0 && opp < 51 && (OFFSETS[op.color.id] + opp) % 52 === g && SAFE.indexOf(g) === -1) score += 45;
+          });
+        });
+      }
+      score += prog * 0.3;
+    }
+    if (score > bestScore){ bestScore = score; best = ti; }
+  });
+  return best;
+}
+function doLudoMove(ti){
+  if (!L || L.busy || L.phase !== "move") return;
+  var p = ludoPlayer();
+  var from = p.tokens[ti];
+  var target = from === -1 ? 0 : from + L.dice;
+  var steps = [];
+  if (from === -1) steps = [0];
+  else { for (var s = from + 1; s <= target; s++) steps.push(s); }
+  L.busy = true; L.phase = "anim"; renderLudo(); updateLudoTurn();
+  var i = 0;
+  var iv = setInterval(function(){
+    p.tokens[ti] = steps[i]; renderLudo(); i++;
+    if (i >= steps.length){
+      clearInterval(iv);
+      finishLudoMove(ti, target);
+    }
+  }, from === -1 ? 60 : 170);
+}
+function finishLudoMove(ti, target){
+  var p = ludoPlayer();
+  var extra = false, note = "";
+  if (target === 56){ extra = true; note = p.name + " took a token home! 🏠"; }
+  if (target < 51){
+    var g = (OFFSETS[p.color.id] + target) % 52;
+    if (SAFE.indexOf(g) === -1){
+      L.players.forEach(function(op){
+        if (op === p) return;
+        op.tokens.forEach(function(opp, oi){
+          if (opp >= 0 && opp < 51 && (OFFSETS[op.color.id] + opp) % 52 === g){
+            op.tokens[oi] = -1; extra = true;
+            note = p.name + " captured " + op.name + "'s token! ⚔️";
+          }
+        });
+      });
+    }
+  }
+  if (L.dice === 6) extra = true;
+  addLog("ludoLog", p.name + " rolled " + L.dice + (note ? " — " + note : "."));
+  L.busy = false;
+  /* rank check */
+  if (p.tokens.every(function(t){ return t === 56; }) && !p.rank){
+    p.rank = L.ranks.length + 1; L.ranks.push(p);
+    addLog("ludoLog", "🏆 " + p.name + " finished #" + p.rank + "!");
+  }
+  var remaining = L.players.filter(function(x){ return !x.rank; });
+  if (remaining.length <= 1 || (settings.mode === "bots" && L.players[0].rank)){
+    L.over = true; L.phase = "over"; renderLudo(); showLudoWinner(); updateLudoTurn("Game over."); return;
+  }
+  if (extra && !p.rank){ L.phase = "roll"; renderLudo(); updateLudoTurn(p.name + " gets another turn — roll again!"); maybeBotLudo(); return; }
+  L.sixes = 0;
+  endLudoTurn(note || (p.name + " moved."));
+}
+function endLudoTurn(msg){
+  if (L.over) return;
+  do { L.turn = (L.turn + 1) % L.players.length; } while (L.players[L.turn].rank);
+  L.phase = "roll"; L.dice = 0;
+  renderLudo();
+  updateLudoTurn(msg + " " + ludoPlayer().name + "'s turn — roll the dice.");
+  maybeBotLudo();
+}
+function maybeBotLudo(){
+  if (isOnline() && (online.role === "guest" || !online.started)) return;
+  if (L && !L.over && L.phase === "roll" && isBot(L.turn)){
+    L.busy = true; updateLudoTurn(ludoPlayer().name + " is thinking…");
+    setTimeout(function(){ L.busy = false; ludoRoll(); }, 750);
+  }
+}
+function showLudoWinner(){
+  var first = L.ranks[0];
+  var text;
+  if (settings.mode === "bots"){
+    text = L.players[0].rank === 1 ? "You raced all 4 tokens home first. Champion! 🎉" : first.name + " got all 4 tokens home first. Better luck next game!";
+  } else if (isOnline()){
+    text = L.players[myViewSeat()].rank === 1 ? "You raced all 4 tokens home first. Champion! 🎉" : first.name + " got all 4 tokens home first. " + L.ranks.map(function(p, i){ return (i+1) + ". " + p.name; }).join("  ·  ");
+  } else {
+    text = L.ranks.map(function(p, i){ return (i+1) + ". " + p.name; }).join("  ·  ");
+    if (L.players.filter(function(x){ return !x.rank; }).length === 1)
+      text += "  ·  Last: " + L.players.filter(function(x){ return !x.rank; })[0].name;
+  }
+  $("ludoWinnerTitle").textContent = "🏆 " + first.name + " wins!";
+  $("ludoWinnerText").textContent = text;
+  $("ludoWinner").classList.remove("hidden");
+}
+
+/* ================= SNAKES & LADDERS ================= */
+var SNAKES = {16:6, 47:26, 49:11, 56:53, 62:19, 64:60, 87:24, 93:73, 95:75, 98:78};
+var LADDERS = {1:38, 4:14, 9:31, 21:42, 28:84, 36:44, 51:67, 71:91, 80:100};
+var SNAKE_COLORS = ["#7a4fd0","#d05a2a","#2a7ad0","#c22a6d","#5a8a1e","#8a5a2a","#2a9d8f","#b03a2e","#6c3483","#1f618d"];
+function cellRC(n){ var idx = n - 1, rowFromBottom = Math.floor(idx / 10), colInRow = idx % 10; var col = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow; return [9 - rowFromBottom, col]; }
+function cellCenter(n){ var rc = cellRC(n); return [(rc[1] + 0.5) * 60, (rc[0] + 0.5) * 60]; }
+var SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs){
+  var e = document.createElementNS(SVGNS, tag);
+  Object.keys(attrs).forEach(function(k){ e.setAttribute(k, attrs[k]); });
+  return e;
+}
+function buildSnakesBoard(){
+  var grid = $("snakesGrid"); grid.innerHTML = "";
+  var cellByNum = {};
+  for (var r = 0; r < 10; r++) for (var c = 0; c < 10; c++){
+    var rowFromBottom = 9 - r, colInRow = rowFromBottom % 2 === 0 ? c : 9 - c;
+    var n = rowFromBottom * 10 + colInRow + 1;
+    var d = document.createElement("div"); d.className = "scell " + ((r + c) % 2 === 0 ? "a" : "b");
+    var s = document.createElement("span"); s.className = "num"; s.textContent = n;
+    d.appendChild(s); grid.appendChild(d); cellByNum[n] = d;
+  }
+  /* corner emoji marks inside the cells themselves — visible even at a glance */
+  Object.keys(SNAKES).forEach(function(from){
+    var t = document.createElement("span"); t.className = "tagmark"; t.textContent = "🐍"; cellByNum[+from].appendChild(t);
+  });
+  Object.keys(LADDERS).forEach(function(from){
+    var t = document.createElement("span"); t.className = "tagmark"; t.textContent = "🪜"; cellByNum[+from].appendChild(t);
+  });
+  var svg = $("snakesSvg");
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  /* --- ladders: dark outline underlay + thick brown rails + rungs --- */
+  Object.keys(LADDERS).forEach(function(from){
+    var a = cellCenter(+from), b = cellCenter(LADDERS[from]);
+    var dx = b[0]-a[0], dy = b[1]-a[1], len = Math.sqrt(dx*dx+dy*dy), px = -dy/len*8, py = dx/len*8;
+    [[1,0],[-1,0]].forEach(function(side){
+      svg.appendChild(svgEl("line", { x1:a[0]+px*side[0], y1:a[1]+py*side[0], x2:b[0]+px*side[0], y2:b[1]+py*side[0], stroke:"#5f3d08", "stroke-width":11, "stroke-linecap":"round", opacity:"0.9" }));
+    });
+    var rungs = Math.max(2, Math.floor(len / 32));
+    for (var i = 1; i <= rungs; i++){
+      var t = i / (rungs + 1), cx = a[0] + dx*t, cy = a[1] + dy*t;
+      svg.appendChild(svgEl("line", { x1:cx+px, y1:cy+py, x2:cx-px, y2:cy-py, stroke:"#5f3d08", "stroke-width":8, "stroke-linecap":"round" }));
+    }
+    [[1,0],[-1,0]].forEach(function(side){
+      svg.appendChild(svgEl("line", { x1:a[0]+px*side[0], y1:a[1]+py*side[0], x2:b[0]+px*side[0], y2:b[1]+py*side[0], stroke:"#b57e22", "stroke-width":6, "stroke-linecap":"round" }));
+    });
+    for (var j = 1; j <= rungs; j++){
+      var t2 = j / (rungs + 1), cx2 = a[0] + dx*t2, cy2 = a[1] + dy*t2;
+      svg.appendChild(svgEl("line", { x1:cx2+px, y1:cy2+py, x2:cx2-px, y2:cy2-py, stroke:"#e0a83e", "stroke-width":4.5, "stroke-linecap":"round" }));
+    }
+  });
+  /* --- snakes: white/dark outline underlay + thick coloured body + spots + big head --- */
+  Object.keys(SNAKES).forEach(function(from, si){
+    var a = cellCenter(+from), b = cellCenter(SNAKES[from]);
+    var dx = b[0]-a[0], dy = b[1]-a[1], len = Math.sqrt(dx*dx+dy*dy), px = -dy/len, py = dx/len;
+    var pts = [], segs = 14;
+    for (var i = 0; i <= segs; i++){
+      var t = i / segs, wob = Math.sin(t * Math.PI * 2.4) * 22 * Math.sin(t * Math.PI);
+      pts.push([a[0] + dx*t + px*wob, a[1] + dy*t + py*wob]);
+    }
+    var path = "M " + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+    for (var j = 1; j < pts.length; j++){
+      var mx = (pts[j-1][0] + pts[j][0]) / 2, my = (pts[j-1][1] + pts[j][1]) / 2;
+      path += " Q " + pts[j-1][0].toFixed(1) + " " + pts[j-1][1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
+    }
+    var col = SNAKE_COLORS[si % SNAKE_COLORS.length];
+    svg.appendChild(svgEl("path", { d:path, fill:"none", stroke:"#ffffff", "stroke-width":21, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:"0.95" }));
+    svg.appendChild(svgEl("path", { d:path, fill:"none", stroke:col, "stroke-width":15, "stroke-linecap":"round", "stroke-linejoin":"round" }));
+    for (var k = 2; k < pts.length - 1; k += 3){
+      svg.appendChild(svgEl("circle", { cx:pts[k][0].toFixed(1), cy:pts[k][1].toFixed(1), r:3.2, fill:"#ffffff", opacity:"0.75" }));
+    }
+    /* tail tip */
+    svg.appendChild(svgEl("circle", { cx:b[0], cy:b[1], r:5, fill:col, stroke:"#ffffff", "stroke-width":2 }));
+    /* head: bigger, outlined, eyes + tongue */
+    svg.appendChild(svgEl("circle", { cx:a[0], cy:a[1], r:15, fill:col, stroke:"#ffffff", "stroke-width":3 }));
+    svg.appendChild(svgEl("circle", { cx:a[0]-5, cy:a[1]-4, r:2.6, fill:"#fff" }));
+    svg.appendChild(svgEl("circle", { cx:a[0]+5, cy:a[1]-4, r:2.6, fill:"#fff" }));
+    svg.appendChild(svgEl("circle", { cx:a[0]-5, cy:a[1]-4, r:1.3, fill:"#1c1c1c" }));
+    svg.appendChild(svgEl("circle", { cx:a[0]+5, cy:a[1]-4, r:1.3, fill:"#1c1c1c" }));
+    svg.appendChild(svgEl("path", { d:"M " + a[0] + " " + (a[1]+13) + " l 0 8 M " + a[0] + " " + (a[1]+21) + " l -4 5 M " + a[0] + " " + (a[1]+21) + " l 4 5", stroke:"#d42a2a", "stroke-width":2.4, fill:"none", "stroke-linecap":"round" }));
+  });
+}
+var S = null;
+function newSnakes(){
+  var seats = activeSeats();
+  S = {
+    turn: 0, busy: false, over: false,
+    players: seats.map(function(seatIdx, i){ return { seat: seatIdx, color: COLORS[seatIdx], name: names[i], pos: 0 }; })
+  };
+  $("snakesLog").innerHTML = "";
+  $("snakesWinner").classList.add("hidden");
+  setDie($("snakesDie"), 6);
+  addLog("snakesLog", "New Snakes & Ladders game — first to 100 wins.");
+  renderSnakes(); updateSnakesTurn("Roll the dice to start.");
+  maybeBotSnakes();
+}
+function snakesPlayer(){ return S.players[S.turn]; }
+function renderSnakes(){
+  var layer = $("snakesTokens"); layer.innerHTML = "";
+  var groups = {};
+  S.players.forEach(function(p, i){ if (p.pos > 0){ if (!groups[p.pos]) groups[p.pos] = []; groups[p.pos].push(i); } });
+  S.players.forEach(function(p, i){
+    if (p.pos === 0) return;
+    var rc = cellRC(p.pos);
+    var arr = groups[p.pos], idx = arr.indexOf(i);
+    var offs = [[0,0],[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]];
+    var o = arr.length > 1 ? offs[idx + 1] : offs[0];
+    var el = document.createElement("div");
+    el.className = "stoken"; el.style.background = p.color.hex;
+    el.style.left = ((rc[1] + 0.5 + o[0]) / 10 * 100) + "%";
+    el.style.top = ((rc[0] + 0.5 + o[1]) / 10 * 100) + "%";
+    el.textContent = i + 1;
+    layer.appendChild(el);
+  });
+  broadcastState();
+}
+function updateSnakesTurn(msg){
+  var p = snakesPlayer();
+  $("snakesTurnDot").style.background = p.color.hex;
+  $("snakesTurnName").textContent = p.name + seatSuffix(S.turn);
+  if (msg) $("snakesMsg").textContent = msg;
+  $("snakesRoll").disabled = S.busy || !controlsSeat(S.turn) || S.over || (isOnline() && !online.started);
+}
+function snakesRoll(){
+  if (!S || S.busy || S.over) return;
+  S.busy = true; updateSnakesTurn();
+  animateDie($("snakesDie"), function(){
+    var dice = rollValue(); setDie($("snakesDie"), dice);
+    var p = snakesPlayer();
+    var target = p.pos + dice;
+    if (target > 100){
+      addLog("snakesLog", p.name + " rolled " + dice + " — too big for 100, stays at " + p.pos + ".");
+      S.busy = false; endSnakesTurn(p.name + " rolled " + dice + " — needs exact roll for 100.");
+      return;
+    }
+    var steps = []; for (var s = p.pos + 1; s <= target; s++) steps.push(s);
+    var i = 0;
+    var iv = setInterval(function(){
+      p.pos = steps[i]; renderSnakes(); i++;
+      if (i >= steps.length){
+        clearInterval(iv);
+        setTimeout(function(){ finishSnakesMove(dice); }, 180);
+      }
+    }, 200);
+  });
+}
+function finishSnakesMove(dice){
+  var p = snakesPlayer();
+  var note = "";
+  if (LADDERS[p.pos]){ var up = LADDERS[p.pos]; note = "Climbed a ladder " + p.pos + " → " + up + "! 🪜"; p.pos = up; renderSnakes(); }
+  else if (SNAKES[p.pos]){ var dn = SNAKES[p.pos]; note = "Bitten by a snake " + p.pos + " → " + dn + "! 🐍"; p.pos = dn; renderSnakes(); }
+  addLog("snakesLog", p.name + " rolled " + dice + " → square " + p.pos + "." + (note ? " " + note : ""));
+  S.busy = false;
+  if (p.pos === 100){
+    S.over = true; renderSnakes();
+    $("snakesWinnerTitle").textContent = "🏆 " + p.name + " wins!";
+    $("snakesWinnerText").textContent = (settings.mode === "bots" && S.turn !== 0) || (isOnline() && S.turn !== myViewSeat()) ? p.name + " reached 100 first. Better luck next game!" : p.name + " reached square 100 first. Champion! 🎉";
+    $("snakesWinner").classList.remove("hidden");
+    updateSnakesTurn("Game over — " + p.name + " reached 100!");
+    return;
+  }
+  endSnakesTurn(note || (p.name + " is on square " + p.pos + "."));
+}
+function endSnakesTurn(msg){
+  if (S.over) return;
+  S.turn = (S.turn + 1) % S.players.length;
+  renderSnakes();
+  updateSnakesTurn(msg + " " + snakesPlayer().name + "'s turn — roll the dice.");
+  maybeBotSnakes();
+}
+function maybeBotSnakes(){
+  if (isOnline() && (online.role === "guest" || !online.started)) return;
+  if (S && !S.over && isBot(S.turn)){
+    S.busy = true; updateSnakesTurn(snakesPlayer().name + " is thinking…");
+    setTimeout(function(){ S.busy = false; snakesRoll(); }, 800);
+  }
+}
+
+/* ================= online engine ================= */
+var PEER_PREFIX = "arq-board7-";
+function setOnlineStatus(html){ $("onlineStatus").innerHTML = html; }
+function genRoomCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  for (var i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+function renderLobby(){
+  var list = $("lobbyList"); if (!list) return; list.innerHTML = "";
+  for (var i = 0; i < settings.count; i++){
+    var c = COLORS[activeSeats()[i]];
+    var span = document.createElement("span"); span.className = "pname";
+    var nm = online.lobbyNames[i];
+    span.innerHTML = '<span class="dot" style="background:' + c.hex + '"></span>' +
+      (nm ? escapeHtml(nm) : "Seat khaali — bot bharega") +
+      '<span class="tag">' + (i === 0 ? "Host" : nm ? "Online" : "Bot") + '</span>';
+    list.appendChild(span);
+  }
+  $("startOnlineBtn").classList.toggle("hidden", !(online.role === "host" && !online.started));
+  $("leaveRoomBtn").classList.toggle("hidden", !online.role);
+  $("createRoomBtn").disabled = !!online.role;
+  $("joinRoomBtn").disabled = !!online.role;
+}
+function broadcast(obj){
+  online.conns.forEach(function(cn){ if (cn.open){ try{ cn.send(obj); }catch(e){} } });
+}
+function broadcastLobby(){
+  broadcast({ t:"lobby", names: online.lobbyNames.slice(), count: settings.count });
+  renderLobby();
+}
+function serializeLudo(){
+  if (!L) return null;
+  return { turn:L.turn, dice:L.dice, phase:L.phase, busy:L.busy, sixes:L.sixes, over:L.over, msg:$("ludoMsg").textContent,
+    players: L.players.map(function(p){ return { seat:p.seat, name:p.name, tokens:p.tokens.slice(), rank:p.rank }; }) };
+}
+function serializeSnakes(){
+  if (!S) return null;
+  return { turn:S.turn, over:S.over, busy:S.busy, msg:$("snakesMsg").textContent,
+    players: S.players.map(function(p){ return { seat:p.seat, name:p.name, pos:p.pos }; }) };
+}
+function broadcastState(){
+  if (!isOnline() || online.role !== "host" || !online.started || online.applying) return;
+  broadcast({ t:"state", game: currentGame, L: serializeLudo(), S: serializeSnakes() });
+}
+function sendStart(){
+  broadcast({ t:"start", game: currentGame, count: settings.count, names: names.slice(), humanSeats: online.humanSeats.slice() });
+}
+function startOnlineGame(){
+  if (online.role !== "host") return;
+  var used = online.lobbyNames.filter(Boolean).slice();
+  names = [];
+  for (var i = 0; i < 4; i++){
+    var nm = i < settings.count ? (online.lobbyNames[i] || null) : null;
+    if (!nm){ nm = cuteName(used); }
+    used.push(nm); names.push(nm);
+  }
+  for (var s = 0; s < 4; s++) online.humanSeats[s] = s < settings.count ? !!online.lobbyNames[s] : false;
+  online.humanSeats[0] = true;
+  online.started = true;
+  sendStart();
+  renderPlayersLine(); newLudo(); newSnakes(); renderLobby();
+  setOnlineStatus("<b>Game shuru!</b> Tum host ho — tumhari chaal aur bots ki chaal yahin se chalegi, doston ko apne aap dikhegi. Host chahe to tab badal kar dusra game bhi khila sakta hai.");
+  setTimeout(broadcastState, 350);
+}
+function hostHandleIntent(conn, data){
+  if (!online.started || conn._seat == null) return;
+  var seat = conn._seat;
+  if (data.game === "ludo" && L && !L.over && L.turn === seat){
+    if (data.t === "roll" && L.phase === "roll" && !L.busy) ludoRoll();
+    else if (data.t === "move" && L.phase === "move" && !L.busy) doLudoMove(data.token);
+  } else if (data.game === "snakes" && S && !S.over && S.turn === seat){
+    if (data.t === "roll" && !S.busy) snakesRoll();
+  }
+}
+function setupHostConn(conn){
+  conn.on("open", function(){ if (online.conns.indexOf(conn) === -1) online.conns.push(conn); });
+  conn.on("data", function(data){
+    if (!data || typeof data !== "object") return;
+    if (data.t === "hello"){
+      if (conn._seat != null) return;
+      if (online.started){ try{ conn.send({ t:"late" }); }catch(e){} return; }
+      var seat = -1;
+      for (var i = 1; i < settings.count; i++){ if (!online.lobbyNames[i]){ seat = i; break; } }
+      if (seat === -1 && online.lobbyNames.length < settings.count) seat = online.lobbyNames.length;
+      if (seat === -1){ try{ conn.send({ t:"full" }); }catch(e){} return; }
+      conn._seat = seat;
+      online.lobbyNames[seat] = String(data.name || cuteName(online.lobbyNames)).slice(0, 30);
+      online.humanSeats[seat] = true;
+      try{ conn.send({ t:"welcome", seat: seat, code: online.code, count: settings.count, names: online.lobbyNames.slice() }); }catch(e){}
+      setOnlineStatus("<b>" + escapeHtml(online.lobbyNames[seat]) + " room me aa gaya!</b> Sab aa jayein to <b>Start game</b> dabao — khaali seats bots bhar denge.");
+      broadcastLobby();
+      return;
+    }
+    hostHandleIntent(conn, data);
+  });
+  conn.on("close", function(){
+    var idx = online.conns.indexOf(conn); if (idx !== -1) online.conns.splice(idx, 1);
+    if (conn._seat != null){
+      online.humanSeats[conn._seat] = false;
+      if (!online.started){ online.lobbyNames[conn._seat] = null; broadcastLobby(); }
+      else {
+        setOnlineStatus("<b>Ek player chala gaya</b> — uski seat ab bot khelega.");
+        if (L && L.phase === "move" && isBot(L.turn) && !L.busy){
+          var p = ludoPlayer(), mv = movableTokens(p, L.dice);
+          if (mv.length) setTimeout(function(){ doLudoMove(chooseBotToken(p, mv)); }, 600);
+        }
+        maybeBotLudo(); maybeBotSnakes();
+      }
+    }
+  });
+}
+function createRoom(){
+  if (typeof Peer === "undefined"){ setOnlineStatus("<b>Online library load nahi hui</b> — internet chahiye. Page reload karke phir try karo, ya Bots / Pass &amp; Play khelo."); return; }
+  if (online.role) return;
+  var code = genRoomCode();
+  setOnlineStatus("Room ban raha hai…");
+  var peer;
+  try{ peer = new Peer(PEER_PREFIX + code); }catch(e){ setOnlineStatus("Room nahi bana — phir try karo."); return; }
+  online.peer = peer;
+  peer.on("open", function(){
+    online.role = "host"; online.code = code; online.mySeat = 0; online.started = false;
+    online.lobbyNames = [names[0]]; online.humanSeats = [true];
+    $("roomCodeBox").textContent = code; $("roomCodeBox").classList.remove("hidden");
+    $("copyCodeBtn").classList.remove("hidden");
+    setOnlineStatus("<b>Room ban gaya!</b> Upar wala <b>code</b> apne dost ko bhejo — dost isi page par <b>Online</b> mode chun kar code daale aur Join dabaye. Sab aa jayein to tum <b>Start game</b> dabana.");
+    renderLobby();
+  });
+  peer.on("connection", setupHostConn);
+  peer.on("error", function(err){
+    if (err && err.type === "unavailable-id"){ try{ peer.destroy(); }catch(e){} online.peer = null; createRoom(); return; }
+    setOnlineStatus("<b>Connection error</b> (" + escapeHtml(String(err && err.type || "unknown")) + ") — internet check karke phir try karo.");
+  });
+}
+function guestHandle(data){
+  if (!data || typeof data !== "object") return;
+  if (data.t === "welcome"){
+    online.mySeat = data.seat; online.lobbyNames = data.names || online.lobbyNames;
+    if (data.count){ settings.count = data.count; document.querySelectorAll("#countChips .chip").forEach(function(ch){ ch.setAttribute("aria-pressed", +ch.getAttribute("data-count") === settings.count ? "true" : "false"); }); }
+    online.humanSeats = []; data.names.forEach(function(_, i){ online.humanSeats[i] = true; });
+    setOnlineStatus("<b>Room join ho gaya!</b> Tum seat " + (data.seat + 1) + " par ho (" + escapeHtml(COLORS[activeSeats()[data.seat]].label) + "). Host ke <b>Start game</b> dabane ka wait karo.");
+    renderLobby();
+  } else if (data.t === "lobby"){
+    online.lobbyNames = data.names || online.lobbyNames; renderLobby();
+    if (!online.started) setOnlineStatus("<b>Lobby:</b> " + online.lobbyNames.filter(Boolean).map(escapeHtml).join(", ") + " — host ke Start ka wait karo.");
+  } else if (data.t === "full"){
+    setOnlineStatus("<b>Room full hai</b> — is code par saari seats bhar gayi hain.");
+  } else if (data.t === "late"){
+    setOnlineStatus("<b>Game pehle hi shuru ho chuka hai</b> is room me — host se naya room banane ko bolo.");
+  } else if (data.t === "start"){
+    settings.count = data.count || settings.count;
+    document.querySelectorAll("#countChips .chip").forEach(function(ch){ ch.setAttribute("aria-pressed", +ch.getAttribute("data-count") === settings.count ? "true" : "false"); });
+    if (data.names && data.names.length) names = data.names.slice();
+    if (data.humanSeats) online.humanSeats = data.humanSeats.slice();
+    online.started = true;
+    switchGame(data.game || "ludo");
+    renderPlayersLine(); newLudo(); newSnakes(); renderLobby();
+    setOnlineStatus("<b>Game shuru!</b> Jab tumhari baari aaye to Roll dabao aur glowing token par tap karo — baaki sab host ke phone se sync hota hai.");
+  } else if (data.t === "state"){
+    applyOnlineState(data);
+  }
+}
+function applyOnlineState(data){
+  online.applying = true;
+  if (data.game && data.game !== currentGame) switchGame(data.game);
+  if (data.L){
+    var sl = data.L;
+    L = { seats: sl.players.map(function(p){ return p.seat; }), turn: sl.turn, dice: sl.dice, phase: sl.phase, busy: sl.busy, sixes: sl.sixes, over: sl.over, ranks: [],
+      players: sl.players.map(function(p){ return { seat:p.seat, color:COLORS[p.seat], name:p.name, tokens:p.tokens.slice(), rank:p.rank }; }) };
+    L.ranks = L.players.filter(function(p){ return p.rank > 0; }).sort(function(a,b){ return a.rank - b.rank; });
+    setDie($("ludoDie"), sl.dice || 6);
+    renderLudo(); updateLudoTurn(sl.msg);
+    if (sl.over && L.ranks.length) showLudoWinner(); else if (!sl.over) $("ludoWinner").classList.add("hidden");
+  }
+  if (data.S){
+    var ss = data.S;
+    S = { turn: ss.turn, busy: ss.busy, over: ss.over,
+      players: ss.players.map(function(p){ return { seat:p.seat, color:COLORS[p.seat], name:p.name, pos:p.pos }; }) };
+    renderSnakes(); updateSnakesTurn(ss.msg);
+    if (ss.over){
+      var wp = snakesPlayer();
+      $("snakesWinnerTitle").textContent = "🏆 " + wp.name + " wins!";
+      $("snakesWinnerText").textContent = ss.turn !== myViewSeat() ? wp.name + " reached 100 first. Better luck next game!" : wp.name + " reached square 100 first. Champion! 🎉";
+      $("snakesWinner").classList.remove("hidden");
+    } else $("snakesWinner").classList.add("hidden");
+  }
+  online.applying = false;
+}
+function sendIntent(obj){
+  if (online.conn && online.conn.open){ try{ online.conn.send(obj); }catch(e){} }
+}
+function joinRoom(){
+  if (typeof Peer === "undefined"){ setOnlineStatus("<b>Online library load nahi hui</b> — internet chahiye. Page reload karke phir try karo."); return; }
+  if (online.role) return;
+  var code = $("joinCodeInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  $("joinCodeInput").value = code;
+  if (code.length !== 6){ setOnlineStatus("<b>6-letter code daalo</b> — dost ke room ka code."); return; }
+  setOnlineStatus("Room <b>" + escapeHtml(code) + "</b> se connect ho raha hai…");
+  var peer;
+  try{ peer = new Peer(); }catch(e){ setOnlineStatus("Connect nahi hua — phir try karo."); return; }
+  online.peer = peer; online.code = code;
+  var gotWelcome = false;
+  peer.on("open", function(){
+    var conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    online.conn = conn; online.role = "guest";
+    conn.on("open", function(){
+      try{ conn.send({ t:"hello", name: names[0] }); }catch(e){}
+      setOnlineStatus("Host se jud gaye — seat milne ka wait karo…");
+    });
+    conn.on("data", function(d){ if (d && d.t === "welcome") gotWelcome = true; guestHandle(d); });
+    conn.on("close", function(){ if (!gotWelcome) return; setOnlineStatus("<b>Host se connection toot gaya.</b>"); });
+    setTimeout(function(){ if (!gotWelcome && online.role === "guest" && !online.started) setOnlineStatus("<b>Abhi tak seat nahi mili</b> — code sahi hai na? Host ka room khula hona chahiye aur host ne abhi Start nahi dabana chahiye tha."); }, 12000);
+    renderLobby();
+  });
+  peer.on("error", function(err){
+    if (err && err.type === "peer-unavailable") setOnlineStatus("<b>Room nahi mila</b> — code check karo. Host ko pehle <b>Create room</b> dabana hoga aur page khula rakhna hoga.");
+    else setOnlineStatus("<b>Connection error</b> (" + escapeHtml(String(err && err.type || "unknown")) + ") — internet check karke phir try karo.");
+  });
+}
+function leaveRoom(){
+  if (online.peer){ try{ online.peer.destroy(); }catch(e){} }
+  online = { role:null, code:"", peer:null, conns:[], conn:null, mySeat:0, started:false, lobbyNames:[], humanSeats:[true], applying:false };
+  $("roomCodeBox").classList.add("hidden"); $("copyCodeBtn").classList.add("hidden");
+  $("lobbyList").innerHTML = "";
+  setOnlineStatus("Room chhod diya. Naya room banao ya dost ke code se join karo.");
+  renderLobby();
+}
+
+/* ================= wiring ================= */
+var currentGame = "ludo";
+function switchGame(g){
+  currentGame = g;
+  $("tab-ludo").setAttribute("aria-selected", g === "ludo" ? "true" : "false");
+  $("tab-snakes").setAttribute("aria-selected", g === "snakes" ? "true" : "false");
+  $("ludoSection").classList.toggle("hidden", g !== "ludo");
+  $("snakesSection").classList.toggle("hidden", g !== "snakes");
+  broadcastState();
+}
+function restartAll(){
+  if (isOnline()){
+    if (online.role === "guest"){ setOnlineStatus("<b>Sirf host</b> naya game start kar sakta hai."); renderPlayersLine(); return; }
+    renderPlayersLine(); newLudo(); newSnakes();
+    if (online.role === "host" && online.started){ sendStart(); setTimeout(broadcastState, 300); }
+    return;
+  }
+  renderPlayersLine(); newLudo(); newSnakes();
+}
+$("tab-ludo").addEventListener("click", function(){ switchGame("ludo"); });
+$("tab-snakes").addEventListener("click", function(){ switchGame("snakes"); });
+$("countChips").addEventListener("click", function(e){
+  var b = e.target.closest("[data-count]"); if (!b) return;
+  settings.count = +b.getAttribute("data-count");
+  this.querySelectorAll(".chip").forEach(function(ch){ ch.setAttribute("aria-pressed", ch === b ? "true" : "false"); });
+  restartAll();
+});
+$("modeChips").addEventListener("click", function(e){
+  var b = e.target.closest("[data-mode]"); if (!b) return;
+  var newMode = b.getAttribute("data-mode");
+  if (newMode !== "online" && online.role) leaveRoom();
+  settings.mode = newMode;
+  this.querySelectorAll(".chip").forEach(function(ch){ ch.setAttribute("aria-pressed", ch === b ? "true" : "false"); });
+  $("onlinePanel").classList.toggle("hidden", !isOnline());
+  restartAll();
+});
+$("newGameBtn").addEventListener("click", restartAll);
+$("shuffleBtn").addEventListener("click", function(){ rollNames(); restartAll(); });
+$("ludoAgain").addEventListener("click", newLudo);
+$("snakesAgain").addEventListener("click", newSnakes);
+$("ludoRoll").addEventListener("click", function(){
+  if (isOnline() && online.role === "guest"){ if (L && controlsSeat(L.turn) && L.phase === "roll" && !L.over) sendIntent({ t:"roll", game:"ludo" }); return; }
+  ludoRoll();
+});
+$("snakesRoll").addEventListener("click", function(){
+  if (isOnline() && online.role === "guest"){ if (S && controlsSeat(S.turn) && !S.over) sendIntent({ t:"roll", game:"snakes" }); return; }
+  snakesRoll();
+});
+$("createRoomBtn").addEventListener("click", createRoom);
+$("joinRoomBtn").addEventListener("click", joinRoom);
+$("startOnlineBtn").addEventListener("click", startOnlineGame);
+$("leaveRoomBtn").addEventListener("click", leaveRoom);
+$("copyCodeBtn").addEventListener("click", function(){
+  var code = online.code; if (!code) return;
+  function done(){ setOnlineStatus("<b>Code copy ho gaya: " + escapeHtml(code) + "</b> — dost ko bhejo, wo Online mode me ye code daal kar Join karega."); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
+  else {
+    var ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+});
+$("fsBtn").addEventListener("click", function(){
+  var el = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (el.requestFullscreen) el.requestFullscreen();
+});
+
+makeDie($("ludoDie"), 6);
+makeDie($("snakesDie"), 6);
+buildLudoGrid();
+buildSnakesBoard();
+rollNames();
+newLudo();
+newSnakes();
+/* invite link: ?room=CODE opens straight into Online mode with the code filled in */
+(function initInvite(){
+  try{
+    var room = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    if (room.length !== 6) return;
+    settings.mode = "online";
+    document.querySelectorAll("#modeChips .chip").forEach(function(ch){ ch.setAttribute("aria-pressed", ch.getAttribute("data-mode") === "online" ? "true" : "false"); });
+    $("onlinePanel").classList.remove("hidden");
+    $("joinCodeInput").value = room;
+    var note = $("invitedNote");
+    note.textContent = "🎉 You're invited! Room " + room + " — tumhara naam: " + names[0] + " (pasand na aaye to Shuffle names dabao). Bas neeche Join room dabao, host ke Start dabate hi game shuru.";
+    note.classList.remove("hidden");
+    setOnlineStatus("Invite mila! Bas <b>Join room</b> dabao — code pehle se bhara hai.");
+    restartAll();
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,11 @@ export type Game = {
    *  When absent, the play page falls back to "Play <Title> Online Free". */
   seoTitle?: string
   seoDescription?: string
+  /** Player count + genre, used for the VideoGame JSON-LD schema so
+   *  search engines understand the game. Only set where verified. */
+  minPlayers?: number
+  maxPlayers?: number
+  genre?: string
   tags: string[]
   color: string
   status: GameStatus
@@ -52,6 +57,9 @@ export const GAMES: Game[] = [
     mood: 'Classic cards, live rooms',
     seoTitle: 'Play UNO Online Free — Arqadex',
     seoDescription: 'Play UNO online free in your browser — official rules, solo vs bots, pass and play, or online rooms with friends. No download, no sign-up.',
+    minPlayers: 2,
+    maxPlayers: 14,
+    genre: 'Card Game',
     status: 'LIVE',
     progress: 100,
     url: '/play/uno',
@@ -67,6 +75,9 @@ export const GAMES: Game[] = [
     mood: 'Claim the planet',
     seoTitle: 'Terra Claim — Play Territory Game Online Free | Arqadex',
     seoDescription: 'Play Terra Claim online free — claim territory on a world map, cut rival trails and own 50% of the planet. Solo vs 6 AI rivals, no download.',
+    minPlayers: 1,
+    maxPlayers: 7,
+    genre: 'Strategy Game',
     status: 'LIVE',
     progress: 100,
     url: '/play/terra-claim',
@@ -82,6 +93,9 @@ export const GAMES: Game[] = [
     mood: 'Roll the dice',
     seoTitle: 'Play Ludo Online Free with Friends — Arqadex',
     seoDescription: 'Play Ludo online free with friends — classic board game, 2 to 4 players, solo vs bots, pass and play or online rooms. No download, no sign-up.',
+    minPlayers: 2,
+    maxPlayers: 4,
+    genre: 'Board Game',
     status: 'LIVE',
     progress: 100,
     url: '/play/ludo',
@@ -97,6 +111,9 @@ export const GAMES: Game[] = [
     mood: 'Climb and slide',
     seoTitle: 'Play Snake and Ladders Online Free — Arqadex',
     seoDescription: 'Play Snake and Ladders online free — climb ladders, dodge snakes and race to square 100. 2 to 4 players, bots or friends, no download.',
+    minPlayers: 2,
+    maxPlayers: 4,
+    genre: 'Board Game',
     status: 'LIVE',
     progress: 100,
     url: '/play/snake-and-ladders',
@@ -382,10 +399,47 @@ export const ALL_TAGS = Array.from(new Set(GAMES.flatMap((g) => g.tags))).sort()
  * Ratings and download counts are NOT invented — a game with no
  * ratings yet honestly says so on its page.
  */
+export type GameFaq = { q: string; a: string }
+
+/** Full SEO guide shown below the game frame on the play page.
+ *  Only filled in where the facts are verified against the shipped
+ *  game — never invent rules, ladders or snake positions. */
 export type GameDetail = {
   description: string
   howTo: string[]
   screenshots: string[]
+  rules?: string[]
+  modes?: string[]
+  tips?: string[]
+  faqs?: GameFaq[]
+}
+
+/** VideoGame structured data for a game page. Player counts and genre
+ *  come from the verified fields on the game; everything else is the
+ *  honest, shared truth (free, browser-only, no download). */
+export function videoGameJsonLd(game: Game) {
+  const players =
+    game.minPlayers && game.maxPlayers
+      ? {
+          '@type': 'QuantitativeValue',
+          minValue: game.minPlayers,
+          maxValue: game.maxPlayers,
+        }
+      : undefined
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: game.title,
+    description: game.seoDescription ?? game.tagline,
+    url: `https://arqadex.site${game.url ?? `/play/${game.id}`}`,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Web browser',
+    genre: game.genre ?? game.tags[0],
+    ...(players ? { numberOfPlayers: players } : {}),
+    playMode: game.maxPlayers && game.maxPlayers > 1 ? ['SinglePlayer', 'MultiPlayer'] : 'SinglePlayer',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    author: { '@type': 'Organization', name: 'ARQADEX', url: 'https://arqadex.site/' },
+  }
 }
 
 const DETAIL_DEFAULTS: GameDetail = {
@@ -418,6 +472,35 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'First to empty your hand wins the round. Points are scored from the cards left in everyone else\'s hands.',
     ],
     screenshots: [],
+    rules: [
+      'The deck has 108 cards: four colours (red, yellow, green, blue), each with numbers 0–9 plus Skip, Reverse and Draw Two, plus 4 Wild and 4 Wild Draw Four cards.',
+      'Every player starts with 7 cards. On your turn, play a card that matches the top of the discard pile by colour, number or symbol — or play a Wild card at any time.',
+      'Skip skips the next player. Reverse changes the direction of play — with only 2 players it acts as a Skip.',
+      'Draw Two makes the next player draw 2 cards and lose their turn. Draw Two cards cannot be stacked.',
+      'Wild lets you choose the next colour. Wild Draw Four lets you choose the colour and makes the next player draw 4 — but if you had a card matching the current colour, the next player can challenge you: if the challenge succeeds you draw 4 instead, if it fails they draw 6.',
+      'If you cannot play, draw 1 card — and play it immediately if it matches.',
+      'Down to your last card? Call UNO. If another player catches you before you do, you draw 2 cards.',
+      'The first player to empty their hand wins the round. Everyone else\'s leftover cards are scored — number cards at face value, action cards 20 points, Wild cards 50 — and the first player to 500 points wins the match.',
+    ],
+    modes: [
+      'Solo vs Bots — practice against computer opponents in 3 difficulty levels, 2 to 14 players.',
+      'Pass & Play — friends share one phone or computer, taking turns with hidden hands.',
+      'Online Room — create a room, share the 6-letter code or invite link, and friends join from their own devices. Empty seats are filled with bots, and a bot takes over if a player drops out.',
+    ],
+    tips: [
+      'Save your Wild cards for the endgame, when no colour is safe to play.',
+      'Watch what colours your opponents keep drawing — that tells you what they do not have.',
+      'Call UNO the moment you play your second-last card. The button is right there, and forgetting it costs 2 cards.',
+      'A Wild Draw Four is a bluff: only play it when you genuinely have no card of the current colour, or a challenge will cost you 4 cards.',
+    ],
+    faqs: [
+      { q: 'How many players can play UNO online on Arqadex?', a: '2 to 14 players. You can mix real friends with bots — bots fill any empty seats, so a room works with just 2 humans too.' },
+      { q: 'Can I play UNO online with friends on different phones?', a: 'Yes. Pick Online Room, tap Create room, and share the invite link or 6-letter code. Your friend opens the link, enters a name, and joins straight into your room — no download or sign-up needed. The host phone runs the table, so it needs to stay online with the game open.' },
+      { q: 'What happens if I forget to call UNO?', a: 'If another player catches you with one card left before you call UNO, you draw 2 cards as a penalty. Call UNO as soon as you play your second-last card.' },
+      { q: 'Can you stack Draw Two cards in UNO?', a: 'No. Arqadex UNO follows the official rules, so Draw Two cards cannot be stacked — the next player draws 2 and loses their turn.' },
+      { q: 'How does the Wild Draw Four challenge work?', a: 'If you suspect the player who played Wild Draw Four actually had a card matching the colour in play, challenge them. If you are right, they draw 4 cards instead of you. If you are wrong, you draw 6 cards.' },
+      { q: 'Is UNO on Arqadex free?', a: 'Yes — completely free, no download, no account and no sign-up. Open the page in any browser on your phone or computer and play.' },
+    ],
   },
   'terra-claim': {
     description:
@@ -430,6 +513,32 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'First to 50% of the map wins.',
     ],
     screenshots: [],
+    rules: [
+      'You start with a small patch of land in your colour. Leave it to draw a trail behind you — loop back to your own land to claim everything inside the loop.',
+      'Crossing a rival\'s exposed trail wipes them out, and the same happens to you: if anyone touches your trail while you are outside your land, you are out.',
+      'Each level is a single country with its real borders. Claim 50% of that country to conquer it, then move on to the next country.',
+      'The campaign runs through 14 countries across 6 continents: Asia (India, China, Japan), Europe (France, Spain, Italy), Africa (Egypt, South Africa, Madagascar), North America (USA, Mexico), South America (Brazil, Argentina) and Oceania (Australia).',
+      'You can start from any country on the map — tap a country on the start screen to begin there. Conquered countries are marked with a tick.',
+      '6 AI rivals — Atlas, Nova, Orbit, Vega, Kairo and Zephyr — claim land and cut trails at the same time as you.',
+      'Movement is free 360° steering: glide and curve at any angle with WASD or arrow keys, or drag and swipe on mobile.',
+    ],
+    modes: [
+      'Country campaign — conquer one country at a time, 50% to win it, then the next country in the continent, then the next continent.',
+      'Solo vs 6 AI rivals — every country is you against Atlas, Nova, Orbit, Vega, Kairo and Zephyr.',
+    ],
+    tips: [
+      'Claim in small loops near your border instead of one giant loop — a long exposed trail is an easy target.',
+      'Watch the leaderboard: a rival close to 50% is the one to cut, not the one at the bottom.',
+      'Cut a rival\'s trail when they are far from home — that is the fastest way to take them out and grab their land.',
+      'Do not hug the country border for long stretches; a rival can trap you against it with nowhere to loop back.',
+    ],
+    faqs: [
+      { q: 'How do you win Terra Claim?', a: 'Claim 50% of the country you are playing. Loop back to your own land to claim the area inside your trail, and cut rival trails to stop them reaching 50% first.' },
+      { q: 'What happens if a rival cuts my trail?', a: 'You are out for that country — your trail is wiped and you lose the land you had not yet claimed. You can retry the same country.' },
+      { q: 'Can I start from any country?', a: 'Yes. The start screen shows a world map — tap any country to start there. Conquered countries are ticked, and you can switch countries from the pause menu too.' },
+      { q: 'How many countries are in Terra Claim?', a: '14 countries across 6 continents: India, China and Japan in Asia; France, Spain and Italy in Europe; Egypt, South Africa and Madagascar in Africa; USA and Mexico in North America; Brazil and Argentina in South America; and Australia in Oceania.' },
+      { q: 'Is Terra Claim free to play?', a: 'Yes — free in your browser, no download, no account and no sign-up. It works on phone and computer.' },
+    ],
   },
   ludo: {
     description:
@@ -442,6 +551,34 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Switch to the Snakes & Ladders tab for a second classic board.',
     ],
     screenshots: [],
+    rules: [
+      'Each player has 4 tokens in their base. Roll a 6 to bring a token out onto the board.',
+      'On your turn, roll the dice and tap one of your tokens to move it forward by the rolled number.',
+      'Land on a rival\'s token to capture it — it goes all the way back to its base.',
+      'Star squares are safe: tokens sitting on a star cannot be captured.',
+      'You get an extra turn when you roll a 6, capture a rival, or bring a token home. Roll three 6s in a row and you lose your turn.',
+      'You need an exact roll to move a token into the centre home. Overshooting does not count.',
+      'The first player to bring all 4 tokens home wins the game.',
+    ],
+    modes: [
+      'Solo vs Bots — play against computer opponents, 2 to 4 players.',
+      'Pass & Play — friends share one phone or computer and take turns rolling.',
+      'Online Room — create a room, share the code or invite link, and friends join from their own devices. Empty seats are filled with bots.',
+    ],
+    tips: [
+      'Do not rush every token out at once — a token sitting in base is safe, and a 6 is worth more when you have a token ready to move.',
+      'Spread your tokens around the board so one capture cannot set you back too far.',
+      'Park a token on a star square when a rival is close behind you — it cannot be captured there.',
+      'Use your extra turn from a 6 to bring out a second token instead of pushing the same one further into danger.',
+    ],
+    faqs: [
+      { q: 'How do I get a token out of base in Ludo?', a: 'Roll a 6. Only a 6 brings a token out of base and onto the starting square.' },
+      { q: 'What are the star squares in Ludo?', a: 'Star squares are safe squares. A token on a star cannot be captured, no matter who lands on it.' },
+      { q: 'What happens if I roll three 6s in a row?', a: 'You lose your turn. The extra turns from rolling 6s stop at three in a row.' },
+      { q: 'Can I play Ludo online with friends?', a: 'Yes. Pick Online Room, create a room, and share the invite link or 6-letter code. Friends join from their own phones, and bots fill any empty seats.' },
+      { q: 'Do I need an exact roll to finish in Ludo?', a: 'Yes. A token needs the exact number to move into the centre home — if you roll more than needed, that token cannot move.' },
+      { q: 'Is Ludo on Arqadex free?', a: 'Yes — free in your browser, no download, no account and no sign-up. It works on phone and computer.' },
+    ],
   },
   'snake-and-ladders': {
     description:
@@ -453,6 +590,33 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'First player to reach square 100 exactly wins.',
     ],
     screenshots: [],
+    rules: [
+      'The board has 100 squares, numbered from 1 at the bottom to 100 at the top, winding back and forth row by row.',
+      'On your turn, roll the dice and move your token forward that many squares.',
+      'Land on the foot of a ladder and you climb straight to its top. This board has 9 ladders: 2 to 38, 4 to 14, 9 to 31, 21 to 42, 28 to 84, 36 to 44, 51 to 67, 71 to 91 and 80 to 100.',
+      'Land on a snake\'s head and you slide all the way down its tail. This board has 10 snakes: 16 to 6, 47 to 26, 49 to 11, 56 to 53, 62 to 19, 64 to 60, 87 to 24, 93 to 73, 95 to 75 and 98 to 78.',
+      'Rolling a 6 gives you another turn.',
+      'You must land on square 100 exactly to win. If you roll more than you need, the extra steps bounce back from 100.',
+    ],
+    modes: [
+      'Solo vs Bots — race computer opponents to square 100, 2 to 4 players.',
+      'Pass & Play — friends share one phone or computer and take turns rolling.',
+      'Online Room — create a room, share the code or invite link, and friends join from their own devices. Empty seats are filled with bots.',
+    ],
+    tips: [
+      'The ladder from 28 to 84 is the biggest jump on the board — landing on 28 can win you the game.',
+      'Watch out after square 80: the snake at 98 drops you to 78, right when the finish is in sight.',
+      'A 6 is worth more than a big move — it gives you another roll, so two small climbs can beat one lucky one.',
+      'There is no way to dodge a snake except by not landing on its head, so plan your hopes around the ladders, not the snakes.',
+    ],
+    faqs: [
+      { q: 'How do you win Snake and Ladders?', a: 'Be the first to land on square 100 exactly. If you roll more than the squares left, the extra steps bounce back from 100.' },
+      { q: 'What happens when you land on a snake?', a: 'You slide down the snake to its tail. On this board the snakes are 16 to 6, 47 to 26, 49 to 11, 56 to 53, 62 to 19, 64 to 60, 87 to 24, 93 to 73, 95 to 75 and 98 to 78.' },
+      { q: 'Where are the ladders in Snake and Ladders?', a: 'There are 9 ladders: 2 to 38, 4 to 14, 9 to 31, 21 to 42, 28 to 84, 36 to 44, 51 to 67, 71 to 91 and 80 to 100. Land on the foot of a ladder to climb straight to the top.' },
+      { q: 'Does rolling a 6 give you another turn?', a: 'Yes. Rolling a 6 gives you an extra turn in this game.' },
+      { q: 'Can I play Snake and Ladders online with friends?', a: 'Yes. Pick Online Room, create a room, and share the invite link or 6-letter code. Friends join from their own phones, and bots fill any empty seats.' },
+      { q: 'Is Snake and Ladders on Arqadex free?', a: 'Yes — free in your browser, no download, no account and no sign-up. It works on phone and computer.' },
+    ],
   },
   jhatka: {
     description:
@@ -624,6 +788,10 @@ export function gameDetail(g: Game): GameDetail {
     description: d.description ?? g.tagline,
     howTo: d.howTo ?? DETAIL_DEFAULTS.howTo,
     screenshots: d.screenshots ?? [],
+    rules: d.rules,
+    modes: d.modes,
+    tips: d.tips,
+    faqs: d.faqs,
   }
 }
 

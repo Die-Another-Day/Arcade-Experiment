@@ -225,10 +225,11 @@ export default function GameGrid() {
                       {game.url ? (
                         <a
                           href={`/games/${game.id}`}
+                          aria-label={`Play ${game.title} online free on Arqadex`}
                           className="block text-center py-2.5 rounded text-xs font-bold tracking-widest transition-transform hover:scale-[1.01]"
                           style={{ background: `${game.color}18`, border: `1px solid ${game.color}55`, color: game.color, fontFamily: 'var(--font-orbitron)' }}
                         >
-                          OPEN ↗
+                          PLAY {game.title} ONLINE ↗
                         </a>
                       ) : (
                         <p className="text-center py-2.5 rounded text-xs tracking-widest" style={{ border: '1px dashed var(--border)', color: 'var(--muted)', fontFamily: 'var(--font-orbitron)' }}>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import GameShell from '@/components/GameShell'
-import { GAMES, gameDetail } from '@/lib/games'
+import { GAMES, gameDetail, videoGameJsonLd } from '@/lib/games'
 
 /** Per-game metadata so each play page can rank on its own keyword title
  *  ("Play UNO Online Free") instead of every game sharing the generic
@@ -66,8 +66,16 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
   // header tints (those live inside GameShell).
   const meta = GAMES.find((g) => g.id === slug)
   const detail = meta ? gameDetail(meta) : null
+  const h3 = "text-sm font-bold tracking-widest mb-2"
+  const h3Style = { color: 'var(--accent)', fontFamily: 'var(--font-orbitron)' } as const
   return (
     <>
+      {meta && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(videoGameJsonLd(meta)) }}
+        />
+      )}
       <GameShell gameId={slug} title={game.title} src={game.src} />
       {meta && detail && (
         <section className="px-4 py-10" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
@@ -75,10 +83,10 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
             <h2 className="text-xl font-black mb-2" style={{ fontFamily: 'var(--font-orbitron)' }}>
               Play {meta.title} Online Free on Arqadex
             </h2>
-            <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--muted)' }}>
+            <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--muted)' }}>
               {detail.description}
             </p>
-            <h3 className="text-sm font-bold tracking-widest mb-2" style={{ color: 'var(--accent)', fontFamily: 'var(--font-orbitron)' }}>
+            <h3 className={h3} style={h3Style}>
               HOW TO PLAY
             </h3>
             <ol className="space-y-1.5 mb-6">
@@ -89,6 +97,49 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
                 </li>
               ))}
             </ol>
+            {detail.rules && detail.rules.length > 0 && (
+              <>
+                <h3 className={h3} style={h3Style}>RULES</h3>
+                <ul className="space-y-1.5 mb-6 list-disc pl-5">
+                  {detail.rules.map((rule, i) => (
+                    <li key={i} className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{rule}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {detail.modes && detail.modes.length > 0 && (
+              <>
+                <h3 className={h3} style={h3Style}>GAME MODES</h3>
+                <ul className="space-y-1.5 mb-6 list-disc pl-5">
+                  {detail.modes.map((mode, i) => (
+                    <li key={i} className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{mode}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {detail.tips && detail.tips.length > 0 && (
+              <>
+                <h3 className={h3} style={h3Style}>TIPS TO WIN</h3>
+                <ul className="space-y-1.5 mb-6 list-disc pl-5">
+                  {detail.tips.map((tip, i) => (
+                    <li key={i} className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{tip}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {detail.faqs && detail.faqs.length > 0 && (
+              <>
+                <h3 className={h3} style={h3Style}>FREQUENTLY ASKED QUESTIONS</h3>
+                <div className="space-y-4 mb-6">
+                  {detail.faqs.map((faq, i) => (
+                    <div key={i}>
+                      <p className="text-sm font-bold leading-relaxed" style={{ color: 'var(--text)' }}>{faq.q}</p>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{faq.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
               {meta.title} is free to play online on Arqadex — no download, no sign-up, no install.
               Play solo against bots or with friends in live rooms, on any phone or computer.

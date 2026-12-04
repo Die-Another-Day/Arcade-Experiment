@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { GAMES, gameDetail } from '@/lib/games'
+import { GAMES, gameDetail, videoGameJsonLd } from '@/lib/games'
 import GameDetailClient from '@/components/GameDetailClient'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -36,6 +36,10 @@ export default async function GameDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <main className="relative min-h-screen" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoGameJsonLd(game)) }}
+      />
       <div className="noise-overlay" />
       <div className="max-w-3xl mx-auto px-4 pt-6 pb-16 relative z-10">
         <a href="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-widest mb-6" style={{ color: 'var(--muted)' }}>

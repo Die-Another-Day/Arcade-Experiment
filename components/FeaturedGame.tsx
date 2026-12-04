@@ -80,10 +80,11 @@ export default function FeaturedGame() {
             <div className="mt-auto">
               <a
                 href={`/games/${GAME.id}`}
+                aria-label={`Play ${GAME.title} online free on Arqadex`}
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-lg text-sm font-bold tracking-widest transition-transform hover:scale-[1.02]"
                 style={{ background: GAME.color, color: '#0a0a12', fontFamily: 'var(--font-orbitron)' }}
               >
-                OPEN <ExternalLink className="w-4 h-4" />
+                PLAY {GAME.title} ONLINE <ExternalLink className="w-4 h-4" />
               </a>
             </div>
           </div>

@@ -420,11 +420,7 @@ for (var gi = 0; gi < COUNTRIES.length; gi++){
 /* campaign progress: countries conquered so far, and how the picker behaves */
 var conquered = {};
 var pickerMode = "start";           // "start" = first pick of a campaign, "next" = between countries
-/* India and its neighbouring countries cannot open a campaign — they unlock
-   once the campaign is under way (roster neighbours of India: China). */
-var START_LOCKED = {};
-for (var li = 0; li < COUNTRIES.length; li++)
-  if (COUNTRIES[li].name === "India" || COUNTRIES[li].name === "China") START_LOCKED[li] = true;
+/* every unconquered country can be picked at any time — no first-pick locks */
 function conqueredCount(){ var n = 0; for (var k in conquered) n++; return n; }
 
 var levelIndex = 0;
@@ -1222,7 +1218,6 @@ function resumeGame(){
 /* ================= country picker — start from the map ================= */
 function countryState(i){
   if (conquered[i]) return "done";
-  if (pickerMode === "start" && START_LOCKED[i]) return "locked";
   return "avail";
 }
 /* equirectangular world projection of the same geographic outlines */
@@ -1244,7 +1239,7 @@ function renderPicker(){
   document.getElementById('pickerTitle').textContent =
     pickerMode === "start" ? "Choose your starting country" : "Choose your next country";
   document.getElementById('pickerNote').textContent = pickerMode === "start"
-    ? "Tap any country on the map — except India and its neighbours. They unlock once your campaign is under way."
+    ? "Tap any country on the map to start there — every country is open for the first pick."
     : conqueredCount() + " of " + COUNTRIES.length + " countries conquered. Pick any country that is still standing.";
   var svg = '<svg viewBox="0 0 1000 470" role="img" aria-label="World map with the playable countries outlined">' +
     '<rect width="1000" height="470" fill="#a8c9bd"/>' +
@@ -1260,7 +1255,7 @@ function renderPicker(){
     for (var j = 0; j < COUNTRIES.length; j++){
       if (COUNTRIES[j].continent !== cont) continue;
       var st = countryState(j);
-      var sub = st === "done" ? "✓ Conquered" : st === "locked" ? "Locked for the first pick" : "Tap to play";
+      var sub = st === "done" ? "✓ Conquered" : "Tap to play";
       btns += '<button class="cbtn ' + st + '" data-country="' + j + '"' + (st === "avail" ? "" : " disabled") + '>' +
         COUNTRIES[j].name + '<small>' + sub + '</small></button>';
     }

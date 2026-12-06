@@ -52,6 +52,17 @@ const STATIC_GAMES: Record<string, { title: string; src: string }> = {
   'draw-guess': { title: 'DRAW & GUESS', src: '/draw-guess/' },
   'bomb-arena': { title: 'BOMB ARENA', src: '/bomb-arena/' },
   'bluff-master': { title: 'BLUFF MASTER', src: '/bluff-master/' },
+  'mini-mayhem': { title: 'MINI MAYHEM', src: '/mini-mayhem/' },
+  'quiz-royale': { title: 'QUIZ ROYALE', src: '/quiz-royale/' },
+  'word-clash': { title: 'WORD CLASH', src: '/word-clash/' },
+  'reflex-rush': { title: 'REFLEX RUSH', src: '/reflex-rush/' },
+  'chess-blitz': { title: 'CHESS BLITZ', src: '/chess-blitz/' },
+  'connect-4-battle': { title: 'CONNECT 4 BATTLE', src: '/connect-4-battle/' },
+  'sea-battle': { title: 'SEA BATTLE', src: '/sea-battle/' },
+  'ultimate-tic-tac-toe': { title: 'ULTIMATE TIC TAC TOE', src: '/ultimate-tic-tac-toe/' },
+  'neon-drift-battle': { title: 'NEON DRIFT BATTLE', src: '/neon-drift-battle/' },
+  'snake-royale': { title: 'SNAKE ROYALE', src: '/snake-royale/' },
+  'tank-wars': { title: 'TANK WARS', src: '/tank-wars/' },
 }
 
 export function generateStaticParams() {

@@ -185,6 +185,68 @@
       .toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:var(--ink); color:#fff; font-weight:900; padding:12px 22px; border-radius:999px; box-shadow:var(--shadow); z-index:50; transition:transform .3s ease; max-width:92vw; text-align:center; }
       .toast.show{ transform:translateX(-50%) translateY(0); }
 
+      /* ---------- Fullscreen game layout ---------- */
+      body.in-game{ overflow:hidden; }
+      #screen-game.active{
+        position:fixed; inset:0; z-index:40; display:flex; flex-direction:column;
+        height:100vh; height:100dvh; animation:none; overflow:hidden;
+        padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+        background:
+          radial-gradient(900px 480px at 110% -10%, rgba(255,183,3,.20), transparent 60%),
+          radial-gradient(800px 500px at -10% 0%, rgba(58,134,255,.16), transparent 60%),
+          linear-gradient(180deg,var(--bg),var(--bg2));
+      }
+      #screen-game .game-topbar{ flex:none; flex-wrap:nowrap; gap:6px; margin-bottom:6px; }
+      #screen-game .game-topbar .pill{ padding:5px 10px; font-size:.8rem; }
+      #screen-game .word-display{ min-width:0; }
+      #screen-game .word-hint{ font-size:clamp(.95rem,3.6vw,1.5rem); letter-spacing:.16em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      #screen-game .word-label{ font-size:.62rem; }
+      #screen-game .timer-num{ font-size:1.1rem; min-width:40px; padding:2px 4px; }
+      #screen-game .game-topbar .btn{ padding:6px 10px; font-size:.85rem; }
+      #screen-game .timer-bar-outer{ flex:none; height:8px; margin-bottom:8px; }
+      #screen-game .game-grid{ flex:1; min-height:0; display:block; position:relative; }
+      #screen-game .stage-card{ position:relative; height:100%; padding:0; border:none; background:transparent; box-shadow:none; border-radius:0; }
+      #screen-game .canvas-wrap{ position:absolute; inset:0; }
+      canvas#board{ width:100%; height:100%; aspect-ratio:auto; }
+      #screen-game .toolbar{
+        position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:8;
+        margin-top:0; max-width:calc(100% - 16px); justify-content:center;
+        background:var(--card); border:2px solid var(--line); border-radius:14px; box-shadow:var(--shadow-sm); padding:6px 8px;
+        transition:opacity .2s ease, visibility .2s;
+      }
+      #screen-game .toolbar.disabled{ opacity:0; visibility:hidden; pointer-events:none; }
+      #screen-game .swatch{ width:28px; height:28px; min-height:28px; }
+      .guess-bar{
+        position:absolute; left:8px; right:8px; bottom:8px; z-index:9;
+        background:var(--card); border:2px solid var(--line); border-radius:14px; box-shadow:var(--shadow-sm); padding:8px;
+      }
+      .guess-bar .guess-form{ margin-top:0; }
+      .guess-bar .guesser-chips{ margin:0 0 8px; }
+      .guess-bar .guesser-chips:not(.show){ margin:0; }
+      @media (min-width:1200px){ #screen-game.panel-open .guess-bar{ right:364px; } }
+      #screen-game .side{
+        position:absolute; top:0; right:0; bottom:0; z-index:30;
+        width:min(340px,92vw); padding:10px; overflow-y:auto;
+        background:var(--bg2); border-left:2px solid var(--line); box-shadow:-14px 0 34px rgba(29,36,51,.22);
+        transform:translateX(calc(100% + 24px)); visibility:hidden;
+        transition:transform .28s ease, visibility 0s linear .28s;
+      }
+      #screen-game .side.open{ transform:none; visibility:visible; transition:transform .28s ease; }
+      .panel-head{ display:flex; align-items:center; justify-content:space-between; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.05rem; padding:2px 2px 0; }
+      .panel-close{ width:38px; min-height:38px; border-radius:11px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:1rem; cursor:pointer; }
+      #screen-game .side .score-list{ max-height:30vh; }
+      #screen-game .side .chat-card{ flex:1; min-height:220px; display:flex; flex-direction:column; }
+      #screen-game .side .chat-feed{ flex:1; height:auto; min-height:0; }
+      @media (max-width:640px){
+        #screen-game .game-topbar{ flex-wrap:wrap; }
+        #screen-game .word-display{ order:3; flex:1 1 100%; }
+        #screen-game .word-label{ white-space:nowrap; }
+        #screen-game .toolbar{ gap:6px; padding:5px 6px; }
+        #screen-game .swatch{ width:24px; height:24px; min-height:24px; }
+        #screen-game .tool-btn{ padding:5px 8px; font-size:.8rem; min-height:32px; }
+      }
+      @media (prefers-reduced-motion: reduce){ #screen-game .side{ transition:none; } #screen-game .toolbar{ transition:none; } }
+
       /* ---------- End ---------- */
       .end-card{ max-width:680px; margin:26px auto 0; padding:26px; text-align:center; }
       .winner-crown{ font-size:3rem; }
@@ -286,8 +348,7 @@
           <p class="field-label" style="text-align:center;">Room code — share it with friends</p>
           <div class="room-code" id="lobby-code">------</div>
           <div class="btn-row" style="margin-top:6px;">
-            <button class="btn btn-sun" id="btn-copy-invite">🔗 Copy invite link</button>
-            <button class="btn btn-ghost" id="btn-copy-code">Copy code</button>
+            <button class="btn btn-sun" id="btn-copy-code">Copy room code</button>
           </div>
           <div class="lobby-players" id="lobby-players"></div>
           <div id="lobby-host-controls">
@@ -299,7 +360,7 @@
                 <select id="lobby-cycles"><option value="1" selected>1 time</option><option value="2">2 times</option></select></div>
             </div>
             <button class="btn btn-coral btn-block" id="btn-start-online">▶ Start game</button>
-            <p class="hint-text">You need at least 2 players (bots count). Friends join with the code or the invite link.</p>
+            <p class="hint-text">You need at least 2 players (bots count). Friends join with the room code.</p>
           </div>
           <p class="hint-text" id="lobby-waiting" style="display:none;">Waiting for the host to start the game…</p>
           <p class="status-line" id="lobby-status"></p>
@@ -317,6 +378,7 @@
           </div>
           <div class="timer-wrap">
             <div class="timer-num" id="timer-num">80</div>
+            <button class="btn btn-ghost" id="btn-panel" style="padding:8px 12px;">💬 Chat</button>
             <button class="btn btn-ghost" id="btn-leave-game" style="padding:8px 14px;">Leave</button>
           </div>
         </div>
@@ -343,22 +405,25 @@
                 <button class="tool-btn" id="btn-clear">🗑 Clear</button>
               </div>
             </div>
-          </div>
-
-          <aside class="side">
-            <div class="card side-card">
-              <h3>🏆 Leaderboard</h3>
-              <div class="score-list" id="score-list"></div>
-            </div>
-            <div class="card side-card">
-              <h3>💬 Guesses &amp; chat</h3>
-              <div class="chat-feed" id="chat-feed"></div>
-              <div class="emote-row" id="emote-row"></div>
+            <div class="guess-bar">
               <div class="guesser-chips" id="guesser-chips"></div>
               <form class="guess-form" id="guess-form">
                 <input type="text" id="guess-input" placeholder="Type your guess…" autocomplete="off" maxlength="40" />
                 <button class="btn btn-teal" type="submit">Guess</button>
               </form>
+            </div>
+          </div>
+
+          <aside class="side" id="side-panel">
+            <div class="panel-head"><span>Players &amp; chat</span><button class="panel-close" id="btn-panel-close" aria-label="Close panel">✕</button></div>
+            <div class="card side-card">
+              <h3>🏆 Leaderboard</h3>
+              <div class="score-list" id="score-list"></div>
+            </div>
+            <div class="card side-card chat-card">
+              <h3>💬 Guesses &amp; chat</h3>
+              <div class="chat-feed" id="chat-feed"></div>
+              <div class="emote-row" id="emote-row"></div>
             </div>
           </aside>
         </div>
@@ -431,6 +496,7 @@ function showScreen(id){
   var screens = document.querySelectorAll(".screen");
   for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
   $(id).classList.add("active");
+  document.body.classList.toggle("in-game", id === "screen-game");
   window.scrollTo(0,0);
 }
 function randomIdentity(){
@@ -519,6 +585,7 @@ $("btn-start-pass").addEventListener("click", function(){
 
 function enterGame(){
   showScreen("screen-game");
+  setPanel(window.innerWidth >= 1200);
   clearChat();
   buildSwatches(); buildEmotes(); buildGuesserChips();
   clearCanvasLocal();
@@ -532,6 +599,12 @@ function leaveToHome(){
   showScreen("screen-home");
 }
 $("btn-leave-game").addEventListener("click", leaveToHome);
+function setPanel(open){
+  $("side-panel").classList.toggle("open", open);
+  $("screen-game").classList.toggle("panel-open", open);
+}
+$("btn-panel").addEventListener("click", function(){ setPanel(!$("side-panel").classList.contains("open")); });
+$("btn-panel-close").addEventListener("click", function(){ setPanel(false); });
 $("btn-home").addEventListener("click", leaveToHome);
 
 /* ================= CHAT ================= */
@@ -1352,10 +1425,6 @@ function copyText(text, okMsg){
   }
 }
 $("btn-copy-code").addEventListener("click", function(){ copyText(G.roomCode, "Room code copied: " + G.roomCode); });
-$("btn-copy-invite").addEventListener("click", function(){
-  var base = window.location.href.split("?")[0].split("#")[0];
-  copyText(base + "?room=" + G.roomCode, "Invite link copied — send it to your friends!");
-});
 
 /* ================= INIT ================= */
 renderMyIdentity();

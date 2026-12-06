@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Snake Royale — Arqadex</title>
+<meta name="description" content="Snake Royale on Arqadex: one arena, up to 12 snakes. Eat, grow, dodge and be the last snake slithering. Solo vs Bots, Pass & Play and Online Rooms — no download." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --bg:#0d1f16; --bg2:#123324; --panel:#ffffff; --panel2:#f2f7f1;
+    --ink:#12271a; --ink-soft:#43614e; --line:#dce9dc;
+    --brand:#17a34a; --brand-dark:#0e7c36; --accent:#ffb020; --accent2:#ff5d47;
+    --arena:#0a1a10; --arena-grid:rgba(120,255,170,.06);
+    --chip:#e8f4e8; --danger:#e23c2a;
+    --shadow:0 10px 30px rgba(6,40,20,.25);
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#e9f6ea; --bg2:#d8efdb; --panel:#ffffff; --panel2:#f4faf3; --ink:#12271a; --ink-soft:#4a6a55; --line:#d5e7d3; --shadow:0 10px 30px rgba(20,80,40,.15); color-scheme:light; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(46,204,113,.35), transparent 60%),
+      radial-gradient(800px 500px at 110% 0%, rgba(255,176,32,.25), transparent 55%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    min-height:100vh;
+  }
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+  button{font-family:inherit; cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+  /* ---------- header strip ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .logo{font-family:"Baloo 2",cursive;font-weight:800;font-size:clamp(26px,4.5vw,38px);letter-spacing:.5px;color:#eaffef;line-height:1}
+  @media (prefers-color-scheme: light){ .logo{color:#0d3d1e} }
+  .logo .royale{color:var(--accent)}
+  .logo small{display:block;font-family:"Nunito",sans-serif;font-size:12px;font-weight:800;letter-spacing:2.5px;color:#9fd8ae}
+  @media (prefers-color-scheme: light){ .logo small{color:#3d7a4e} }
+  .topbar .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22);color:#eaffef;font-weight:800;font-size:13px;padding:7px 12px;border-radius:999px;min-height:36px}
+  @media (prefers-color-scheme: light){ .pill{background:#fff;border-color:var(--line);color:var(--ink)} }
+  /* ---------- cards & home ---------- */
+  .card{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:20px;border:1px solid var(--line)}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch}
+  @media (max-width:820px){ .hero{grid-template-columns:1fr} }
+  h1{font-family:"Baloo 2",cursive;font-size:clamp(28px,4vw,40px);margin:0 0 6px;line-height:1.05}
+  h2{font-family:"Baloo 2",cursive;font-size:22px;margin:0 0 10px}
+  p.lead{color:var(--ink-soft);font-weight:700;margin:0 0 14px;line-height:1.5}
+  .howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+  @media (max-width:560px){ .howto{grid-template-columns:1fr} }
+  .howto div{background:var(--panel2);border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+  .howto b{color:var(--ink);display:block;font-size:14.5px;margin-bottom:2px}
+  .preview{background:var(--arena);border-radius:16px;min-height:220px;position:relative;overflow:hidden}
+  .preview canvas{width:100%;height:100%;display:block}
+  .preview .tag{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#d9ffe2;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
+  label.flabel{display:block;font-size:12.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 6px}
+  .nameRow{display:flex;gap:8px}
+  .nameRow input{flex:1}
+  input[type="text"],select{
+    width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;
+    font-family:inherit;font-weight:800;font-size:16px;background:var(--panel);color:var(--ink);
+  }
+  input[type="text"]:focus,select:focus{outline:none;border-color:var(--brand)}
+  .btn{
+    border:none;border-radius:14px;padding:12px 18px;font-weight:900;font-size:16px;
+    background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-dark);transition:transform .08s, box-shadow .08s;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brand-dark)}
+  .btn.gold{background:var(--accent);color:#4a2c00;box-shadow:0 4px 0 #c47f00}
+  .btn.gold:active{box-shadow:0 1px 0 #c47f00}
+  .btn.ghost{background:var(--chip);color:var(--ink);box-shadow:0 4px 0 #bfd8bf}
+  .btn.red{background:var(--accent2);color:#fff;box-shadow:0 4px 0 #b92c1a}
+  .btn.small{padding:8px 13px;font-size:14px;border-radius:11px;min-height:40px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:560px){ .modes{grid-template-columns:1fr} }
+  .modeBtn{
+    border:2.5px solid var(--line);background:var(--panel2);border-radius:16px;padding:14px;text-align:left;color:var(--ink);
+  }
+  .modeBtn .t{font-family:"Baloo 2",cursive;font-size:19px;font-weight:800;display:block}
+  .modeBtn .d{font-size:13px;font-weight:700;color:var(--ink-soft);display:block;margin-top:3px;line-height:1.4}
+  .modeBtn.sel{border-color:var(--brand);background:#e7f8ec;box-shadow:0 0 0 3px rgba(23,163,74,.18)}
+  @media (prefers-color-scheme: dark){ .modeBtn.sel{background:#173d24} }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){ .row2{grid-template-columns:1fr} }
+  .hidden{display:none !important}
+  .note{font-size:13px;color:var(--ink-soft);font-weight:700;line-height:1.45}
+  .err{background:#fdeceb;color:#8f1d10;border:1.5px solid #f5b7ae;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;margin-top:10px}
+  .okBox{background:#e7f8ec;color:#0d5c28;border:1.5px solid #a9dfba;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;margin-top:10px;word-break:break-all}
+  /* ---------- lobby ---------- */
+  .codeBig{font-family:"Baloo 2",cursive;font-size:44px;letter-spacing:8px;text-align:center;background:var(--panel2);border:2px dashed var(--brand);border-radius:16px;padding:10px;color:var(--brand-dark)}
+  @media (prefers-color-scheme: dark){ .codeBig{color:#7ce79b} }
+  .plist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .prow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800}
+  .dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 5px rgba(0,0,0,.25)}
+  .prow .tagBot{font-size:11px;background:var(--chip);border-radius:999px;padding:2px 8px;color:var(--ink-soft)}
+  .prow .me{font-size:11px;background:var(--accent);color:#4a2c00;border-radius:999px;padding:2px 8px}
+  /* ---------- game layout ---------- */
+  .gameGrid{display:grid;grid-template-columns:1fr 272px;gap:14px;align-items:start}
+  @media (max-width:900px){ .gameGrid{grid-template-columns:1fr} }
+  .arenaCard{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:10px;border:1px solid var(--line)}
+  .arenaWrap{position:relative;border-radius:14px;overflow:hidden;background:var(--arena)}
+  #gameCanvas{display:block;width:100%;height:auto;touch-action:none}
+  .hudTop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .hudChip{background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;font-weight:900;font-size:14px}
+  .hudChip b{color:var(--brand-dark)}
+  @media (prefers-color-scheme: dark){ .hudChip b{color:#7ce79b} }
+  .sideCard{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:14px;border:1px solid var(--line)}
+  .lbRow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-weight:800;font-size:14px}
+  .lbRow:nth-child(odd){background:var(--panel2)}
+  .lbRow.dead{opacity:.45}
+  .lbRow .rank{width:20px;text-align:center;font-family:"Baloo 2",cursive}
+  .lbRow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbRow .sc{font-variant-numeric:tabular-nums}
+  .feed{margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow:hidden}
+  .feed div{font-size:12.5px;font-weight:700;color:var(--ink-soft);background:var(--panel2);border-radius:8px;padding:5px 9px}
+  .emotes{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .emoteBtn{font-size:20px;background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;width:46px;height:46px;padding:0}
+  .emoteBtn:active{transform:scale(.92)}
+  /* touch controls */
+  .touchCtl{position:absolute;bottom:10px;left:0;right:0;display:none;justify-content:space-between;padding:0 12px;pointer-events:none}
+  .touchCtl .grp{display:flex;gap:10px;pointer-events:auto}
+  .tBtn{
+    width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+    background:rgba(10,30,16,.55);color:#fff;font-size:26px;font-weight:900;backdrop-filter:blur(2px);
+    display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  .tBtn.boost{font-size:13px;background:rgba(255,176,32,.75);color:#3a2400}
+  body.playing .touchCtl{display:flex}
+  @media (hover:hover) and (pointer:fine){ body.playing .touchCtl{display:none} }
+  /* overlays */
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,20,10,.62);z-index:5;padding:14px}
+  .overlayCard{background:var(--panel);border-radius:20px;padding:22px;max-width:440px;width:100%;text-align:center;box-shadow:var(--shadow);max-height:92%;overflow:auto;position:relative}
+  .overlayCard h2{font-size:27px;margin-bottom:4px}
+  .countNum{font-family:"Baloo 2",cursive;font-size:92px;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.5);font-weight:800}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:16px 0 6px}
+  .pod{text-align:center;width:96px}
+  .pod .bar{border-radius:10px 10px 0 0;color:#fff;font-family:"Baloo 2",cursive;font-weight:800;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:20px}
+  .pod .pname{font-weight:900;font-size:13.5px;margin-top:6px;word-break:break-word}
+  .pod .pscore{font-size:12.5px;color:var(--ink-soft);font-weight:800}
+  .standRow{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;font-weight:800;font-size:14.5px}
+  .standRow:nth-child(odd){background:var(--panel2)}
+  .standRow .nm{flex:1;text-align:left}
+  .btnRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .confetti{position:absolute;width:9px;height:14px;top:-16px;border-radius:2px;animation:fall linear forwards;z-index:6;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+  .kbdHint{font-size:12.5px;color:var(--ink-soft);font-weight:700;text-align:center;margin-top:8px}
+  /* ---------- full-screen play: arena fills the viewport, UI floats over it ---------- */
+  body.playing{overflow:hidden}
+  body.playing .wrap{max-width:none;margin:0;padding:0}
+  body.playing .topbar, body.playing footer{display:none}
+  body.playing #screen-game{position:fixed;inset:0;z-index:60;background:var(--arena)}
+  body.playing .gameGrid{display:block;height:100%}
+  body.playing .arenaCard{position:relative;height:100%;padding:0;border:none;border-radius:0;box-shadow:none;background:var(--arena)}
+  body.playing .arenaWrap{position:absolute;inset:0;border-radius:0}
+  body.playing #gameCanvas{width:100%;height:100%}
+  body.playing .hudTop{
+    position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:9;
+    margin:0;flex-wrap:nowrap;overflow-x:auto;pointer-events:none;scrollbar-width:none;
+  }
+  body.playing .hudTop::-webkit-scrollbar{display:none}
+  body.playing .hudTop>*{pointer-events:auto}
+  body.playing .hudChip, body.playing .hudTop .btn{flex:none}
+  body.playing .hudChip{background:rgba(6,24,12,.78);border-color:rgba(255,255,255,.28);color:#eaffef;backdrop-filter:blur(3px);padding:5px 11px;font-size:13px}
+  body.playing .hudChip b{color:#7ce79b}
+  body.playing .hudTop .btn.small{background:rgba(6,24,12,.78);color:#eaffef;box-shadow:none;border:1.5px solid rgba(255,255,255,.28);backdrop-filter:blur(3px)}
+  body.playing .sideCard{
+    position:absolute;top:calc(58px + env(safe-area-inset-top));right:10px;width:228px;z-index:8;
+    max-height:calc(100% - 176px);overflow-y:auto;padding:10px 12px;border-radius:14px;
+    background:rgba(255,255,255,.93);backdrop-filter:blur(4px);
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  body.playing .sideCard h2{font-size:16px;margin-bottom:4px}
+  body.playing .sideCard .feed{max-height:108px}
+  body.playing.lb-hidden .sideCard{opacity:0;transform:translateX(14px);pointer-events:none}
+  body.playing .boostBar{
+    position:absolute;left:50%;transform:translateX(-50%);z-index:8;margin:0;
+    bottom:calc(12px + env(safe-area-inset-bottom));width:min(320px,46vw);
+    background:rgba(6,24,12,.6);border-color:rgba(255,255,255,.3);
+  }
+  body.playing .kbdHint{display:none}
+  body.playing .touchCtl{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .boostBar{height:10px;background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+  .boostBar div{height:100%;background:linear-gradient(90deg,#ffb020,#ff5d47);width:0%}
+  footer{margin-top:26px;text-align:center;color:#9fd8ae;font-size:13px;font-weight:700}
+  @media (prefers-color-scheme: light){ footer{color:#3d7a4e} }
+  a{color:var(--brand-dark)}
+  @media (prefers-color-scheme: dark){ a{color:#7ce79b} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">SNAKE <span class="royale">ROYALE</span><small>ARQADEX &middot; ARENA PARTY</small></div>
+    <div class="spacer"></div>
+    <span class="pill">2–12 players</span>
+    <span class="pill">No download</span>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home">
+    <div class="hero">
+      <div class="card">
+        <h1>One arena. Twelve snakes. One survivor.</h1>
+        <p class="lead">Slither into the arena, gobble food to grow long, grab special food for shields and boosts — and don't crash. Hit a wall, another snake, or even your own tail and you're out. Last snake slithering wins the round!</p>
+        <div class="howto">
+          <div><b>🍎 Eat &amp; grow</b>Every snack makes you longer and adds points. Golden food is worth much more.</div>
+          <div><b>⭐ Special food</b>Stars give a crash shield, berries fill your boost meter, gems are pure points.</div>
+          <div><b>🏆 Win rounds</b>Survive to the end, stack points across rounds and top the final podium.</div>
+        </div>
+
+        <label class="flabel" for="nameInput">Your snake name</label>
+        <div class="nameRow">
+          <input type="text" id="nameInput" maxlength="16" autocomplete="off" />
+          <button class="btn ghost" id="shuffleBtn" type="button">&#8635; Shuffle</button>
+        </div>
+
+        <label class="flabel">Game mode</label>
+        <div class="modes">
+          <button class="modeBtn sel" data-mode="solo" type="button"><span class="t">🤖 Solo vs Bots</span><span class="d">Just you against clever bot snakes. Pick how many and go.</span></button>
+          <button class="modeBtn" data-mode="pass" type="button"><span class="t">👥 Pass &amp; Play</span><span class="d">Two players, one device: Player 1 uses Arrow keys / swipe, Player 2 uses WASD. Bots fill the rest.</span></button>
+          <button class="modeBtn" data-mode="online" type="button"><span class="t">🌐 Online Rooms</span><span class="d">Create a room, share the 6-letter code, friends join from their own devices.</span></button>
+        </div>
+
+        <div id="localOpts">
+          <div class="row2">
+            <div>
+              <label class="flabel" for="countSel">Snakes in arena</label>
+              <select id="countSel">
+                <option value="4">4 snakes</option>
+                <option value="6" selected>6 snakes</option>
+                <option value="8">8 snakes</option>
+                <option value="10">10 snakes</option>
+                <option value="12">12 snakes</option>
+              </select>
+            </div>
+            <div>
+              <label class="flabel" for="roundSel">Rounds</label>
+              <select id="roundSel">
+                <option value="3" selected>3 rounds</option>
+                <option value="5">5 rounds</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="flabel" for="lenSel">Round length</label>
+            <select id="lenSel">
+              <option value="180">3 minutes</option>
+              <option value="240" selected>4 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </div>
+          <div class="btnRow" style="justify-content:flex-start">
+            <button class="btn gold" id="startLocalBtn" type="button">▶ Start Game</button>
+          </div>
+          <p class="note" style="margin-top:10px">Steer with Arrow keys / WASD or swipe &amp; drag on touch screens. Hold <b>Shift</b> (or the BOOST button) to speed up while your boost meter lasts.</p>
+        </div>
+
+        <div id="onlineOpts" class="hidden">
+          <div class="row2">
+            <div>
+              <label class="flabel" for="countSelOn">Snakes in arena</label>
+              <select id="countSelOn">
+                <option value="4">4 snakes</option>
+                <option value="6" selected>6 snakes</option>
+                <option value="8">8 snakes</option>
+                <option value="10">10 snakes</option>
+                <option value="12">12 snakes</option>
+              </select>
+            </div>
+            <div>
+              <label class="flabel" for="roundSelOn">Rounds</label>
+              <select id="roundSelOn">
+                <option value="3" selected>3 rounds</option>
+                <option value="5">5 rounds</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="flabel" for="lenSelOn">Round length</label>
+            <select id="lenSelOn">
+              <option value="180">3 minutes</option>
+              <option value="240" selected>4 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </div>
+          <div class="btnRow" style="justify-content:flex-start">
+            <button class="btn gold" id="createRoomBtn" type="button">Create Room</button>
+          </div>
+          <label class="flabel" for="joinCodeInput">Have a code? Join a room</label>
+          <div class="nameRow">
+            <input type="text" id="joinCodeInput" maxlength="6" placeholder="e.g. KQ7MZP" style="text-transform:uppercase" autocomplete="off" />
+            <button class="btn" id="joinRoomBtn" type="button">Join</button>
+          </div>
+          <div id="onlineMsg"></div>
+        </div>
+
+        <div id="inviteBox" class="hidden">
+          <div class="okBox">🎉 <b>You're invited to a Snake Royale room!</b><br/>Room code: <b id="inviteCodeTxt"></b> — your name is filled in above. Tap Join and you're in.</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px">
+        <div class="preview">
+          <canvas id="previewCanvas" width="640" height="440"></canvas>
+          <span class="tag">Live preview — bot snakes warming up</span>
+        </div>
+        <p class="note" style="margin:12px 6px 4px">Rounds last 3–5 minutes — you pick the length. Points: snack +10 · golden +30 · gem +50 · surviving longer beats everyone who crashed before you · round winner bonus +25. Emotes included, bragging encouraged. 🐍</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY (online) ============ -->
+  <section id="screen-lobby" class="hidden">
+    <div class="card" style="max-width:640px;margin:0 auto">
+      <h2 style="text-align:center">Room Lobby</h2>
+      <p class="note" style="text-align:center">Share this code and friends can join from any device: they open Snake Royale, pick Online Rooms and enter the code. Empty seats fill with bots when the game starts.</p>
+      <div class="codeBig" id="lobbyCode">------</div>
+      <div class="btnRow">
+        <button class="btn ghost small" id="copyCodeBtn" type="button">Copy Code</button>
+      </div>
+      <div id="copyMsg"></div>
+      <div class="plist" id="lobbyList"></div>
+      <div class="btnRow">
+        <button class="btn gold hidden" id="hostStartBtn" type="button">▶ Start Game</button>
+        <button class="btn red" id="leaveLobbyBtn" type="button">Leave Room</button>
+      </div>
+      <p class="note hidden" id="guestWaitTxt" style="text-align:center">Waiting for the host to start the game…</p>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="hidden">
+    <div class="gameGrid">
+      <div class="arenaCard">
+        <div class="hudTop">
+          <span class="hudChip">Round <b id="hudRound">1/3</b></span>
+          <span class="hudChip">⏱ <b id="hudTime">3:00</b></span>
+          <span class="hudChip">Alive <b id="hudAlive">6</b></span>
+          <span class="hudChip" id="hudYou">You: <b>0 pts</b></span>
+          <div style="flex:1"></div>
+          <button class="btn ghost small" id="lbToggleBtn" type="button" aria-label="Show or hide leaderboard">🏆</button>
+          <button class="btn ghost small" id="quitBtn" type="button">✕ Quit</button>
+        </div>
+        <div class="arenaWrap" id="arenaWrap">
+          <canvas id="gameCanvas" width="900" height="600"></canvas>
+          <div class="touchCtl">
+            <div class="grp">
+              <div class="tBtn" id="turnL" role="button" aria-label="Turn left">⟲</div>
+              <div class="tBtn" id="turnR" role="button" aria-label="Turn right">⟳</div>
+            </div>
+            <div class="grp">
+              <div class="tBtn boost" id="boostBtn" role="button" aria-label="Boost">BOOST</div>
+            </div>
+          </div>
+          <div class="overlay hidden" id="countOverlay"><div class="countNum" id="countNum">3</div></div>
+          <div class="overlay hidden" id="roundOverlay">
+            <div class="overlayCard" id="roundCard"></div>
+          </div>
+          <div class="overlay hidden" id="finalOverlay">
+            <div class="overlayCard" id="finalCard"></div>
+          </div>
+        </div>
+        <div class="boostBar" title="Boost meter"><div id="boostFill"></div></div>
+        <p class="kbdHint" id="ctlHint">Arrows / WASD or swipe to steer · Shift = boost</p>
+      </div>
+
+      <div class="sideCard">
+        <h2 style="font-size:19px">🏆 Leaderboard</h2>
+        <div id="lbList"></div>
+        <div class="feed" id="feedBox"></div>
+        <label class="flabel">Emotes</label>
+        <div class="emotes" id="emoteRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Snake Royale · an Arqadex game — play instantly, no download. 🐍</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= helpers & data ================= */
+const $ = id => document.getElementById(id);
+const rand = (a,b)=>a+Math.random()*(b-a);
+const irand = (a,b)=>Math.floor(rand(a,b+1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TAU = Math.PI*2;
+function angDiff(a,b){ let d=(a-b)%TAU; if(d>Math.PI)d-=TAU; if(d<-Math.PI)d+=TAU; return d; }
+
+const CUTE_NAMES = ["Noodle Panda","Wiggly Waffle","Slinky Mango","Pudding Fox","Bubble Otter","Mochi Bunny","Ziggy Zebra","Pickle Frog","Cupcake Koala","Doodle Duck","Sunny Snail","Peppy Penguin","Tofu Tiger","Waffle Wolf","Jelly Giraffe","Biscuit Bear","Pudding Pup","Twinkle Turtle","Marshmallow Mole","Sprinkle Sloth","Cuddles Cobra","Noodle Newt"];
+const COLORS = ["#2ee66b","#ff5d47","#ffb020","#38bdf8","#f472b6","#a3e635","#fb923c","#22d3ee","#e879f9","#facc15","#34d399","#f87171"];
+const EMOTES = ["😀","😂","😎","😱","🔥","🐍","👑","💪","😜","🎉"];
+const ARENA_W = 900, ARENA_H = 600;
+const ROUND_TIME = 180;
+
+let myName = CUTE_NAMES[irand(0,CUTE_NAMES.length-1)];
+$("nameInput").value = myName;
+$("shuffleBtn").addEventListener("click", ()=>{
+  let n; do{ n = CUTE_NAMES[irand(0,CUTE_NAMES.length-1)]; }while(n===myName);
+  myName = n; $("nameInput").value = n;
+});
+$("nameInput").addEventListener("input", e=>{ myName = e.target.value.trim() || myName; });
+
+let mode = "solo";
+document.querySelectorAll(".modeBtn").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".modeBtn").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel"); mode = b.dataset.mode;
+    $("localOpts").classList.toggle("hidden", mode==="online");
+    $("onlineOpts").classList.toggle("hidden", mode!=="online");
+  });
+});
+
+/* invite link ?room=CODE */
+const urlRoom = new URLSearchParams(location.search).get("room");
+if(urlRoom && /^[A-Za-z0-9]{6}$/.test(urlRoom)){
+  const code = urlRoom.toUpperCase();
+  $("joinCodeInput").value = code;
+  $("inviteCodeTxt").textContent = code;
+  $("inviteBox").classList.remove("hidden");
+  document.querySelector('.modeBtn[data-mode="online"]').click();
+  window.scrollTo({top:0});
+}
+
+/* ================= preview bots on home ================= */
+(function(){
+  const cv = $("previewCanvas"), ctx = cv.getContext("2d");
+  const snakes = [];
+  for(let i=0;i<5;i++){
+    snakes.push({x:rand(80,560),y:rand(80,360),a:rand(0,TAU),color:COLORS[i],trail:[],target:rand(0,TAU)});
+  }
+  const foods=[]; for(let i=0;i<14;i++) foods.push({x:rand(20,620),y:rand(20,420),c:COLORS[irand(0,11)]});
+  let last = performance.now();
+  function step(now){
+    if(!$("screen-home").classList.contains("hidden")===false){ requestAnimationFrame(step); return; }
+    const dt = Math.min(.05,(now-last)/1000); last=now;
+    ctx.fillStyle="#0a1a10"; ctx.fillRect(0,0,640,440);
+    ctx.strokeStyle="rgba(120,255,170,.06)"; ctx.lineWidth=1;
+    for(let x=0;x<=640;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,440);ctx.stroke();}
+    for(let y=0;y<=440;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(640,y);ctx.stroke();}
+    foods.forEach(f=>{ ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,6,0,TAU); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.5)"; ctx.beginPath(); ctx.arc(f.x-2,f.y-2,2,0,TAU); ctx.fill(); });
+    snakes.forEach(s=>{
+      if(Math.random()<.01) s.target = rand(0,TAU);
+      // steer away from walls
+      const px = s.x+Math.cos(s.a)*70, py = s.y+Math.sin(s.a)*70;
+      if(px<30||px>610||py<30||py>410) s.target = Math.atan2(220-s.y,320-s.x)+rand(-.4,.4);
+      s.a += clamp(angDiff(s.target,s.a), -3*dt, 3*dt);
+      s.x += Math.cos(s.a)*95*dt; s.y += Math.sin(s.a)*95*dt;
+      s.x = clamp(s.x,12,628); s.y = clamp(s.y,12,428);
+      s.trail.unshift({x:s.x,y:s.y}); if(s.trail.length>46) s.trail.pop();
+      for(let i=s.trail.length-1;i>=0;i-=2){
+        const p=s.trail[i], r=9-(i/s.trail.length)*4;
+        ctx.fillStyle=s.color; ctx.globalAlpha= i===0?1:.85;
+        ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(3,r),0,TAU); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(s.x+Math.cos(s.a)*4-2.5,s.y+Math.sin(s.a)*4-1,1.8,0,TAU); ctx.arc(s.x+Math.cos(s.a)*4+2.5,s.y+Math.sin(s.a)*4+1,1.8,0,TAU); ctx.fill();
+    });
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+</script>
+
+<script>
+"use strict";
+/* ================= game engine (host / local simulation) ================= */
+const G = {
+  running:false, phase:"idle", // countdown | play | roundEnd | final
+  snakes:[], foods:[], special:null, specialTimer:8,
+  totalPlayers:6, totalRounds:3, round:1, roundTime:240,
+  timeLeft:ROUND_TIME, elimOrder:[], raf:0, lastTs:0,
+  isOnline:false, isHost:false, myId:"local",
+  onSnapshot:null, onEvent:null, // network hooks
+  countT:0
+};
+const BASE_LEN = 80, SEG = 11;
+
+function makeSnake(id, name, color, isBot, humanSlot){
+  return {
+    id, name, color, isBot, humanSlot: humanSlot||null,
+    x:0,y:0, angle:0, targetAngle:null, turn:0, boostHeld:false,
+    trail:[], len:BASE_LEN, alive:true, score:0, roundFood:0,
+    boost:30, shield:false, invuln:0, emote:"", emoteUntil:0,
+    deadAt:0, place:0
+  };
+}
+function spawnPositions(n){
+  const pts=[]; const cx=ARENA_W/2, cy=ARENA_H/2;
+  for(let i=0;i<n;i++){
+    const a=(i/n)*TAU;
+    pts.push({x:cx+Math.cos(a)*300, y:cy+Math.sin(a)*190, angle:a+Math.PI/2});
+  }
+  return pts;
+}
+function resetSnakeForRound(s, pos){
+  s.x=pos.x; s.y=pos.y; s.angle=pos.angle; s.targetAngle=null; s.turn=0;
+  s.trail=[]; for(let d=0; d<BASE_LEN; d+=4) s.trail.push({x:pos.x-Math.cos(pos.angle)*d, y:pos.y-Math.sin(pos.angle)*d});
+  s.len=BASE_LEN; s.alive=true; s.roundFood=0; s.boost=30; s.shield=false; s.invuln=1.2; s.emote=""; s.place=0;
+}
+function spawnFood(){
+  return { x:rand(24,ARENA_W-24), y:rand(24,ARENA_H-24), gold:Math.random()<0.16, c:COLORS[irand(0,COLORS.length-1)] };
+}
+function startRoundSim(){
+  const pos = spawnPositions(G.snakes.length);
+  G.snakes.forEach((s,i)=>resetSnakeForRound(s,pos[i]));
+  G.foods=[]; for(let i=0;i<22;i++) G.foods.push(spawnFood());
+  G.special=null; G.specialTimer=rand(6,10);
+  G.timeLeft=G.roundTime||ROUND_TIME; G.elimOrder=[]; G.phase="countdown"; G.countT=3.0;
+  feed("Round "+G.round+" — get ready!");
+  emitEvent({type:"phase", phase:"countdown", round:G.round});
+}
+function bodyPoints(s){
+  const pts=[{x:s.x,y:s.y}];
+  let acc=0, prev={x:s.x,y:s.y};
+  for(let i=0;i<s.trail.length;i++){
+    const p=s.trail[i];
+    acc += Math.hypot(p.x-prev.x, p.y-prev.y); prev=p;
+    if(acc>=SEG){ pts.push({x:p.x,y:p.y}); acc=0; if(pts.length*SEG>=s.len) break; }
+  }
+  return pts;
+}
+function addScore(s, pts, why){
+  s.score+=pts; s.roundFood+=pts;
+}
+function eliminate(s, why){
+  if(!s.alive || G.phase!=="play") return;
+  if(s.shield && s.invuln<=0){
+    s.shield=false; s.invuln=2.2; s.len=Math.max(BASE_LEN*0.7, s.len*0.65);
+    s.angle += Math.PI*0.9; s.targetAngle=null;
+    feed("🛡️ "+s.name+"'s shield saved them from "+why+"!");
+    emitEvent({type:"feed", text:"🛡️ "+s.name+"'s shield saved them!"});
+    return;
+  }
+  if(s.invuln>0) return;
+  s.alive=false; s.deadAt=performance.now();
+  const aliveLeft = G.snakes.filter(x=>x.alive).length;
+  s.place = aliveLeft+1;
+  G.elimOrder.push(s.id);
+  // drop some food where the snake died
+  const bp = bodyPoints(s);
+  for(let i=2;i<bp.length;i+=3){ if(Math.random()<.8) G.foods.push({x:clamp(bp[i].x+rand(-8,8),16,ARENA_W-16), y:clamp(bp[i].y+rand(-8,8),16,ARENA_H-16), gold:false, c:s.color}); }
+  feed("💥 "+s.name+" crashed into "+why+"! (#"+s.place+")");
+  emitEvent({type:"feed", text:"💥 "+s.name+" crashed into "+why+"!"});
+  emitEvent({type:"elim", id:s.id});
+  checkRoundEnd();
+}
+function standings(){
+  return [...G.snakes].sort((a,b)=>{
+    if(a.alive!==b.alive) return a.alive?-1:1;
+    if(!a.alive && !b.alive && a.place!==b.place) return a.place-b.place;
+    return (b.score+b.len) - (a.score+a.len);
+  });
+}
+function checkRoundEnd(){
+  const alive = G.snakes.filter(s=>s.alive);
+  if(G.phase==="play" && alive.length<=1) endRound();
+}
+function endRound(){
+  if(G.phase!=="play") return;
+  G.phase="roundEnd";
+  const st = standings();
+  // placement points
+  const n = G.snakes.length;
+  st.forEach((s,idx)=>{ const placePts = (n-idx)*4; s.score += placePts; if(idx===0) s.score += 25; });
+  const winner = st[0];
+  feed("🏆 "+winner.name+" wins round "+G.round+"!");
+  emitEvent({type:"roundEnd", round:G.round, standings:serializeStandings(), final:G.round>=G.totalRounds});
+  showRoundEnd(st, G.round>=G.totalRounds);
+  broadcastSnap(true);
+}
+function serializeStandings(){
+  return standings().map(s=>({id:s.id,name:s.name,color:s.color,score:s.score,alive:s.alive,len:Math.round(s.len),place:s.place}));
+}
+function botThink(s, dt){
+  // target: nearest food (prefer specials)
+  let tx=null, ty=null, best=1e12;
+  const consider=(x,y,w)=>{ const d=(x-s.x)*(x-s.x)+(y-s.y)*(y-s.y)-w; if(d<best){best=d;tx=x;ty=y;} };
+  G.foods.forEach(f=>consider(f.x,f.y, f.gold?9000:0));
+  if(G.special) consider(G.special.x,G.special.y,14000);
+  let desired = tx!==null ? Math.atan2(ty-s.y, tx-s.x) : s.angle;
+  // avoidance: probe ahead
+  const probe=(ang,dist)=>({x:s.x+Math.cos(ang)*dist, y:s.y+Math.sin(ang)*dist});
+  const danger=(p)=>{
+    if(p.x<26||p.x>ARENA_W-26||p.y<26||p.y>ARENA_H-26) return true;
+    for(const o of G.snakes){
+      if(!o.alive) continue;
+      const bp = o._bp || bodyPoints(o);
+      const start = (o===s)?3:1;
+      for(let i=start;i<bp.length;i++){ const dx=bp[i].x-p.x, dy=bp[i].y-p.y; if(dx*dx+dy*dy<26*26) return true; }
+    }
+    return false;
+  };
+  if(danger(probe(s.angle,54))){
+    const leftA=s.angle-0.85, rightA=s.angle+0.85;
+    const lD=danger(probe(leftA,54)), rD=danger(probe(rightA,54));
+    if(!lD) desired=leftA; else if(!rD) desired=rightA; else desired=s.angle+Math.PI*0.75;
+  }
+  s.targetAngle = desired;
+  s.boostHeld = s.boost>25 && s.len>150 && Math.random()<0.006;
+}
+function stepSnake(s, dt){
+  if(!s.alive) return;
+  if(s.invuln>0) s.invuln-=dt;
+  if(s.isBot) botThink(s, dt);
+  const TURN = 3.4;
+  if(s.turn!==0){ s.angle += s.turn*TURN*dt; s.targetAngle=null; }
+  else if(s.targetAngle!==null && s.targetAngle!==undefined){
+    const d = angDiff(s.targetAngle, s.angle);
+    const maxTurn = TURN*dt;
+    s.angle += clamp(d, -maxTurn, maxTurn);
+  }
+  let speed = 118;
+  if(s.boostHeld && s.boost>0){ speed=185; s.boost=Math.max(0,s.boost-38*dt); }
+  s.x += Math.cos(s.angle)*speed*dt;
+  s.y += Math.sin(s.angle)*speed*dt;
+  // trail
+  const last = s.trail[0];
+  if(!last || Math.hypot(s.x-last.x, s.y-last.y)>=4) s.trail.unshift({x:s.x,y:s.y});
+  const maxTrail = Math.ceil(s.len/3)+40;
+  if(s.trail.length>maxTrail) s.trail.length=maxTrail;
+  // walls
+  if(s.x<10||s.x>ARENA_W-10||s.y<10||s.y>ARENA_H-10){ eliminate(s,"the wall"); return; }
+  // food
+  for(let i=G.foods.length-1;i>=0;i--){
+    const f=G.foods[i], dx=f.x-s.x, dy=f.y-s.y;
+    if(dx*dx+dy*dy<17*17){
+      G.foods.splice(i,1); G.foods.push(spawnFood());
+      if(f.gold){ s.len+=26; addScore(s,30); } else { s.len+=11; addScore(s,10); }
+    }
+  }
+  // special food
+  if(G.special){
+    const f=G.special, dx=f.x-s.x, dy=f.y-s.y;
+    if(dx*dx+dy*dy<19*19){
+      if(f.kind==="shield"){ s.shield=true; feed("⭐ "+s.name+" grabbed a shield!"); emitEvent({type:"feed",text:"⭐ "+s.name+" grabbed a shield!"}); }
+      if(f.kind==="berry"){ s.boost=Math.min(100,s.boost+55); feed("🫐 "+s.name+" filled their boost!"); emitEvent({type:"feed",text:"🫐 "+s.name+" filled their boost!"}); }
+      if(f.kind==="gem"){ s.len+=34; addScore(s,50); feed("💎 "+s.name+" snatched a gem (+50)!"); emitEvent({type:"feed",text:"💎 "+s.name+" snatched a gem (+50)!"}); }
+      G.special=null; G.specialTimer=rand(8,13);
+    }
+  }
+}
+function collisions(){
+  // precompute body points once per tick
+  G.snakes.forEach(s=>{ s._bp = bodyPoints(s); });
+  for(const s of G.snakes){
+    if(!s.alive || s.invuln>0) continue;
+    for(const o of G.snakes){
+      if(!o.alive) continue;
+      const bp=o._bp, start=(o===s)?4:1;
+      let hit=false;
+      for(let i=start;i<bp.length;i++){
+        const dx=bp[i].x-s.x, dy=bp[i].y-s.y;
+        if(dx*dx+dy*dy<10*10){ hit=true; break; }
+      }
+      if(hit){ eliminate(s, o===s ? "its own tail" : o.name); break; }
+    }
+  }
+}
+function simTick(dt){
+  if(G.phase==="countdown"){
+    G.countT-=dt;
+    const n = Math.ceil(G.countT);
+    showCount(G.countT>0.6 ? n : "GO!");
+    if(G.countT<=0){ G.phase="play"; hideCount(); emitEvent({type:"phase",phase:"play"}); }
+    broadcastSnap(false);
+    return;
+  }
+  if(G.phase!=="play") return;
+  G.timeLeft-=dt;
+  G.specialTimer-=dt;
+  if(!G.special && G.specialTimer<=0){
+    const kinds=["shield","berry","gem"];
+    G.special={ x:rand(40,ARENA_W-40), y:rand(40,ARENA_H-40), kind:kinds[irand(0,2)], ttl:11 };
+  }
+  if(G.special){ G.special.ttl-=dt; if(G.special.ttl<=0){ G.special=null; G.specialTimer=rand(7,12); } }
+  G.snakes.forEach(s=>stepSnake(s,dt));
+  collisions();
+  if(G.timeLeft<=0){
+    G.timeLeft=0;
+    const alive=G.snakes.filter(s=>s.alive);
+    if(alive.length>1){
+      // rank survivors by score+length; others are "out on time"
+      alive.sort((a,b)=>(b.score+b.len)-(a.score+a.len));
+      alive.forEach((s,i)=>{ if(i>0){ s.alive=false; s.place=i+1; } });
+    }
+    endRound();
+  }
+  broadcastSnap(false);
+}
+/* ---- snapshot for guests / renderer ---- */
+let snapCounter=0;
+function buildView(){
+  return {
+    phase:G.phase, round:G.round, totalRounds:G.totalRounds, timeLeft:Math.max(0,G.timeLeft),
+    foods:G.foods, special:G.special,
+    snakes:G.snakes.map(s=>({
+      id:s.id, name:s.name, color:s.color, alive:s.alive, score:s.score,
+      len:Math.round(s.len), shield:s.shield, boost:Math.round(s.boost),
+      invuln:s.invuln>0, emote:(performance.now()<s.emoteUntil)?s.emote:"",
+      body:(s._bp||bodyPoints(s)).map(p=>[Math.round(p.x),Math.round(p.y)])
+    }))
+  };
+}
+function broadcastSnap(force){
+  snapCounter++;
+  if(G.onSnapshot && (force || snapCounter%2===0)) G.onSnapshot(buildView());
+}
+function emitEvent(ev){ if(G.onEvent) G.onEvent(ev); }
+</script>
+
+<script>
+"use strict";
+/* ================= renderer & UI ================= */
+const cv = $("gameCanvas"), ctx = cv.getContext("2d");
+let view = null; // what we draw (local: built each frame; guest: from snapshots)
+let mySnakeId = "local";
+let guestStandings = null;
+
+/* fit the canvas to its full-screen container and scale the 900x600 world to match */
+let viewFit = {dpr:1, cw:0, ch:0, scale:1, ox:0, oy:0};
+function fitCanvasIfNeeded(){
+  const wrap = $("arenaWrap"); if(!wrap) return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if(w<50 || h<50) return;
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  if(viewFit.cw===w && viewFit.ch===h && cv.width===Math.round(w*dpr) && cv.height===Math.round(h*dpr)) return;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const scale = Math.min(w/ARENA_W, h/ARENA_H);
+  viewFit = { dpr:dpr, cw:w, ch:h, scale:scale, ox:(w-ARENA_W*scale)/2, oy:(h-ARENA_H*scale)/2 };
+}
+
+function drawView(v){
+  ctx.fillStyle="#0a1a10"; ctx.fillRect(0,0,ARENA_W,ARENA_H);
+  ctx.strokeStyle="rgba(120,255,170,.055)"; ctx.lineWidth=1;
+  for(let x=0;x<=ARENA_W;x+=45){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ARENA_H);ctx.stroke();}
+  for(let y=0;y<=ARENA_H;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(ARENA_W,y);ctx.stroke();}
+  ctx.strokeStyle="rgba(255,93,71,.55)"; ctx.lineWidth=4; ctx.strokeRect(4,4,ARENA_W-8,ARENA_H-8);
+  // foods
+  const t = performance.now()/300;
+  v.foods.forEach(f=>{
+    ctx.fillStyle = f.gold ? "#ffd23e" : f.c;
+    ctx.beginPath(); ctx.arc(f.x,f.y, f.gold?8:6, 0, TAU); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(f.x-2,f.y-2,2,0,TAU); ctx.fill();
+    if(f.gold){ ctx.strokeStyle="rgba(255,210,62,.6)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(f.x,f.y,11+Math.sin(t)*1.6,0,TAU); ctx.stroke(); }
+  });
+  // special
+  if(v.special){
+    const f=v.special, pulse=1+Math.sin(t*1.6)*0.12;
+    ctx.save(); ctx.translate(f.x,f.y); ctx.scale(pulse,pulse);
+    ctx.font="26px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.shadowColor="rgba(255,255,255,.8)"; ctx.shadowBlur=14;
+    ctx.fillText(f.kind==="shield"?"⭐":f.kind==="berry"?"🫐":"💎",0,1);
+    ctx.restore();
+  }
+  // snakes (dead last drawn first so alive are on top)
+  const ordered=[...v.snakes].sort((a,b)=>(a.alive?1:0)-(b.alive?1:0));
+  ordered.forEach(sn=>{
+    if(!sn.body || sn.body.length<1) return;
+    const alpha = sn.alive?1:0.25;
+    ctx.globalAlpha=alpha;
+    if(sn.invuln){ ctx.globalAlpha = (Math.floor(performance.now()/120)%2===0)? .45 : .9; }
+    // body from tail to neck
+    for(let i=sn.body.length-1;i>=1;i--){
+      const p=sn.body[i];
+      const r = 10.5 - (i/sn.body.length)*4.5;
+      ctx.fillStyle=sn.color;
+      ctx.beginPath(); ctx.arc(p[0],p[1],Math.max(3.4,r),0,TAU); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.16)";
+      ctx.beginPath(); ctx.arc(p[0]-2,p[1]-2,Math.max(1.4,r*0.38),0,TAU); ctx.fill();
+    }
+    // head
+    const h=sn.body[0];
+    ctx.fillStyle=sn.color;
+    ctx.beginPath(); ctx.arc(h[0],h[1],11.5,0,TAU); ctx.fill();
+    const nxt = sn.body[1]||[h[0]+1,h[1]];
+    const ang = Math.atan2(h[1]-nxt[1], h[0]-nxt[0]);
+    const ex=Math.cos(ang), ey=Math.sin(ang), px=-ey, py=ex;
+    ctx.fillStyle="#fff";
+    ctx.beginPath(); ctx.arc(h[0]+ex*4+px*4.4, h[1]+ey*4+py*4.4, 3.4,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(h[0]+ex*4-px*4.4, h[1]+ey*4-py*4.4, 3.4,0,TAU); ctx.fill();
+    ctx.fillStyle="#12271a";
+    ctx.beginPath(); ctx.arc(h[0]+ex*5.6+px*4.4, h[1]+ey*5.6+py*4.4, 1.8,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(h[0]+ex*5.6-px*4.4, h[1]+ey*5.6-py*4.4, 1.8,0,TAU); ctx.fill();
+    if(sn.shield){
+      ctx.strokeStyle="rgba(255,210,62,.9)"; ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.arc(h[0],h[1],16.5+Math.sin(t)*1.4,0,TAU); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    // name
+    ctx.font="800 12px Nunito, sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(0,0,0,.45)";
+    const label = sn.name + (sn.id===mySnakeId?" (You)":"");
+    const w = ctx.measureText(label).width+12;
+    ctx.beginPath(); ctx.roundRect(h[0]-w/2, h[1]-34, w, 17, 8); ctx.fill();
+    ctx.fillStyle="#eaffef"; ctx.fillText(label, h[0], h[1]-21.5);
+    // emote bubble
+    if(sn.emote){
+      ctx.font="22px serif";
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.roundRect(h[0]+12, h[1]-58, 32, 30, 9); ctx.fill();
+      ctx.fillText(sn.emote, h[0]+28, h[1]-37);
+    }
+  });
+}
+function fmtTime(s){ s=Math.ceil(s); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function renderLeaderboard(v){
+  const sorted=[...v.snakes].sort((a,b)=>{
+    if(a.alive!==b.alive) return a.alive?-1:1;
+    return b.score-a.score || b.len-a.len;
+  });
+  $("lbList").innerHTML = sorted.map((s,i)=>
+    '<div class="lbRow'+(s.alive?"":" dead")+'"><span class="rank">'+(i+1)+'</span><span class="dot" style="background:'+s.color+'"></span><span class="nm">'+escapeHtml(s.name)+(s.id===mySnakeId?" (You)":"")+'</span><span class="sc">'+s.score+' pts</span></div>'
+  ).join("");
+  $("hudRound").textContent = v.round+"/"+v.totalRounds;
+  $("hudTime").textContent = fmtTime(v.timeLeft);
+  $("hudAlive").textContent = v.snakes.filter(s=>s.alive).length;
+  const me = v.snakes.find(s=>s.id===mySnakeId);
+  if(me){ $("hudYou").innerHTML = "You: <b>"+me.score+" pts · "+me.len+" long</b>"; $("boostFill").style.width = me.boost+"%"; }
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function feed(text){
+  const box=$("feedBox"); const d=document.createElement("div"); d.textContent=text;
+  box.prepend(d); while(box.children.length>7) box.removeChild(box.lastChild);
+}
+function showCount(txt){ $("countOverlay").classList.remove("hidden"); $("countNum").textContent=txt; }
+function hideCount(){ $("countOverlay").classList.add("hidden"); }
+function confettiBurst(container){
+  const cols=["#2ee66b","#ffb020","#ff5d47","#38bdf8","#f472b6","#facc15"];
+  for(let i=0;i<50;i++){
+    const d=document.createElement("div"); d.className="confetti";
+    d.style.left=rand(0,100)+"%"; d.style.background=cols[irand(0,cols.length-1)];
+    d.style.animationDuration=rand(1.6,3.2)+"s"; d.style.animationDelay=rand(0,.5)+"s";
+    container.appendChild(d); setTimeout(()=>d.remove(),4200);
+  }
+}
+function podiumHtml(st){
+  const top=st.slice(0,3); const order=[top[1],top[0],top[2]].filter(Boolean);
+  const heights={0:86,1:58,2:40}; const medals={0:"🥇",1:"🥈",2:"🥉"};
+  let h='<div class="podium">';
+  order.forEach(s=>{
+    const place = st.indexOf(s);
+    h+='<div class="pod"><div style="font-size:24px">'+medals[place]+'</div><div class="bar" style="height:'+heights[place]+'px;background:'+s.color+'">'+(place+1)+'</div><div class="pname">'+escapeHtml(s.name)+'</div><div class="pscore">'+s.score+' pts</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function standingsHtml(st){
+  return st.map((s,i)=>'<div class="standRow"><span>'+(i+1)+'.</span><span class="dot" style="background:'+s.color+'"></span><span class="nm">'+escapeHtml(s.name)+(s.id===mySnakeId?" (You)":"")+'</span><span>'+s.score+' pts</span></div>').join("");
+}
+function showRoundEnd(st, isFinal){
+  if(isFinal){ showFinal(st); return; }
+  const card=$("roundCard");
+  card.innerHTML = "<h2>Round "+G.round+" complete!</h2><p class='note'>🏆 "+escapeHtml(st[0].name)+" takes the round. Overall standings so far:</p>"+standingsHtml(st)+
+    '<div class="btnRow">'+(canControlGame()?'<button class="btn gold" id="nextRoundBtn" type="button">Next Round ▶</button>':'<span class="note">Waiting for the host to start the next round…</span>')+'</div>';
+  $("roundOverlay").classList.remove("hidden");
+  const b=$("nextRoundBtn"); if(b) b.addEventListener("click", nextRound);
+}
+function showFinal(st){
+  guestStandings = st;
+  const card=$("finalCard");
+  card.innerHTML = "<h2>👑 Snake Royale Champion</h2>"+podiumHtml(st)+standingsHtml(st)+
+    '<div class="btnRow">'+(canControlGame()?'<button class="btn gold" id="rematchBtn" type="button">↻ Rematch</button>':'<span class="note">Waiting for the host to start a rematch…</span>')+'<button class="btn ghost" id="finalQuitBtn" type="button">Back to Menu</button></div>';
+  $("finalOverlay").classList.remove("hidden");
+  confettiBurst($("finalOverlay"));
+  const rb=$("rematchBtn"); if(rb) rb.addEventListener("click", rematch);
+  $("finalQuitBtn").addEventListener("click", quitToMenu);
+}
+function canControlGame(){ return !G.isOnline || G.isHost; }
+function nextRound(){
+  $("roundOverlay").classList.add("hidden");
+  if(G.isOnline && !G.isHost) return;
+  G.round++;
+  startRoundSim();
+}
+function rematch(){
+  $("finalOverlay").classList.add("hidden"); $("roundOverlay").classList.add("hidden");
+  if(G.isOnline && !G.isHost) return;
+  G.snakes.forEach(s=>{ s.score=0; });
+  G.round=1;
+  startRoundSim();
+  if(G.isOnline) emitEvent({type:"rematch"});
+}
+/* guest-side overlay triggers come through events in the net script */
+
+/* ================= main loop ================= */
+let lastFrame=performance.now();
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.05,(ts-lastFrame)/1000); lastFrame=ts;
+  if(!G.running) return;
+  if(!G.isOnline || G.isHost){
+    simTick(dt);
+    G.snakes.forEach(s=>{ s._bp=bodyPoints(s); });
+    view = buildView();
+  }
+  if(view){
+    fitCanvasIfNeeded();
+    // paint the whole screen with the arena floor colour, then draw the world scaled to fit
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle="#0a1a10"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.setTransform(viewFit.dpr*viewFit.scale,0,0,viewFit.dpr*viewFit.scale, viewFit.dpr*viewFit.ox, viewFit.dpr*viewFit.oy);
+    drawView(view);
+    ctx.setTransform(1,0,0,1,0,0);
+    renderLeaderboard(view);
+  }
+}
+requestAnimationFrame(loop);
+
+/* ================= input ================= */
+const keysDown={};
+let localHumans=[]; // [{snakeId, scheme:'arrows'|'wasd'|'touch'}]
+function schemeAngle(scheme){
+  let dx=0, dy=0;
+  if(scheme==="arrows"||scheme==="touch"){
+    if(keysDown["ArrowUp"])dy-=1; if(keysDown["ArrowDown"])dy+=1;
+    if(keysDown["ArrowLeft"])dx-=1; if(keysDown["ArrowRight"])dx+=1;
+  }
+  if(scheme==="wasd"){
+    if(keysDown["KeyW"])dy-=1; if(keysDown["KeyS"])dy+=1;
+    if(keysDown["KeyA"])dx-=1; if(keysDown["KeyD"])dx+=1;
+  }
+  if(dx===0&&dy===0) return null;
+  return Math.atan2(dy,dx);
+}
+function applyLocalInput(){
+  localHumans.forEach(h=>{
+    let snake=null;
+    if(!G.isOnline || G.isHost){ snake = G.snakes.find(s=>s.id===h.snakeId); }
+    const ang = schemeAngle(h.scheme);
+    const turn = (h.scheme==="touch") ? touchTurn : 0;
+    const boosting = h.scheme==="wasd" ? !!keysDown["ShiftRight"]||!!keysDown["KeyF"] : (!!keysDown["ShiftLeft"]||!!keysDown["ShiftRight"]||touchBoost);
+    if(G.isOnline && !G.isHost){
+      // guest: send to host
+      const payload={ angle:(ang!==null?ang:touchAngle), turn:turn, boost:boosting };
+      sendGuestInput(payload);
+      return;
+    }
+    if(!snake) return;
+    if(turn!==0){ snake.turn=turn; }
+    else { snake.turn=0; if(ang!==null) snake.targetAngle=ang; else if(h.scheme==="touch"&&touchAngle!==null) snake.targetAngle=touchAngle; }
+    snake.boostHeld = boosting;
+  });
+}
+setInterval(()=>{ if(G.running) applyLocalInput(); }, 50);
+window.addEventListener("keydown", e=>{
+  keysDown[e.code]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code) && G.running) e.preventDefault();
+});
+window.addEventListener("keyup", e=>{ keysDown[e.code]=false; });
+
+/* touch: swipe / drag steering + turn buttons */
+let touchAngle=null, touchTurn=0, touchBoost=false, dragStart=null;
+cv.addEventListener("touchstart", e=>{
+  const t=e.touches[0]; const r=cv.getBoundingClientRect();
+  dragStart={x:t.clientX, y:t.clientY};
+},{passive:true});
+cv.addEventListener("touchmove", e=>{
+  if(!dragStart) return;
+  const t=e.touches[0];
+  const dx=t.clientX-dragStart.x, dy=t.clientY-dragStart.y;
+  if(Math.hypot(dx,dy)>18){ touchAngle=Math.atan2(dy,dx); }
+  e.preventDefault();
+},{passive:false});
+cv.addEventListener("touchend", ()=>{ dragStart=null; });
+function bindHold(el, on, off){
+  const start=e=>{ e.preventDefault(); on(); };
+  const end=e=>{ off(); };
+  el.addEventListener("touchstart", start, {passive:false});
+  el.addEventListener("touchend", end); el.addEventListener("touchcancel", end);
+  el.addEventListener("mousedown", start); el.addEventListener("mouseup", end); el.addEventListener("mouseleave", end);
+}
+bindHold($("turnL"), ()=>{ touchTurn=-1; }, ()=>{ if(touchTurn===-1) touchTurn=0; });
+bindHold($("turnR"), ()=>{ touchTurn=1; }, ()=>{ if(touchTurn===1) touchTurn=0; });
+bindHold($("boostBtn"), ()=>{ touchBoost=true; }, ()=>{ touchBoost=false; });
+
+/* emotes */
+EMOTES.forEach(em=>{
+  const b=document.createElement("button"); b.className="emoteBtn"; b.type="button"; b.textContent=em;
+  b.addEventListener("click", ()=>sendEmote(em));
+  $("emoteRow").appendChild(b);
+});
+function sendEmote(em){
+  if(!G.running) return;
+  if(G.isOnline && !G.isHost){ sendGuestEmote(em); return; }
+  const s = G.snakes.find(x=>x.id===mySnakeId);
+  if(s){ s.emote=em; s.emoteUntil=performance.now()+2600; }
+  if(G.isOnline && G.isHost) emitEvent({type:"emote", id:mySnakeId, emote:em});
+}
+
+/* ================= local game start ================= */
+function usedNames(except){ return new Set(G.snakes.map(s=>s.name)); }
+function botName(taken){
+  let n; let guard=0;
+  do{ n=CUTE_NAMES[irand(0,CUTE_NAMES.length-1)]; guard++; }while(taken.has(n)&&guard<60);
+  taken.add(n); return n;
+}
+function startLocalGame(){
+  myName = ($("nameInput").value.trim()||myName).slice(0,16);
+  const total = parseInt($("countSel").value,10);
+  const rounds = parseInt($("roundSel").value,10);
+  G.roundTime = parseInt($("lenSel").value,10);
+  G.isOnline=false; G.isHost=false; G.onSnapshot=null; G.onEvent=null;
+  G.totalPlayers=total; G.totalRounds=rounds; G.round=1;
+  G.snakes=[]; const taken=new Set([myName]);
+  const me = makeSnake("local", myName, COLORS[0], false, "touch");
+  G.snakes.push(me); mySnakeId="local";
+  localHumans=[{snakeId:"local", scheme:"touch"}];
+  if(mode==="pass"){
+    const p2name = botName(taken);
+    const p2 = makeSnake("local2", p2name, COLORS[1], false, "wasd");
+    G.snakes.push(p2);
+    localHumans.push({snakeId:"local2", scheme:"wasd"});
+    feed("Pass & Play: "+myName+" = Arrows/Swipe · "+p2name+" = WASD (+ F or Right Shift to boost)");
+    $("ctlHint").textContent = "P1: Arrows / swipe · P2: WASD · Shift / F = boost";
+  } else {
+    $("ctlHint").textContent = "Arrows / WASD or swipe to steer · Shift = boost";
+    // solo human also responds to WASD via touch scheme? add wasd mapping: treat 'touch' scheme includes arrows only; patch: also check wasd in schemeAngle for solo
+    localHumans=[{snakeId:"local", scheme:"touch"}];
+  }
+  let ci= (mode==="pass")?2:1;
+  while(G.snakes.length<total){
+    const nm=botName(taken);
+    G.snakes.push(makeSnake("bot"+ci, nm, COLORS[ci%COLORS.length], true));
+    ci++;
+  }
+  beginGameUI();
+  if(mode==="pass"){
+    const p2 = G.snakes.find(s=>s.id==="local2");
+    if(p2) feed("Pass & Play: "+myName+" = Arrows/Swipe · "+p2.name+" = WASD (F or Right Shift = boost)");
+  }
+  startRoundSim();
+}
+/* solo: let WASD also steer the single human snake */
+const _schemeAngle = schemeAngle;
+schemeAngle = function(scheme){
+  let a = _schemeAngle(scheme);
+  if(a===null && scheme==="touch" && mode!=="pass" && localHumans.length===1) a = _schemeAngle("wasd");
+  return a;
+};
+$("startLocalBtn").addEventListener("click", startLocalGame);
+
+function beginGameUI(){
+  $("screen-home").classList.add("hidden");
+  $("screen-lobby").classList.add("hidden");
+  $("screen-game").classList.remove("hidden");
+  document.body.classList.add("playing");
+  // on narrow screens start with the leaderboard tucked away so the arena owns the screen; 🏆 brings it back
+  document.body.classList.toggle("lb-hidden", window.innerWidth < 700);
+  $("feedBox").innerHTML=""; $("roundOverlay").classList.add("hidden"); $("finalOverlay").classList.add("hidden");
+  G.running=true;
+  window.scrollTo({top:0});
+}
+function quitToMenu(){
+  G.running=false; G.phase="idle";
+  document.body.classList.remove("playing");
+  $("screen-game").classList.add("hidden");
+  $("screen-lobby").classList.add("hidden");
+  $("screen-home").classList.remove("hidden");
+  hideCount();
+  if(window.__netCleanup) window.__netCleanup();
+}
+$("quitBtn").addEventListener("click", quitToMenu);
+$("lbToggleBtn").addEventListener("click", ()=>{ document.body.classList.toggle("lb-hidden"); });
+</script>
+
+<script>
+"use strict";
+/* ================= online rooms (PeerJS, host-authoritative) ================= */
+const PEER_PREFIX = "arqadex-snake-";
+let peer=null, hostConn=null, guestConns={}; // host side: id -> conn
+let lobbyPlayers=[]; // host side: [{id,name,color}]
+let isHostPeer=false;
+const CODE_CHARS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function genCode(){ let c=""; for(let i=0;i<6;i++) c+=CODE_CHARS[irand(0,CODE_CHARS.length-1)]; return c; }
+function onlineError(msg){
+  $("onlineMsg").innerHTML = '<div class="err">'+escapeHtml(msg)+'</div>';
+}
+function peerAvailable(){ return typeof Peer!=="undefined"; }
+
+function cleanupNet(){
+  try{ if(peer) peer.destroy(); }catch(e){}
+  peer=null; hostConn=null; guestConns={}; lobbyPlayers=[]; isHostPeer=false;
+  G.onSnapshot=null; G.onEvent=null;
+}
+window.__netCleanup = cleanupNet;
+
+/* ---------- HOST ---------- */
+$("createRoomBtn").addEventListener("click", ()=>{
+  myName = ($("nameInput").value.trim()||myName).slice(0,16);
+  if(!peerAvailable()){ onlineError("Online play could not load (network blocked the PeerJS library). Solo and Pass & Play still work!"); return; }
+  cleanupNet();
+  const code = genCode();
+  $("onlineMsg").innerHTML='<div class="okBox">Creating room…</div>';
+  peer = new Peer(PEER_PREFIX+code);
+  isHostPeer=true;
+  peer.on("open", ()=>{
+    lobbyPlayers=[{id:"host", name:myName, color:COLORS[0]}];
+    showLobby(code, true);
+    broadcastLobby();
+  });
+  peer.on("error", err=>{
+    if(err.type==="unavailable-id"){ $("createRoomBtn").click(); return; }
+    onlineError("Could not create the room ("+err.type+"). Check your connection and try again.");
+  });
+  peer.on("connection", conn=>{
+    conn.on("data", data=>{
+      if(!data||typeof data!=="object") return;
+      if(data.type==="join"){
+        if(lobbyPlayers.length>=12){ conn.send({type:"full"}); return; }
+        const pid="p"+Math.random().toString(36).slice(2,8);
+        conn.__pid=pid;
+        const name=String(data.name||"Guest").slice(0,16);
+        lobbyPlayers.push({id:pid, name, color:COLORS[lobbyPlayers.length%COLORS.length]});
+        guestConns[pid]=conn;
+        conn.send({type:"welcome", id:pid});
+        broadcastLobby();
+        if(G.running){
+          // late joiner becomes a spectator until next game; tell them
+          conn.send({type:"started"});
+        }
+      }
+      if(data.type==="input"){
+        const s=G.snakes.find(x=>x.id===conn.__pid);
+        if(s && s.alive!==undefined){
+          if(data.turn) { s.turn=data.turn; }
+          else { s.turn=0; if(data.angle!==null&&data.angle!==undefined) s.targetAngle=data.angle; }
+          s.boostHeld=!!data.boost;
+        }
+      }
+      if(data.type==="emote"){
+        const s=G.snakes.find(x=>x.id===conn.__pid);
+        if(s){ s.emote=data.emote; s.emoteUntil=performance.now()+2600; }
+      }
+    });
+    conn.on("open", ()=>{ /* pid assigned on join */ });
+    conn.on("close", ()=>{
+      const pid=conn.__pid;
+      if(pid){
+        delete guestConns[pid];
+        lobbyPlayers=lobbyPlayers.filter(p=>p.id!==pid);
+        const s=G.snakes.find(x=>x.id===pid);
+        if(s && G.running){ s.isBot=true; feed("🤖 "+s.name+" left — a bot takes over their snake."); }
+        broadcastLobby();
+      }
+    });
+  });
+});
+function broadcastLobby(){
+  const msg={type:"lobby", players:lobbyPlayers.map(p=>({id:p.id,name:p.name,color:p.color}))};
+  Object.values(guestConns).forEach(c=>{ try{ c.send(msg); }catch(e){} });
+  renderLobbyList(msg.players, true);
+}
+/* ---------- GUEST ---------- */
+$("joinRoomBtn").addEventListener("click", ()=>{
+  myName = ($("nameInput").value.trim()||myName).slice(0,16);
+  const code = $("joinCodeInput").value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){ onlineError("Enter the 6-letter room code."); return; }
+  if(!peerAvailable()){ onlineError("Online play could not load (network blocked the PeerJS library). Solo and Pass & Play still work!"); return; }
+  cleanupNet();
+  $("onlineMsg").innerHTML='<div class="okBox">Joining room '+code+'…</div>';
+  peer = new Peer();
+  peer.on("open", ()=>{
+    hostConn = peer.connect(PEER_PREFIX+code, {reliable:true});
+    hostConn.on("open", ()=>{ hostConn.send({type:"join", name:myName}); });
+    hostConn.on("data", data=>{
+      if(!data||typeof data!=="object") return;
+      if(data.type==="welcome"){ mySnakeId=data.id; }
+      if(data.type==="full"){ onlineError("That room is full (12 players)."); }
+      if(data.type==="lobby"){ showLobby(code,false); renderLobbyList(data.players,false); }
+      if(data.type==="started"){ $("onlineMsg").innerHTML='<div class="err">This room\'s game already started — ask the host for a rematch invite after it ends.</div>'; }
+      if(data.type==="start"){
+        G.isOnline=true; G.isHost=false; G.totalRounds=data.totalRounds; G.round=1; G.roundTime=data.roundTime||240;
+        localHumans=[{snakeId:mySnakeId, scheme:"touch"}];
+        $("ctlHint").textContent="Arrows / WASD or swipe to steer · Shift = boost";
+        beginGameUI();
+      }
+      if(data.type==="snap"){ view=data.view; }
+      if(data.type==="event") handleGuestEvent(data.ev);
+    });
+    hostConn.on("close", ()=>{ if(G.running){ feed("Connection to host closed."); } });
+  });
+  peer.on("error", err=>{
+    if(err.type==="peer-unavailable") onlineError("Room "+code+" not found. Check the code — or the host may have left.");
+    else onlineError("Connection problem ("+err.type+"). Try again.");
+  });
+});
+function handleGuestEvent(ev){
+  if(ev.type==="feed") feed(ev.text);
+  if(ev.type==="phase"){
+    G.round=ev.round||G.round;
+    if(ev.phase==="countdown"){ $("roundOverlay").classList.add("hidden"); showCount("🐍"); }
+    if(ev.phase==="play"){ showCount("GO!"); setTimeout(hideCount,450); }
+  }
+  if(ev.type==="roundEnd"){
+    G.round=ev.round;
+    hideCount();
+    showRoundEnd(ev.standings, ev.final);
+  }
+  if(ev.type==="rematch"){ $("finalOverlay").classList.add("hidden"); $("roundOverlay").classList.add("hidden"); }
+}
+function sendGuestInput(payload){
+  if(hostConn && hostConn.open){
+    try{ hostConn.send({type:"input", angle:payload.angle, turn:payload.turn, boost:payload.boost}); }catch(e){}
+  }
+}
+function sendGuestEmote(em){
+  if(hostConn && hostConn.open){ try{ hostConn.send({type:"emote", emote:em}); }catch(e){} }
+}
+
+/* ---------- lobby UI ---------- */
+function showLobby(code, asHost){
+  $("screen-home").classList.add("hidden");
+  $("screen-game").classList.add("hidden");
+  $("screen-lobby").classList.remove("hidden");
+  $("lobbyCode").textContent=code;
+  $("hostStartBtn").classList.toggle("hidden", !asHost);
+  $("guestWaitTxt").classList.toggle("hidden", asHost);
+  window.scrollTo({top:0});
+}
+function renderLobbyList(players, asHost){
+  $("lobbyList").innerHTML = players.map(p=>
+    '<div class="prow"><span class="dot" style="background:'+p.color+'"></span><span style="flex:1">'+escapeHtml(p.name)+'</span>'+(p.id===mySnakeId||(asHost&&p.id==="host")?'<span class="me">You</span>':'')+'</div>'
+  ).join("") + '<p class="note" style="text-align:center;margin:4px 0 0">'+players.length+' player(s) in the room · empty seats fill with bots</p>';
+}
+$("leaveLobbyBtn").addEventListener("click", quitToMenu);
+$("copyCodeBtn").addEventListener("click", ()=>{
+  copyText($("lobbyCode").textContent, "Code copied! Share it with your friends.");
+});
+function copyText(text, okMsg){
+  const done=()=>{ $("copyMsg").innerHTML='<div class="okBox">'+okMsg+'</div>'; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>{ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} ta.remove();
+}
+
+/* ---------- host starts the online game ---------- */
+$("hostStartBtn").addEventListener("click", ()=>{
+  const total = parseInt($("countSelOn").value,10);
+  const rounds = parseInt($("roundSelOn").value,10);
+  G.roundTime = parseInt($("lenSelOn").value,10);
+  G.isOnline=true; G.isHost=true; G.totalPlayers=Math.max(total, lobbyPlayers.length); G.totalRounds=rounds; G.round=1;
+  G.snakes=[];
+  const taken=new Set();
+  lobbyPlayers.forEach((p,i)=>{
+    taken.add(p.name);
+    G.snakes.push(makeSnake(p.id, p.name, COLORS[i%COLORS.length], false));
+  });
+  mySnakeId="host";
+  localHumans=[{snakeId:"host", scheme:"touch"}];
+  $("ctlHint").textContent="Arrows / WASD or swipe to steer · Shift = boost";
+  let ci=G.snakes.length;
+  while(G.snakes.length<G.totalPlayers){
+    const nm=botName(taken);
+    G.snakes.push(makeSnake("bot"+ci, nm, COLORS[ci%COLORS.length], true));
+    ci++;
+  }
+  // network hooks
+  G.onSnapshot = v=>{
+    const msg={type:"snap", view:v};
+    Object.values(guestConns).forEach(c=>{ try{ c.send(msg); }catch(e){} });
+  };
+  G.onEvent = ev=>{
+    const msg={type:"event", ev};
+    Object.values(guestConns).forEach(c=>{ try{ c.send(msg); }catch(e){} });
+  };
+  Object.values(guestConns).forEach(c=>{ try{ c.send({type:"start", totalRounds:rounds, roundTime:G.roundTime}); }catch(e){} });
+  beginGameUI();
+  startRoundSim();
+});
+</script>
+</body>
+</html>

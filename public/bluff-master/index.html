@@ -281,6 +281,56 @@
       details.howto { margin-top: 4px; }
       details.howto summary { cursor: pointer; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.1rem; padding: 8px 0; min-height: 44px; }
       details.howto li { font-weight: 700; margin-bottom: 6px; line-height: 1.45; }
+      /* ============ full-screen game stage ============ */
+      body.playing { overflow: hidden; }
+      body.playing .wrap { max-width: none; margin: 0; padding: 0; height: 100vh; height: 100dvh; }
+      .stage { position: relative; height: 100%; overflow: hidden; }
+      .hud {
+        position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+        padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 12px;
+        pointer-events: none;
+        background: linear-gradient(to bottom, var(--bg) 55%, transparent);
+      }
+      .hud button { pointer-events: auto; }
+      .hud .ghead { margin-bottom: 6px; }
+      .hud .chips { margin-bottom: 0; gap: 6px; }
+      .hud .chip { font-size: 0.82rem; padding: 3px 10px 3px 6px; }
+      .hud .chip .av { font-size: 1.05rem; }
+      .hud .chip .sc { font-size: 0.75rem; padding: 0 7px; }
+      .play {
+        position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        display: flex; flex-direction: column;
+        padding: 120px clamp(12px, 4vw, 48px) 84px;
+      }
+      .play-inner {
+        flex: 1 0 auto; width: 100%; max-width: 1400px; margin: 0 auto;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .hud-bottom {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+        display: flex; justify-content: center;
+        padding: 10px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+        pointer-events: none;
+        background: linear-gradient(to top, var(--bg) 45%, transparent);
+      }
+      .hud-bottom button { pointer-events: auto; }
+      .hud-bottom .emote-bar { margin: 0; }
+      .hud-bottom .emote-bar button { width: 42px; height: 42px; font-size: 1.2rem; }
+      .stage .q-card { padding: clamp(20px, 4.5vh, 42px) clamp(16px, 4vw, 38px); margin-bottom: clamp(14px, 2.5vh, 24px); }
+      .stage .q-card .qtext { font-size: clamp(1.65rem, 5vw, 3rem); }
+      .stage .q-card .qsub { font-size: 1.05rem; }
+      .stage .answers { gap: clamp(10px, 2vh, 18px); }
+      .stage.ph-vote .answers { flex: 1; grid-auto-rows: 1fr; }
+      .stage .ans-btn {
+        font-size: clamp(1.15rem, 2.4vw, 1.6rem); padding: 16px 20px; min-height: 68px;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .stage .ans-card { padding: 18px 20px; }
+      .stage .ans-card .atext { font-size: clamp(1.25rem, 2.8vw, 1.75rem); }
+      .stage .commentary { font-size: clamp(1.2rem, 3vw, 1.65rem); padding: 16px; }
+      .stage .card { padding: clamp(18px, 3.5vh, 30px); }
+      .stage input[type="text"] { min-height: 60px; font-size: 1.2rem; }
+      .stage #submitFakeBtn { min-height: 60px; }
       .hidden { display: none !important; }
       @media (prefers-reduced-motion: reduce) {
         .floater, .confetti { animation: none; display: none; }
@@ -842,6 +892,7 @@
 
       /* ============================== rendering ============================== */
       function render() {
+        document.body.classList.toggle("playing", !!view);
         if (view && G) { renderGame(); return; }
         if (mode === "client" && view) { renderGame(); return; }
         if (mode === "host" && room && !G) { renderHostLobby(); return; }
@@ -1052,29 +1103,33 @@
           if (v.turnId && key !== holderKey) { holderKey = key; holderOK = false; }
           if (v.turnId && !holderOK) { renderHandover(v); return; }
         }
-        let html = headerHTML(v, v.phase === "write" || v.phase === "vote" || v.phase === "reveal" || v.phase === "scores");
-        html += chipsHTML(v);
+        let html = "<div class='stage ph-" + v.phase + "'><div class='hud'>" +
+          headerHTML(v, v.phase === "write" || v.phase === "vote" || v.phase === "reveal" || v.phase === "scores") +
+          chipsHTML(v) + "</div><div class='play'><div class='play-inner'>";
         if (v.phase === "write") html += phaseWriteHTML(v);
         else if (v.phase === "vote") html += phaseVoteHTML(v);
         else if (v.phase === "reveal") html += phaseRevealHTML(v);
         else if (v.phase === "scores") html += phaseScoresHTML(v);
         else if (v.phase === "podium") html += phasePodiumHTML(v);
-        html += emoteBarHTML();
+        html += "</div></div><div class='hud-bottom'>" + emoteBarHTML() + "</div></div>";
         $app.innerHTML = html;
         wireGame(v);
+        fitStage();
         updateTimerUI();
       }
       function renderHandover(v) {
         const holder = v.players.find(function (p) { return p.id === v.turnId; });
         if (!holder) { renderHome(); return; }
         const isWrite = v.phase === "write";
-        $app.innerHTML = headerHTML(v, false) +
+        $app.innerHTML = "<div class='stage ph-handover'><div class='hud'>" + headerHTML(v, false) + "</div><div class='play'><div class='play-inner'>" +
           "<div class='card handover'><div class='big-av'>" + esc(holder.avatar) + "</div>" +
           "<h2>Pass the phone to<br/>" + esc(holder.name) + "!</h2>" +
           "<p class='muted'>" + (isWrite ? "Your turn to secretly invent a fake answer. Everyone else — no peeking! 🙈" : "Your turn to secretly vote for the answer you think is real. No peeking! 🙈") + "</p>" +
-          "<button class='btn coral big' id='holderBtn'>I'm " + esc(holder.name) + " — let's go!</button></div>" + emoteBarHTML();
+          "<button class='btn coral big' id='holderBtn'>I'm " + esc(holder.name) + " — let's go!</button></div>" +
+          "</div></div><div class='hud-bottom'>" + emoteBarHTML() + "</div></div>";
         document.getElementById("holderBtn").addEventListener("click", function () { holderOK = true; sndSubmit(); renderGame(); });
         wireCommon(v);
+        fitStage();
       }
       function phaseWriteHTML(v) {
         let html = "<div class='q-card'><div class='qsub'>❓ The question</div><div class='qtext'>" + esc(v.qtext) + "</div></div>";
@@ -1261,6 +1316,17 @@
         const sec = Math.ceil(left / 1000);
         if ((view.phase === "write" || view.phase === "vote") && sec <= 3 && sec >= 1 && sec !== lastTickSec) { lastTickSec = sec; sndTick(); }
       }
+      /* keep the play area clear of the HUD overlays, whatever their height */
+      function fitStage() {
+        const stage = document.querySelector(".stage");
+        if (!stage) return;
+        const hud = stage.querySelector(".hud");
+        const play = stage.querySelector(".play");
+        const hb = stage.querySelector(".hud-bottom");
+        if (play && hud) play.style.paddingTop = (hud.offsetHeight + 10) + "px";
+        if (play && hb) play.style.paddingBottom = (hb.offsetHeight + 10) + "px";
+      }
+      window.addEventListener("resize", fitStage);
       setInterval(updateTimerUI, 200);
 
       /* ============================== online rooms (PeerJS) ============================== */

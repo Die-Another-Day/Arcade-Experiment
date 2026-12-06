@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Reflex Rush — Arqadex</title>
+    <meta name="description" content="Reflex Rush: wait for the green signal and tap as fast as you can. 5 rounds, false starts penalised, 2–10 players — solo vs bots, pass & play, or online rooms." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+    <style>
+      :root{
+        --bg:#edf0f8; --surface:#ffffff; --surface2:#f4f6fc; --ink:#181b30; --muted:#5c6178;
+        --line:#dde2f0; --accent:#ff4757; --accent-ink:#ffffff; --amber:#ff8f1f;
+        --go:#0dbd68; --go-dark:#079e55; --wait:#e5484d; --gold:#f5b301; --silver:#9aa3b8; --bronze:#cd7f32;
+        --chip:#e8ecf7; --shadow:0 10px 30px rgba(24,27,48,.10);
+        --pad-idle:#3a3f5c;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1120; --surface:#1b1e33; --surface2:#232642; --ink:#f2f3fb; --muted:#a7abc6;
+          --line:#2e3257; --chip:#262a4a; --shadow:0 10px 30px rgba(0,0,0,.45); --pad-idle:#2c3054;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+        min-height:100vh; touch-action:manipulation;
+      }
+      button, [role="button"], select, input{ min-height:2.75rem; font-family:inherit; }
+      button{ cursor:pointer; }
+      .wrap{ max-width:720px; margin:0 auto; padding:18px 16px 48px; }
+      header.top{ text-align:center; padding:10px 0 4px; }
+      .logo{
+        font-family:"Baloo 2", "Nunito", sans-serif; font-weight:800; font-size:clamp(2.2rem, 8vw, 3.4rem);
+        letter-spacing:.5px; line-height:1; margin:0;
+      }
+      .logo .zap{ color:var(--amber); }
+      .logo .rush{ color:var(--accent); }
+      .tagline{ color:var(--muted); font-weight:700; margin:6px 0 0; font-size:1rem; }
+      .arq{ display:inline-block; margin-top:8px; font-size:.72rem; font-weight:900; letter-spacing:2.5px; color:var(--muted); text-transform:uppercase; }
+      .card{
+        background:var(--surface); border:1px solid var(--line); border-radius:20px;
+        box-shadow:var(--shadow); padding:20px; margin-top:16px;
+      }
+      .hidden{ display:none !important; }
+      h2{ font-family:"Baloo 2", sans-serif; font-size:1.45rem; margin:0 0 6px; }
+      h3{ font-family:"Baloo 2", sans-serif; font-size:1.1rem; margin:0 0 8px; }
+      p.note{ color:var(--muted); font-weight:600; margin:4px 0 0; font-size:.95rem; }
+      label.flabel{ display:block; font-weight:900; font-size:.82rem; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+      input[type="text"], select{
+        width:100%; padding:10px 14px; font-size:1.05rem; font-weight:800; color:var(--ink);
+        background:var(--surface2); border:2px solid var(--line); border-radius:12px; outline:none;
+      }
+      input[type="text"]:focus, select:focus{ border-color:var(--accent); }
+      .nameRow{ display:flex; gap:8px; }
+      .nameRow input{ flex:1; }
+      .iconBtn{
+        flex:0 0 auto; width:52px; border-radius:12px; border:2px solid var(--line);
+        background:var(--surface2); font-size:1.35rem; line-height:1;
+      }
+      .modeGrid{ display:grid; gap:10px; margin-top:6px; }
+      @media (min-width:560px){ .modeGrid{ grid-template-columns:repeat(3,1fr); } }
+      .modeBtn{
+        border:2px solid var(--line); background:var(--surface2); border-radius:16px; padding:16px 12px;
+        text-align:left; color:var(--ink); transition:transform .08s ease, border-color .15s ease;
+      }
+      .modeBtn:active{ transform:scale(.97); }
+      .modeBtn:hover{ border-color:var(--accent); }
+      .modeBtn .micon{ font-size:1.7rem; display:block; margin-bottom:6px; }
+      .modeBtn .mtitle{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.12rem; display:block; }
+      .modeBtn .msub{ color:var(--muted); font-weight:700; font-size:.85rem; display:block; margin-top:2px; }
+      .btn{
+        border:none; border-radius:14px; padding:12px 20px; font-weight:900; font-size:1.05rem;
+        background:var(--accent); color:var(--accent-ink); width:100%; transition:transform .08s ease, filter .15s ease;
+      }
+      .btn:active{ transform:scale(.98); }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .btn.green{ background:var(--go); }
+      .btn.ghost{ background:var(--surface2); color:var(--ink); border:2px solid var(--line); }
+      .btn.amber{ background:var(--amber); color:#231600; }
+      .btnRow{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+      .btnRow .btn{ flex:1 1 140px; }
+      .howto{ display:grid; gap:8px; margin-top:10px; }
+      .howto div{ display:flex; gap:10px; align-items:flex-start; font-weight:700; color:var(--ink); }
+      .howto .n{
+        flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--amber); color:#231600;
+        display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.9rem; margin-top:1px;
+      }
+      .howto span{ color:var(--muted); font-weight:700; }
+      .howto b{ color:var(--ink); }
+      /* game */
+      .roundBar{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+      .roundLabel{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.25rem; }
+      .dots{ display:flex; gap:6px; }
+      .dot{ width:14px; height:14px; border-radius:50%; background:var(--chip); border:2px solid var(--line); }
+      .dot.done{ background:var(--amber); border-color:var(--amber); }
+      .dot.now{ background:var(--accent); border-color:var(--accent); }
+      .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+      .chip{
+        background:var(--chip); border-radius:999px; padding:6px 12px; font-weight:800; font-size:.85rem;
+        display:inline-flex; gap:6px; align-items:center; border:2px solid transparent;
+      }
+      .chip.me{ border-color:var(--amber); }
+      .chip .st{ font-weight:900; }
+      .chip .st.ok{ color:var(--go-dark); }
+      .chip .st.fs{ color:var(--wait); }
+      .chip .st.wait{ color:var(--muted); }
+      #pad{
+        margin-top:16px; width:100%; min-height:330px; border:none; border-radius:24px; color:#fff;
+        background:var(--pad-idle); display:flex; flex-direction:column; align-items:center; justify-content:center;
+        gap:8px; padding:24px; text-align:center; user-select:none; -webkit-user-select:none;
+        -webkit-tap-highlight-color:transparent; touch-action:manipulation; position:relative; overflow:hidden;
+      }
+      #pad.waiting{ background:var(--wait); animation:pulse 1s ease-in-out infinite; }
+      #pad.go{ background:var(--go); animation:none; }
+      #pad.done{ background:var(--pad-idle); }
+      #pad.falsestart{ background:#7a1622; }
+      @keyframes pulse{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.13);} }
+      #padTitle{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:clamp(2.4rem,10vw,4rem); line-height:1; pointer-events:none; }
+      #padSub{ font-weight:800; font-size:1.05rem; opacity:.92; pointer-events:none; max-width:420px; }
+      #padTimer{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:clamp(1.6rem,6vw,2.4rem); pointer-events:none; min-height:1.2em; }
+      #pad .bigEmoji{ font-size:3rem; pointer-events:none; }
+      .grade{ font-weight:900; font-size:1rem; background:rgba(255,255,255,.22); padding:4px 14px; border-radius:999px; pointer-events:none; }
+      /* ===== fullscreen game screen: the pad IS the screen ===== */
+      body.gameLock{ overflow:hidden; }
+      #scr-game{
+        position:fixed; inset:0; z-index:40; width:100%; height:100vh; height:100dvh;
+        margin:0; padding:0; border:none; border-radius:0; box-shadow:none;
+        background:var(--bg); overflow:hidden;
+      }
+      #scr-game #padWrap{ position:absolute; inset:0; }
+      #scr-game #emoteFeed{ position:absolute; inset:0; pointer-events:none; }
+      #scr-game #pad{
+        margin:0; width:100%; height:100%; min-height:0; border-radius:0;
+        padding:136px 16px 118px;
+      }
+      #scr-game #padTitle{ font-size:clamp(3rem, 13vw, 5.6rem); }
+      #scr-game #pad .bigEmoji{ font-size:3.6rem; }
+      #scr-game .emoteToast{ top:auto; bottom:128px; right:12px; }
+      .gameTop{
+        position:absolute; top:0; left:0; right:0; z-index:6; pointer-events:none;
+        padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px 16px;
+        background:linear-gradient(to bottom, rgba(8,8,18,.42), rgba(8,8,18,0));
+      }
+      .gameTop .roundLabel{ color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.35); }
+      .gameTop .note{ color:rgba(255,255,255,.92); text-shadow:0 1px 4px rgba(0,0,0,.3); margin-top:2px; }
+      .gameTop .chips{ margin-top:8px; }
+      #handoverPanel{
+        position:absolute; inset:0; z-index:4; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; background:var(--bg);
+      }
+      .gameBottom{
+        position:absolute; left:0; right:0; bottom:0; z-index:6;
+        display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
+        padding:12px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+        background:linear-gradient(to top, rgba(8,8,18,.42), rgba(8,8,18,0));
+      }
+      .gameBottom .emoteBar{ margin:0; flex-wrap:nowrap; gap:4px; }
+      .gameBottom .emoteBar button{ width:42px; height:42px; min-height:42px; border-radius:12px; font-size:1.2rem; }
+      .gameBottom #btnQuitGame{
+        width:auto; padding:9px 16px; font-size:.92rem; min-height:42px;
+        background:rgba(255,255,255,.16); color:#fff; border:2px solid rgba(255,255,255,.45);
+      }
+      @media (max-width:480px){
+        .gameBottom .emoteBar button{ width:37px; height:37px; min-height:37px; font-size:1.05rem; }
+        #scr-game #pad{ padding-top:146px; }
+      }
+      /* tables */
+      table.lb{ width:100%; border-collapse:collapse; margin-top:10px; }
+      table.lb th{ text-align:left; font-size:.75rem; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); padding:8px 8px; border-bottom:2px solid var(--line); }
+      table.lb td{ padding:10px 8px; font-weight:800; border-bottom:1px solid var(--line); vertical-align:middle; }
+      table.lb tr.me td{ background:var(--surface2); }
+      table.lb td.num, table.lb th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+      .medal{ font-size:1.15rem; }
+      .fsTag{ color:var(--wait); font-weight:900; font-size:.8rem; }
+      .winTag{ color:var(--go-dark); font-weight:900; font-size:.8rem; }
+      /* podium */
+      .podium{ display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:22px 0 6px; }
+      .stand{ text-align:center; flex:0 1 150px; }
+      .stand .who{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1rem; margin-bottom:6px; word-break:break-word; }
+      .stand .ms{ font-weight:900; color:var(--muted); font-size:.85rem; margin-bottom:8px; }
+      .stand .block{ border-radius:12px 12px 0 0; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; font-size:1.6rem; }
+      .stand.p1 .block{ height:110px; background:var(--gold); }
+      .stand.p2 .block{ height:78px; background:var(--silver); }
+      .stand.p3 .block{ height:56px; background:var(--bronze); }
+      .champBanner{
+        text-align:center; font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.5rem; margin-top:4px;
+      }
+      /* lobby */
+      .codeBig{
+        font-family:"Baloo 2", sans-serif; font-weight:800; font-size:2.6rem; letter-spacing:8px; text-align:center;
+        background:var(--surface2); border:2px dashed var(--amber); border-radius:16px; padding:10px 6px 10px 14px; margin-top:8px;
+      }
+      .playerList{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+      .playerList li{
+        display:flex; align-items:center; gap:10px; background:var(--surface2); border:1px solid var(--line);
+        border-radius:12px; padding:10px 14px; font-weight:800;
+      }
+      .playerList .tag{ margin-left:auto; font-size:.75rem; font-weight:900; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+      .status{ margin-top:10px; font-weight:800; color:var(--muted); min-height:1.4em; text-align:center; }
+      .status.err{ color:var(--wait); }
+      /* emotes */
+      .emoteBar{ display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; justify-content:center; }
+      .emoteBar button{
+        width:48px; height:48px; min-height:48px; border-radius:14px; border:2px solid var(--line);
+        background:var(--surface2); font-size:1.4rem; line-height:1;
+      }
+      .emoteBar button:active{ transform:scale(.92); }
+      #emoteFeed{ position:relative; min-height:0; }
+      .emoteToast{
+        position:absolute; right:2px; top:-6px; background:var(--surface); border:2px solid var(--line);
+        border-radius:999px; padding:6px 14px; font-weight:900; box-shadow:var(--shadow); z-index:5;
+        animation:floatUp 2.6s ease forwards; font-size:.95rem;
+      }
+      @keyframes floatUp{ 0%{ opacity:0; transform:translateY(8px);} 12%{ opacity:1; transform:translateY(0);} 80%{ opacity:1;} 100%{ opacity:0; transform:translateY(-14px);} }
+      .confetti{ position:fixed; top:-12px; width:10px; height:16px; z-index:60; pointer-events:none; border-radius:2px; animation:fall linear forwards; }
+      @keyframes fall{ to{ transform:translateY(105vh) rotate(720deg); } }
+      .statRow{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+      .statBox{ flex:1 1 100px; background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
+      .statBox .v{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.35rem; }
+      .statBox .k{ font-size:.72rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+      .passNames{ display:grid; gap:8px; margin-top:6px; }
+      .footerNote{ text-align:center; color:var(--muted); font-weight:700; font-size:.85rem; margin-top:22px; }
+      @media (prefers-reduced-motion: reduce){
+        #pad.waiting{ animation:none; }
+        .emoteToast{ animation:none; }
+        .confetti{ display:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1 class="logo"><span class="zap">⚡</span> REFLEX <span class="rush">RUSH</span></h1>
+        <p class="tagline">Wait for green… then tap faster than everyone else.</p>
+        <span class="arq">An Arqadex Game</span>
+      </header>
+
+      <!-- ============ MENU ============ -->
+      <section id="scr-menu" class="card">
+        <label class="flabel" for="myName" style="margin-top:0">Your player name</label>
+        <div class="nameRow">
+          <input type="text" id="myName" maxlength="16" autocomplete="off" />
+          <button class="iconBtn" id="btnShuffleName" title="Random cute name" aria-label="Random cute name">🎲</button>
+        </div>
+
+        <label class="flabel">Choose how to play</label>
+        <div class="modeGrid">
+          <button class="modeBtn" data-mode="solo">
+            <span class="micon">🤖</span>
+            <span class="mtitle">Solo vs Bots</span>
+            <span class="msub">Race the bots on your own device</span>
+          </button>
+          <button class="modeBtn" data-mode="pass">
+            <span class="micon">📱</span>
+            <span class="mtitle">Pass &amp; Play</span>
+            <span class="msub">2–10 friends, one device, take turns</span>
+          </button>
+          <button class="modeBtn" data-mode="online">
+            <span class="micon">🌐</span>
+            <span class="mtitle">Online Rooms</span>
+            <span class="msub">Friends join from their own devices</span>
+          </button>
+        </div>
+
+        <div class="statRow" id="menuStats">
+          <div class="statBox"><div class="v" id="statBest">—</div><div class="k">Your best</div></div>
+          <div class="statBox"><div class="v" id="statAvg">—</div><div class="k">Your average</div></div>
+          <div class="statBox"><div class="v">5</div><div class="k">Rounds</div></div>
+        </div>
+
+        <h3 style="margin-top:20px">How to play</h3>
+        <div class="howto">
+          <div><span class="n">1</span><p style="margin:0"><b>Wait.</b> <span>The pad turns red — hold your nerve. The green signal comes after a random 2–5 seconds.</span></p></div>
+          <div><span class="n">2</span><p style="margin:0"><b>Tap!</b> <span>The instant it turns green, tap the pad. Your reaction time is measured in milliseconds.</span></p></div>
+          <div><span class="n">3</span><p style="margin:0"><b>Don't jump the gun.</b> <span>Tapping before green is a false start — that round costs you a heavy 800&nbsp;ms penalty.</span></p></div>
+          <div><span class="n">4</span><p style="margin:0"><b>Win the championship.</b> <span>5 rounds. Lowest total time wins — round wins break ties. Games take about 2–3 minutes.</span></p></div>
+        </div>
+      </section>
+
+      <!-- ============ SOLO SETUP ============ -->
+      <section id="scr-solo" class="card hidden">
+        <h2>🤖 Solo vs Bots</h2>
+        <p class="note">You against the bots. Everyone reacts to the same signal — bots' times are revealed with yours each round.</p>
+        <label class="flabel" for="botCount">Number of bots</label>
+        <select id="botCount">
+          <option value="1">1 bot (2 players)</option>
+          <option value="2">2 bots (3 players)</option>
+          <option value="3" selected>3 bots (4 players)</option>
+          <option value="4">4 bots (5 players)</option>
+          <option value="5">5 bots (6 players)</option>
+          <option value="6">6 bots (7 players)</option>
+          <option value="7">7 bots (8 players)</option>
+          <option value="8">8 bots (9 players)</option>
+          <option value="9">9 bots (10 players)</option>
+        </select>
+        <label class="flabel" for="botLevel">Bot speed</label>
+        <select id="botLevel">
+          <option value="chill">Chill — beatable bots</option>
+          <option value="normal" selected>Normal — a real race</option>
+          <option value="pro">Pro — lightning bots</option>
+        </select>
+        <div class="btnRow">
+          <button class="btn ghost" data-back>← Back</button>
+          <button class="btn green" id="btnStartSolo">Start racing →</button>
+        </div>
+      </section>
+
+      <!-- ============ PASS & PLAY SETUP ============ -->
+      <section id="scr-pass" class="card hidden">
+        <h2>📱 Pass &amp; Play</h2>
+        <p class="note">One device, everyone takes a turn each round. Pass the phone to the named player — their signal timing stays secret and fair.</p>
+        <label class="flabel" for="passCount">Number of players</label>
+        <select id="passCount">
+          <option value="2" selected>2 players</option>
+          <option value="3">3 players</option>
+          <option value="4">4 players</option>
+          <option value="5">5 players</option>
+          <option value="6">6 players</option>
+          <option value="7">7 players</option>
+          <option value="8">8 players</option>
+          <option value="9">9 players</option>
+          <option value="10">10 players</option>
+        </select>
+        <label class="flabel">Player names</label>
+        <div class="passNames" id="passNames"></div>
+        <div class="btnRow">
+          <button class="btn ghost" data-back>← Back</button>
+          <button class="btn green" id="btnStartPass">Start racing →</button>
+        </div>
+      </section>
+
+      <!-- ============ ONLINE SETUP ============ -->
+      <section id="scr-online" class="card hidden">
+        <h2>🌐 Online Rooms</h2>
+        <p class="note" id="inviteNote">Create a room and share the 6-letter code — friends open Reflex Rush on their own device, choose Online Rooms and enter the code. Empty seats can be filled with bots.</p>
+        <label class="flabel">Create a room</label>
+        <button class="btn green" id="btnCreateRoom">Create room</button>
+        <label class="flabel">Or join a friend's room</label>
+        <div class="nameRow">
+          <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" style="text-transform:uppercase; letter-spacing:3px" />
+          <button class="btn amber" id="btnJoinRoom" style="flex:0 0 auto; width:auto">Join</button>
+        </div>
+        <p class="status" id="onlineStatus"></p>
+        <div class="btnRow">
+          <button class="btn ghost" data-back>← Back</button>
+        </div>
+      </section>
+
+      <!-- ============ LOBBY ============ -->
+      <section id="scr-lobby" class="card hidden">
+        <h2>🏁 Race Lobby</h2>
+        <p class="note">Share this code with your friends:</p>
+        <div class="codeBig" id="lobbyCode">------</div>
+        <div class="btnRow">
+          <button class="btn ghost" id="btnCopyCode">📋 Copy code</button>
+        </div>
+        <label class="flabel">Players in room</label>
+        <ul class="playerList" id="lobbyPlayers"></ul>
+        <div id="hostControls">
+          <label class="flabel" for="lobbyBots">Fill empty seats with bots</label>
+          <select id="lobbyBots">
+            <option value="0" selected>No bots</option>
+            <option value="1">1 bot</option>
+            <option value="2">2 bots</option>
+            <option value="3">3 bots</option>
+            <option value="4">4 bots</option>
+            <option value="5">5 bots</option>
+          </select>
+          <div class="btnRow">
+            <button class="btn green" id="btnStartOnline">Start race →</button>
+          </div>
+        </div>
+        <p class="status" id="lobbyStatus">Waiting for players…</p>
+        <div class="btnRow">
+          <button class="btn ghost" id="btnLeaveRoom">Leave room</button>
+        </div>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="scr-game" class="card hidden">
+        <div id="padWrap">
+          <button id="pad" aria-label="Reaction pad. Tap when it turns green.">
+            <span class="bigEmoji" id="padEmoji">⚡</span>
+            <span id="padTitle">GET READY</span>
+            <span id="padSub">Wait for green…</span>
+            <span id="padTimer"></span>
+            <span class="grade hidden" id="padGrade"></span>
+          </button>
+          <div id="emoteFeed"></div>
+        </div>
+
+        <div id="handoverPanel" class="hidden" style="text-align:center; padding:26px 10px 8px">
+          <div style="font-size:3rem">📱</div>
+          <h2 id="handoverText">Pass the device</h2>
+          <p class="note" id="handoverSub">Tap the button when you're holding the device and ready.</p>
+          <div class="btnRow" style="max-width:320px; margin-left:auto; margin-right:auto">
+            <button class="btn green" id="btnStartTurn">I'm ready →</button>
+          </div>
+        </div>
+
+        <div class="gameTop">
+          <div class="roundBar">
+            <span class="roundLabel" id="roundLabel">Round 1 of 5</span>
+            <span class="dots" id="roundDots"></span>
+          </div>
+          <p class="note" id="turnLabel">Get ready…</p>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <div class="gameBottom">
+          <div class="emoteBar" id="emoteBar"></div>
+          <button class="btn ghost" id="btnQuitGame">Quit</button>
+        </div>
+      </section>
+
+      <!-- ============ ROUND RESULTS ============ -->
+      <section id="scr-results" class="card hidden">
+        <h2 id="resultsTitle">Round 1 results</h2>
+        <p class="note" id="resultsSub">Leaderboard — lowest total time leads.</p>
+        <div style="overflow-x:auto">
+          <table class="lb">
+            <thead><tr><th>#</th><th>Player</th><th class="num">This round</th><th class="num">Total</th><th class="num">Wins</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <p class="status" id="resultsStatus"></p>
+        <div class="btnRow">
+          <button class="btn green" id="btnNextRound">Next round →</button>
+        </div>
+        <div class="emoteBar" id="emoteBarResults"></div>
+      </section>
+
+      <!-- ============ PODIUM ============ -->
+      <section id="scr-podium" class="card hidden">
+        <h2 style="text-align:center">🏆 Championship Results</h2>
+        <p class="champBanner" id="champBanner"></p>
+        <div class="podium" id="podiumWrap"></div>
+        <div style="overflow-x:auto">
+          <table class="lb">
+            <thead><tr><th>#</th><th>Player</th><th class="num">Best</th><th class="num">Total</th><th class="num">Wins</th></tr></thead>
+            <tbody id="finalBody"></tbody>
+          </table>
+        </div>
+        <div class="statRow" id="podiumStats">
+          <div class="statBox"><div class="v" id="statFinalBest">—</div><div class="k">Your best</div></div>
+          <div class="statBox"><div class="v" id="statFinalAvg">—</div><div class="k">Your average</div></div>
+          <div class="statBox"><div class="v" id="statFinalFS">0</div><div class="k">Your false starts</div></div>
+        </div>
+        <div class="emoteBar" id="emoteBarPodium"></div>
+        <div class="btnRow">
+          <button class="btn green" id="btnRematch">🔄 Rematch</button>
+          <button class="btn ghost" id="btnPodiumMenu">Main menu</button>
+        </div>
+      </section>
+
+      <p class="footerNote">Reflex Rush · an Arqadex game · 2–10 players · no download, just play</p>
+    </div>
+
+<script>
+(function(){
+"use strict";
+/* ================= helpers ================= */
+var $ = function(id){ return document.getElementById(id); };
+function show(id){
+  ["scr-menu","scr-solo","scr-pass","scr-online","scr-lobby","scr-game","scr-results","scr-podium"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  document.body.classList.toggle("gameLock", id === "scr-game");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function randi(a,b){ return Math.floor(rand(a,b+1)); }
+
+/* ================= names ================= */
+var ADJ = ["Fluffy","Bouncy","Sleepy","Turbo","Wiggly","Happy","Sneaky","Brave","Cosmic","Bubble","Zippy","Mellow","Peppy","Dizzy","Sunny","Wobbly","Cheeky","Mighty","Tiny","Jolly"];
+var ANIMAL = ["Panda","Penguin","Tiger","Bunny","Koala","Fox","Otter","Lion","Puppy","Kitten","Bear","Duck","Frog","Monkey","Panda","Sloth","Hippo","Zebra","Moose","Capybara"];
+function cuteName(){ return ADJ[randi(0,ADJ.length-1)] + " " + ANIMAL[randi(0,ANIMAL.length-1)]; }
+function uniqueName(taken){
+  var n, guard=0;
+  do { n = cuteName(); guard++; } while (taken.indexOf(n) >= 0 && guard < 60);
+  if (taken.indexOf(n) >= 0) n = n + " " + randi(2,99);
+  return n;
+}
+
+/* ================= audio ================= */
+var AC = null;
+function beep(freq, dur, type, vol){
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended") AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.value = vol || 0.12;
+    o.connect(g); g.connect(AC.destination);
+    var t = AC.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+function sndGo(){ beep(880, .18, "square", .10); setTimeout(function(){ beep(1320,.22,"square",.08); }, 70); }
+function sndTap(){ beep(660, .12, "sine", .12); }
+function sndFS(){ beep(160, .35, "sawtooth", .12); }
+function sndWin(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ beep(f,.25,"triangle",.12); }, i*110); }); }
+
+/* ================= game state ================= */
+var TOTAL_ROUNDS = 5;
+var FS_PENALTY = 800;   /* ms added to total for a false start */
+var DNF_MS = 900;       /* ms added for no tap at all (online timeout) */
+var mode = "solo";      /* solo | pass | online */
+var botLevel = "normal";
+var players = [];       /* {id,name,isBot,isMe,total,wins,times:[{ms,fs}],lastMs,lastFS,lastDNF,done} */
+var round = 0;
+var phase = "idle";     /* idle | waiting | go | done */
+var goTime = 0, goTimer = null, rafId = null, nextTimer = null;
+var myTimes = [];       /* session stats for local human */
+var myFS = 0;
+var passTurnPos = 0;
+var gameActive = false;
+
+function myName(){ var v = $("myName").value.trim(); return v || "You"; }
+function resetPlayer(p){ p.total = 0; p.wins = 0; p.times = []; p.lastMs = null; p.lastFS = false; p.lastDNF = false; p.done = false; }
+function makePlayer(name, opts){
+  opts = opts || {};
+  var p = { id: opts.id || ("p" + Math.random().toString(36).slice(2,9)), name: name, isBot: !!opts.isBot, isMe: !!opts.isMe };
+  resetPlayer(p); return p;
+}
+function standings(){
+  return players.slice().sort(function(a,b){
+    if (a.total !== b.total) return a.total - b.total;
+    return b.wins - a.wins;
+  });
+}
+function gradeFor(ms){
+  if (ms < 180) return "⚡ Inhuman!";
+  if (ms < 220) return "🔥 Lightning!";
+  if (ms < 280) return "🚀 Blazing!";
+  if (ms < 350) return "👏 Quick!";
+  if (ms < 450) return "🙂 Steady";
+  return "🐢 Sleepy…";
+}
+function botReaction(){
+  var lo, hi;
+  if (botLevel === "chill"){ lo = 300; hi = 560; }
+  else if (botLevel === "pro"){ lo = 185; hi = 330; }
+  else { lo = 225; hi = 430; }
+  return Math.round(lo + Math.pow(Math.random(), 1.4) * (hi - lo));
+}
+function recordResult(p, ms, fs, dnf){
+  p.lastMs = fs ? null : ms; p.lastFS = !!fs; p.lastDNF = !!dnf; p.done = true;
+  p.times.push({ ms: fs ? null : ms, fs: !!fs, dnf: !!dnf });
+  p.total += fs ? FS_PENALTY : (dnf ? DNF_MS : ms);
+  if (mode !== "online" || p.isMe){
+    if (fs) myFS++;
+    else if (!dnf && ms != null) myTimes.push(ms);
+  }
+}
+function roundWinner(){
+  var best = null;
+  players.forEach(function(p){ if (!p.lastFS && !p.lastDNF && p.lastMs != null && (best === null || p.lastMs < best.lastMs)) best = p; });
+  return best;
+}
+
+/* ================= pad ================= */
+var pad = $("pad");
+function padSet(state, title, sub, emoji){
+  pad.className = state;
+  pad.id = "pad";
+  $("padTitle").textContent = title;
+  $("padSub").textContent = sub;
+  $("padEmoji").textContent = emoji;
+  $("padGrade").classList.add("hidden");
+}
+function stopLiveTimer(){ if (rafId) cancelAnimationFrame(rafId); rafId = null; }
+function startLiveTimer(){
+  stopLiveTimer();
+  var el = $("padTimer");
+  function tick(){
+    el.textContent = Math.floor(performance.now() - goTime) + " ms";
+    rafId = requestAnimationFrame(tick);
+  }
+  tick();
+}
+function clearTimers(){
+  if (goTimer){ clearTimeout(goTimer); goTimer = null; }
+  if (nextTimer){ clearTimeout(nextTimer); nextTimer = null; }
+  stopLiveTimer();
+}
+
+/* start a wait->GO attempt for the local human. cb({ms}) or cb({fs:true}) */
+var attemptCb = null;
+function startAttempt(playerName){
+  phase = "waiting";
+  padSet("waiting", "WAIT…", playerName + " — tap the moment it turns green. Too soon = false start!", "🔴");
+  $("padTimer").textContent = "";
+  var delay = rand(2000, 5000);
+  goTimer = setTimeout(function(){
+    goTimer = null;
+    phase = "go";
+    goTime = performance.now();
+    padSet("go", "TAP!", "Tap NOW!", "🟢");
+    sndGo();
+    startLiveTimer();
+    if (mode === "online") onlineOnLocalGo();
+  }, delay);
+}
+function padTap(){
+  if (!gameActive) return;
+  if (mode === "online") { onlinePadTap(); return; }
+  if (phase === "waiting"){
+    /* false start */
+    clearTimers();
+    phase = "done";
+    padSet("falsestart", "TOO SOON!", "False start — that's an " + FS_PENALTY + " ms penalty this round.", "🚨");
+    $("padTimer").textContent = "FALSE START";
+    sndFS();
+    var cb = attemptCb; attemptCb = null;
+    if (cb) cb({ fs: true });
+  } else if (phase === "go"){
+    var ms = Math.round(performance.now() - goTime);
+    stopLiveTimer();
+    phase = "done";
+    padSet("done", ms + " ms", "Your reaction time", "⚡");
+    $("padTimer").textContent = "";
+    var g = $("padGrade"); g.textContent = gradeFor(ms); g.classList.remove("hidden");
+    sndTap();
+    var cb2 = attemptCb; attemptCb = null;
+    if (cb2) cb2({ ms: ms });
+  }
+}
+pad.addEventListener("pointerdown", function(e){ e.preventDefault(); padTap(); });
+pad.addEventListener("keydown", function(e){
+  if (e.code === "Space" || e.code === "Enter"){ e.preventDefault(); padTap(); }
+});
+document.addEventListener("keydown", function(e){
+  if ((e.code === "Space" || e.code === "Enter") && !$("scr-game").classList.contains("hidden") && $("padWrap").style.display !== "none" && $("handoverPanel").classList.contains("hidden")){
+    if (e.target.tagName !== "INPUT" && e.target.tagName !== "SELECT" && e.target.tagName !== "BUTTON"){ e.preventDefault(); padTap(); }
+  }
+});
+
+/* ================= chips / dots ================= */
+function renderDots(){
+  var d = "";
+  for (var i = 1; i <= TOTAL_ROUNDS; i++){
+    d += '<span class="dot' + (i < round ? " done" : (i === round ? " now" : "")) + '"></span>';
+  }
+  $("roundDots").innerHTML = d;
+  $("roundLabel").textContent = "Round " + Math.min(round, TOTAL_ROUNDS) + " of " + TOTAL_ROUNDS;
+}
+function renderChips(){
+  $("chips").innerHTML = players.map(function(p){
+    var st;
+    if (!p.done) st = '<span class="st wait">waiting</span>';
+    else if (p.lastFS) st = '<span class="st fs">false start</span>';
+    else if (p.lastDNF) st = '<span class="st fs">no tap</span>';
+    else st = '<span class="st ok">' + p.lastMs + ' ms</span>';
+    return '<span class="chip' + (p.isMe ? " me" : "") + '">' + (p.isBot ? "🤖 " : "🙂 ") + esc(p.name) + " · " + st + "</span>";
+  }).join("");
+}
+
+/* ================= local game flow (solo + pass) ================= */
+function startLocalGame(){
+  gameActive = true;
+  round = 0;
+  players.forEach(resetPlayer);
+  show("scr-game");
+  nextLocalRound();
+}
+function nextLocalRound(){
+  round++;
+  if (round > TOTAL_ROUNDS){ showPodium(); return; }
+  players.forEach(function(p){ p.done = false; p.lastMs = null; p.lastFS = false; p.lastDNF = false; });
+  renderDots(); renderChips();
+  if (mode === "solo"){
+    $("handoverPanel").classList.add("hidden");
+    $("padWrap").style.display = "";
+    $("turnLabel").textContent = "Your turn — bots race the same signal.";
+    attemptCb = function(res){
+      recordResult(players[0], res.ms, res.fs, false);
+      players.forEach(function(p){
+        if (p.isBot){
+          if (Math.random() < 0.06) recordResult(p, null, true, false);
+          else recordResult(p, botReaction(), false, false);
+        }
+      });
+      renderChips();
+      var w = roundWinner(); if (w) w.wins++;
+      nextTimer = setTimeout(showRoundResults, 1400);
+    };
+    startAttempt(players[0].name);
+  } else {
+    passTurnPos = 0;
+    beginPassTurn();
+  }
+}
+function beginPassTurn(){
+  if (passTurnPos >= players.length){
+    var w = roundWinner(); if (w) w.wins++;
+    renderChips();
+    nextTimer = setTimeout(showRoundResults, 1200);
+    return;
+  }
+  var p = players[passTurnPos];
+  renderChips();
+  $("turnLabel").textContent = "Round " + round + " — " + p.name + "'s turn (" + (passTurnPos + 1) + " of " + players.length + ")";
+  $("handoverText").textContent = "Pass to " + p.name;
+  $("handoverSub").textContent = p.name + ", tap the button when you're holding the device. Nobody peek at anyone else's timing!";
+  $("handoverPanel").classList.remove("hidden");
+  $("padWrap").style.display = "none";
+  phase = "idle";
+}
+$("btnStartTurn").addEventListener("click", function(){
+  var p = players[passTurnPos];
+  $("handoverPanel").classList.add("hidden");
+  $("padWrap").style.display = "";
+  attemptCb = function(res){
+    recordResult(p, res.ms, res.fs, false);
+    passTurnPos++;
+    renderChips();
+    nextTimer = setTimeout(beginPassTurn, 1100);
+  };
+  startAttempt(p.name);
+});
+
+/* ================= results & podium ================= */
+function resultCell(p){
+  if (p.lastFS) return '<span class="fsTag">FALSE START</span>';
+  if (p.lastDNF) return '<span class="fsTag">NO TAP</span>';
+  return p.lastMs + " ms";
+}
+function showRoundResults(){
+  var w = roundWinner();
+  $("resultsTitle").textContent = "Round " + round + " results";
+  $("resultsSub").textContent = w ? ("🏆 " + w.name + " takes the round with " + w.lastMs + " ms! Lowest total time leads the championship.") : "No valid taps that round — everyone jumped or slept!";
+  var st = standings();
+  $("resultsBody").innerHTML = st.map(function(p, i){
+    return "<tr" + (p.isMe ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" + (p.isBot ? "🤖 " : "🙂 ") + esc(p.name) + (w === p ? ' <span class="winTag">ROUND WINNER</span>' : "") + "</td><td class='num'>" + resultCell(p) + "</td><td class='num'>" + p.total + " ms</td><td class='num'>" + p.wins + "</td></tr>";
+  }).join("");
+  show("scr-results");
+  if (mode === "online"){
+    $("btnNextRound").classList.add("hidden");
+    $("resultsStatus").textContent = isHost ? "Next round starting soon…" : "Waiting for the host to start the next round…";
+  } else {
+    $("btnNextRound").classList.remove("hidden");
+    $("btnNextRound").textContent = round >= TOTAL_ROUNDS ? "See the podium 🏆" : "Next round →";
+    $("resultsStatus").textContent = "";
+  }
+}
+$("btnNextRound").addEventListener("click", function(){
+  if (round >= TOTAL_ROUNDS) showPodium(); else { show("scr-game"); nextLocalRound(); }
+});
+function bestOf(p){
+  var v = p.times.filter(function(t){ return !t.fs && !t.dnf && t.ms != null; }).map(function(t){ return t.ms; });
+  return v.length ? Math.min.apply(null, v) : null;
+}
+function showPodium(){
+  gameActive = false;
+  clearTimers();
+  var st = standings();
+  var champ = st[0];
+  $("champBanner").textContent = "👑 " + champ.name + " is the Reflex Champion!";
+  var order = [st[1], st[0], st[2]].filter(Boolean);
+  var cls = {}; if (st[0]) cls[st[0].id] = "p1"; if (st[1]) cls[st[1].id] = "p2"; if (st[2]) cls[st[2].id] = "p3";
+  var medal = {}; if (st[0]) medal[st[0].id] = "🥇"; if (st[1]) medal[st[1].id] = "🥈"; if (st[2]) medal[st[2].id] = "🥉";
+  $("podiumWrap").innerHTML = order.map(function(p){
+    return '<div class="stand ' + cls[p.id] + '"><div class="who">' + esc(p.name) + '</div><div class="ms">' + p.total + ' ms total</div><div class="block">' + medal[p.id] + "</div></div>";
+  }).join("");
+  $("finalBody").innerHTML = st.map(function(p, i){
+    var b = bestOf(p);
+    return "<tr" + (p.isMe ? ' class="me"' : "") + "><td><span class='medal'>" + (medal[p.id] || (i + 1)) + "</span></td><td>" + (p.isBot ? "🤖 " : "🙂 ") + esc(p.name) + "</td><td class='num'>" + (b == null ? "—" : b + " ms") + "</td><td class='num'>" + p.total + " ms</td><td class='num'>" + p.wins + "</td></tr>";
+  }).join("");
+  var mine = players.filter(function(p){ return p.isMe; })[0] || players[0];
+  var mb = mine ? bestOf(mine) : null;
+  $("statFinalBest").textContent = mb == null ? "—" : mb + " ms";
+  $("statFinalAvg").textContent = myTimes.length ? Math.round(myTimes.reduce(function(a,b){ return a+b; }, 0) / myTimes.length) + " ms" : "—";
+  $("statFinalFS").textContent = myFS;
+  updateMenuStats();
+  show("scr-podium");
+  if (mine === champ || mode === "pass") sndWin();
+  confettiBurst();
+}
+function confettiBurst(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors = ["#ff4757","#ff8f1f","#0dbd68","#f5b301","#3a86ff","#ff5d8f"];
+  for (var i = 0; i < 70; i++){
+    var c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * 0.5) + "s";
+    document.body.appendChild(c);
+    (function(el){ setTimeout(function(){ el.remove(); }, 4200); })(c);
+  }
+}
+function updateMenuStats(){
+  $("statBest").textContent = myTimes.length ? Math.min.apply(null, myTimes) + " ms" : "—";
+  $("statAvg").textContent = myTimes.length ? Math.round(myTimes.reduce(function(a,b){ return a+b; }, 0) / myTimes.length) + " ms" : "—";
+}
+$("btnRematch").addEventListener("click", function(){
+  myFS = 0;
+  if (mode === "online"){ onlineRematch(); return; }
+  startLocalGame();
+});
+$("btnPodiumMenu").addEventListener("click", goMenu);
+$("btnQuitGame").addEventListener("click", goMenu);
+function goMenu(){
+  gameActive = false;
+  clearTimers();
+  phase = "idle";
+  if (mode === "online") leaveOnline();
+  show("scr-menu");
+}
+
+/* ================= emotes ================= */
+var EMOTES = ["🔥","😂","😱","👏","🏆","🐢","⚡","🎉"];
+function buildEmoteBars(){
+  ["emoteBar","emoteBarResults","emoteBarPodium"].forEach(function(id){
+    $(id).innerHTML = EMOTES.map(function(e){ return '<button data-emote="' + e + '" aria-label="Send emote ' + e + '">' + e + "</button>"; }).join("");
+  });
+  document.querySelectorAll("[data-emote]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var e = b.getAttribute("data-emote");
+      showEmote(myDisplayName(), e);
+      if (mode === "online") onlineSendEmote(e);
+    });
+  });
+}
+function myDisplayName(){
+  if (mode === "online"){ var me = players.filter(function(p){ return p.isMe; })[0]; if (me) return me.name; }
+  if (mode === "pass") return "Table";
+  return myName();
+}
+function showEmote(name, e){
+  var feed = $("emoteFeed");
+  if ($("scr-game").classList.contains("hidden")) feed = null;
+  var toast = document.createElement("div");
+  toast.className = "emoteToast";
+  toast.textContent = name + " " + e;
+  if (feed) feed.appendChild(toast);
+  else { document.querySelector(".wrap").appendChild(toast); toast.style.position = "fixed"; toast.style.right = "16px"; toast.style.top = "16px"; }
+  setTimeout(function(){ toast.remove(); }, 2700);
+}
+
+/* ================= menu / setup wiring ================= */
+$("myName").value = cuteName();
+$("btnShuffleName").addEventListener("click", function(){ $("myName").value = cuteName(); });
+document.querySelectorAll("[data-mode]").forEach(function(b){
+  b.addEventListener("click", function(){
+    mode = b.getAttribute("data-mode");
+    if (mode === "solo") show("scr-solo");
+    else if (mode === "pass"){ renderPassNames(); show("scr-pass"); }
+    else show("scr-online");
+  });
+});
+document.querySelectorAll("[data-back]").forEach(function(b){
+  b.addEventListener("click", function(){ show("scr-menu"); });
+});
+$("btnStartSolo").addEventListener("click", function(){
+  botLevel = $("botLevel").value;
+  var n = parseInt($("botCount").value, 10);
+  players = [makePlayer(myName(), { isMe: true })];
+  var taken = [players[0].name];
+  for (var i = 0; i < n; i++){ var nm = uniqueName(taken); taken.push(nm); players.push(makePlayer(nm, { isBot: true })); }
+  myFS = 0;
+  startLocalGame();
+});
+function renderPassNames(){
+  var n = parseInt($("passCount").value, 10);
+  var wrap = $("passNames"); wrap.innerHTML = "";
+  var taken = [];
+  for (var i = 0; i < n; i++){
+    var row = document.createElement("div"); row.className = "nameRow";
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.maxLength = 16; inp.value = i === 0 ? myName() : uniqueName(taken);
+    taken.push(inp.value);
+    inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
+    var sh = document.createElement("button");
+    sh.className = "iconBtn"; sh.textContent = "🎲"; sh.title = "Random name"; sh.setAttribute("aria-label", "Random name for player " + (i + 1));
+    (function(input){ sh.addEventListener("click", function(){ input.value = cuteName(); }); })(inp);
+    row.appendChild(inp); row.appendChild(sh);
+    wrap.appendChild(row);
+  }
+}
+$("passCount").addEventListener("change", renderPassNames);
+$("btnStartPass").addEventListener("click", function(){
+  var inputs = $("passNames").querySelectorAll("input");
+  players = [];
+  inputs.forEach(function(inp, i){ players.push(makePlayer(inp.value.trim() || ("Player " + (i + 1)), { isMe: i === 0 })); });
+  myFS = 0;
+  startLocalGame();
+});
+
+/* ================= ONLINE (PeerJS, host-authoritative) ================= */
+var PEER_PREFIX = "arqadex-reflex-rush-";
+var peer = null, isHost = false, roomCode = "";
+var conns = {};        /* host: peerId -> conn ; guest: {host: conn} */
+var hostResults = {};  /* peerId/'me'/'bot:id' -> result */
+var onlineStarted = false;
+var guestGoReceived = false;
+
+function makeCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+  for (var i = 0; i < 6; i++) s += chars[randi(0, chars.length - 1)];
+  return s;
+}
+function onlineStatus(msg, err){ var el = $("onlineStatus"); el.textContent = msg || ""; el.className = "status" + (err ? " err" : ""); }
+function peerAvailable(){ return typeof window.Peer !== "undefined"; }
+
+$("btnCreateRoom").addEventListener("click", function(){
+  if (!peerAvailable()){ onlineStatus("Online play needs an internet connection (PeerJS failed to load). Try Solo or Pass & Play.", true); return; }
+  roomCode = makeCode();
+  onlineStatus("Creating room…");
+  try { peer = new Peer(PEER_PREFIX + roomCode); }
+  catch(e){ onlineStatus("Could not create a room. Check your connection and try again.", true); return; }
+  isHost = true;
+  peer.on("open", function(){
+    players = [makePlayer(myName(), { isMe: true, id: "host" })];
+    conns = {};
+    enterLobby();
+    onlineStatus("");
+  });
+  peer.on("connection", function(conn){ hostOnConnection(conn); });
+  peer.on("error", function(err){
+    if (err.type === "unavailable-id"){ roomCode = makeCode(); try{ peer.destroy(); }catch(e){} $("btnCreateRoom").click(); }
+    else onlineStatus("Connection error: " + err.type, true);
+  });
+});
+$("btnJoinRoom").addEventListener("click", function(){
+  if (!peerAvailable()){ onlineStatus("Online play needs an internet connection (PeerJS failed to load). Try Solo or Pass & Play.", true); return; }
+  var code = $("joinCode").value.trim().toUpperCase();
+  if (code.length !== 6){ onlineStatus("Enter the 6-letter room code.", true); return; }
+  roomCode = code;
+  onlineStatus("Joining room " + code + "…");
+  try { peer = new Peer(); } catch(e){ onlineStatus("Could not connect. Check your connection.", true); return; }
+  isHost = false;
+  peer.on("open", function(){
+    var conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+    conns = { host: conn };
+    var joined = false;
+    conn.on("open", function(){
+      joined = true;
+      conn.send({ type: "hello", name: myName() });
+      onlineStatus("Connected! Waiting for the lobby…");
+    });
+    conn.on("data", function(msg){ guestOnData(msg); });
+    conn.on("close", function(){
+      if (onlineStarted) { alert2("The host left the game."); goMenu(); }
+    });
+    setTimeout(function(){ if (!joined) onlineStatus("Couldn't reach that room. Check the code — and that the host is still in the lobby.", true); }, 9000);
+  });
+  peer.on("error", function(err){
+    if (err.type === "peer-unavailable") onlineStatus("Room not found. Check the code and try again.", true);
+    else onlineStatus("Connection error: " + err.type, true);
+  });
+});
+function alert2(msg){ onlineStatus(msg, true); $("lobbyStatus").textContent = msg; }
+
+function enterLobby(){
+  show("scr-lobby");
+  $("lobbyCode").textContent = roomCode;
+  $("hostControls").style.display = isHost ? "" : "none";
+  $("btnStartOnline").textContent = "Start race →";
+  renderLobby();
+}
+function renderLobby(){
+  $("lobbyPlayers").innerHTML = players.map(function(p){
+    var tag = p.isBot ? "Bot" : (p.isMe ? "You" : (isHost && p.id === "host" ? "Host" : "Player"));
+    if (p.id === "host") tag = p.isMe ? "You · Host" : "Host";
+    return "<li>" + (p.isBot ? "🤖 " : "🙂 ") + esc(p.name) + '<span class="tag">' + tag + "</span></li>";
+  }).join("");
+  var humans = players.filter(function(p){ return !p.isBot; }).length;
+  $("lobbyStatus").textContent = isHost
+    ? (humans < 2 ? "Share the code — you need at least 1 friend (or add bots) to start." : humans + " player" + (humans > 1 ? "s" : "") + " in the room. Hit Start when ready!")
+    : "You're in! Waiting for the host to start the race…";
+  if (isHost) $("btnStartOnline").disabled = false;
+}
+$("btnCopyCode").addEventListener("click", function(){
+  var done = function(){ $("btnCopyCode").textContent = "✅ Copied!"; setTimeout(function(){ $("btnCopyCode").textContent = "📋 Copy code"; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(roomCode).then(done, done);
+  else done();
+});
+$("btnLeaveRoom").addEventListener("click", goMenu);
+function leaveOnline(){
+  onlineStarted = false;
+  clearTimers();
+  try { if (peer) peer.destroy(); } catch(e){}
+  peer = null; conns = {}; isHost = false;
+}
+
+/* ---- host side ---- */
+function hostOnConnection(conn){
+  conn.on("open", function(){
+    conns[conn.peer] = conn;
+    conn.on("data", function(msg){ hostOnData(conn, msg); });
+    conn.on("close", function(){ hostOnDisconnect(conn.peer); });
+  });
+}
+function hostBroadcast(msg){ Object.keys(conns).forEach(function(k){ try{ conns[k].send(msg); }catch(e){} }); }
+function hostLobbySync(){
+  hostBroadcast({ type: "lobby", players: players.map(function(p){ return { id: p.id, name: p.name, isBot: p.isBot }; }) });
+  renderLobby();
+}
+function hostOnData(conn, msg){
+  if (!msg || !msg.type) return;
+  if (msg.type === "hello"){
+    if (onlineStarted){ conn.send({ type: "full" }); return; }
+    if (players.length >= 10){ conn.send({ type: "full" }); return; }
+    var p = makePlayer(String(msg.name || "Player").slice(0, 16), { id: conn.peer });
+    players.push(p);
+    hostLobbySync();
+  }
+  else if (msg.type === "result"){ hostCollect(conn.peer, msg); }
+  else if (msg.type === "emote"){ showEmote(playerNameById(conn.peer), msg.e); hostBroadcast({ type: "emote", name: playerNameById(conn.peer), e: msg.e }); }
+}
+function hostOnDisconnect(peerId){
+  delete conns[peerId];
+  if (!onlineStarted){
+    players = players.filter(function(p){ return p.id !== peerId; });
+    hostLobbySync();
+  } else {
+    /* bot takes over the seat for the rest of the game */
+    players.forEach(function(p){ if (p.id === peerId){ p.isBot = true; p.name = p.name + " (bot)"; } });
+    hostCollect(peerId, { auto: true });
+  }
+}
+function playerNameById(id){
+  var p = players.filter(function(x){ return x.id === id; })[0];
+  return p ? p.name : "Player";
+}
+$("btnStartOnline").addEventListener("click", function(){
+  var bots = parseInt($("lobbyBots").value, 10) || 0;
+  var taken = players.map(function(p){ return p.name; });
+  for (var i = 0; i < bots && players.length < 10; i++){
+    var nm = uniqueName(taken); taken.push(nm);
+    players.push(makePlayer(nm, { isBot: true }));
+  }
+  if (players.length < 2){ $("lobbyStatus").textContent = "You need at least 2 players — invite a friend or add a bot."; return; }
+  onlineStarted = true;
+  players.forEach(resetPlayer);
+  hostBroadcast({ type: "start", players: players.map(function(p){ return { id: p.id, name: p.name, isBot: p.isBot }; }) });
+  round = 0;
+  myFS = 0;
+  show("scr-game");
+  nextTimer = setTimeout(hostNextRound, 600);
+});
+function hostNextRound(){
+  round++;
+  if (round > TOTAL_ROUNDS){
+    hostBroadcast({ type: "gameover", players: snapshot() });
+    showPodium();
+    return;
+  }
+  players.forEach(function(p){ p.done = false; p.lastMs = null; p.lastFS = false; p.lastDNF = false; });
+  hostResults = {};
+  renderDots(); renderChips();
+  $("handoverPanel").classList.add("hidden");
+  $("padWrap").style.display = "";
+  $("turnLabel").textContent = "Everyone races the same signal — wait for green!";
+  hostBroadcast({ type: "roundWait", round: round });
+  startAttempt("Everyone");
+  /* host's own attempt callback resolves via onlineOnLocalGo/host local tap path below */
+  attemptCb = function(res){ hostCollect("me", res); };
+}
+function snapshot(){
+  return players.map(function(p){
+    return { id: p.id, name: p.name, isBot: p.isBot, total: p.total, wins: p.wins, times: p.times, lastMs: p.lastMs, lastFS: p.lastFS, lastDNF: p.lastDNF };
+  });
+}
+function hostCollect(key, res){
+  if (!onlineStarted || round < 1 || round > TOTAL_ROUNDS) return;
+  var p = null;
+  if (key === "me") p = players.filter(function(x){ return x.isMe; })[0];
+  else p = players.filter(function(x){ return x.id === key; })[0];
+  if (!p || p.done) return;
+  if (res && res.auto){ /* disconnected: bot result */
+    if (Math.random() < 0.06) recordResult(p, null, true, false); else recordResult(p, botReaction(), false, false);
+  } else if (res && res.fs) recordResult(p, null, true, false);
+  else if (res && typeof res.ms === "number") recordResult(p, res.ms, false, false);
+  else if (res && res.dnf) recordResult(p, null, false, true);
+  renderChips();
+  checkHostRoundDone();
+}
+function checkHostRoundDone(){
+  var pending = players.filter(function(p){ return !p.done && !p.isBot; });
+  if (pending.length === 0) finishHostRound();
+}
+function finishHostRound(){
+  players.forEach(function(p){
+    if (!p.done && p.isBot){
+      if (Math.random() < 0.06) recordResult(p, null, true, false);
+      else recordResult(p, botReaction(), false, false);
+    }
+  });
+  var w = roundWinner(); if (w) w.wins++;
+  renderChips();
+  hostBroadcast({ type: "roundResults", round: round, players: snapshot() });
+  nextTimer = setTimeout(function(){
+    showRoundResults();
+    nextTimer = setTimeout(function(){
+      if (round >= TOTAL_ROUNDS){
+        hostBroadcast({ type: "gameover", players: snapshot() });
+        showPodium();
+      } else hostNextRound();
+    }, 4500);
+  }, 1200);
+}
+/* when the host's own GO fires (or the host false-starts and releases the round),
+   tell every guest the signal is live, then arm the no-tap safety timer */
+function onlineOnLocalGo(){
+  if (!isHost) return;
+  hostBroadcast({ type: "go" });
+  nextTimer = setTimeout(function(){
+    players.forEach(function(p){ if (!p.done && !p.isBot && !p.isMe) hostCollect(p.id, { dnf: true }); });
+    if (!players.filter(function(x){ return x.isMe; })[0].done) hostCollect("me", { dnf: true });
+  }, 6000);
+}
+
+/* ---- guest side ---- */
+function guestOnData(msg){
+  if (!msg || !msg.type) return;
+  if (msg.type === "full"){ onlineStatus("That room is full or already racing. Ask for a new code.", true); }
+  else if (msg.type === "lobby"){
+    var myId = peer.id;
+    players = msg.players.map(function(sp){
+      var p = makePlayer(sp.name, { id: sp.id, isBot: sp.isBot, isMe: sp.id === myId });
+      return p;
+    });
+    if (!players.some(function(p){ return p.isMe; })){
+      /* host lists guests by their peer id — match by connection peer id format */
+      players.forEach(function(p){ if (!p.isBot && p.id !== "host" && p.id === peer.id) p.isMe = true; });
+    }
+    enterLobby();
+  }
+  else if (msg.type === "start"){
+    onlineStarted = true;
+    var myId2 = peer.id;
+    players = msg.players.map(function(sp){
+      var p = makePlayer(sp.name, { id: sp.id, isBot: sp.isBot, isMe: sp.id === myId2 });
+      return p;
+    });
+    players.forEach(resetPlayer);
+    round = 0; myFS = 0;
+    show("scr-game");
+  }
+  else if (msg.type === "roundWait"){
+    round = msg.round;
+    players.forEach(function(p){ p.done = false; p.lastMs = null; p.lastFS = false; p.lastDNF = false; });
+    guestGoReceived = false;
+    renderDots(); renderChips();
+    $("handoverPanel").classList.add("hidden");
+    $("padWrap").style.display = "";
+    $("turnLabel").textContent = "Everyone races the same signal — wait for green!";
+    phase = "waiting";
+    padSet("waiting", "WAIT…", "Tap the moment it turns green. Too soon = false start!", "🔴");
+    $("padTimer").textContent = "";
+    show("scr-game");
+  }
+  else if (msg.type === "go"){
+    if (phase !== "waiting") return;
+    guestGoReceived = true;
+    phase = "go";
+    goTime = performance.now();
+    padSet("go", "TAP!", "Tap NOW!", "🟢");
+    sndGo();
+    startLiveTimer();
+  }
+  else if (msg.type === "roundResults"){
+    applySnapshot(msg.players);
+    renderChips();
+    showRoundResults();
+  }
+  else if (msg.type === "gameover"){
+    applySnapshot(msg.players);
+    showPodium();
+  }
+  else if (msg.type === "rematch"){
+    players.forEach(resetPlayer);
+    round = 0; myFS = 0;
+    show("scr-game");
+  }
+  else if (msg.type === "emote"){ showEmote(msg.name, msg.e); }
+}
+function applySnapshot(snap){
+  var myId = peer ? peer.id : null;
+  players = snap.map(function(sp){
+    var p = makePlayer(sp.name, { id: sp.id, isBot: sp.isBot, isMe: sp.id === myId || sp.id === "host" && isHost });
+    p.total = sp.total; p.wins = sp.wins; p.times = sp.times || [];
+    p.lastMs = sp.lastMs; p.lastFS = sp.lastFS; p.lastDNF = sp.lastDNF; p.done = true;
+    return p;
+  });
+  if (isHost) players.forEach(function(p){ p.isMe = p.id === "host"; });
+}
+function onlinePadTap(){
+  if (isHost){ padTapLocalOnline(); return; }
+  if (phase === "waiting"){
+    phase = "done";
+    padSet("falsestart", "TOO SOON!", "False start — that's an " + FS_PENALTY + " ms penalty this round.", "🚨");
+    $("padTimer").textContent = "FALSE START";
+    sndFS();
+    myFS++;
+    sendToHost({ type: "result", fs: true });
+  } else if (phase === "go"){
+    var ms = Math.round(performance.now() - goTime);
+    stopLiveTimer();
+    phase = "done";
+    padSet("done", ms + " ms", "Your reaction time", "⚡");
+    $("padTimer").textContent = "";
+    var g = $("padGrade"); g.textContent = gradeFor(ms); g.classList.remove("hidden");
+    sndTap();
+    myTimes.push(ms);
+    sendToHost({ type: "result", ms: ms });
+  }
+}
+/* host taps go through the normal attempt callback, but padTap() routes online here: */
+function padTapLocalOnline(){
+  if (phase === "waiting"){
+    clearTimers();
+    phase = "done";
+    padSet("falsestart", "TOO SOON!", "False start — that's an " + FS_PENALTY + " ms penalty this round.", "🚨");
+    $("padTimer").textContent = "FALSE START";
+    sndFS();
+    hostBroadcast({ type: "go" }); /* release everyone else fairly: round continues for others */
+    var cb = attemptCb; attemptCb = null;
+    if (cb) cb({ fs: true });
+    /* guests who already false-started are done; others still race: give them their GO now */
+    players.forEach(function(p){ if (!p.done && p.isBot){ /* bots resolved at finish */ } });
+    /* start the no-tap safety for guests */
+    onlineOnLocalGo();
+  } else if (phase === "go"){
+    var ms = Math.round(performance.now() - goTime);
+    stopLiveTimer();
+    phase = "done";
+    padSet("done", ms + " ms", "Your reaction time", "⚡");
+    $("padTimer").textContent = "";
+    var g = $("padGrade"); g.textContent = gradeFor(ms); g.classList.remove("hidden");
+    sndTap();
+    var cb2 = attemptCb; attemptCb = null;
+    if (cb2) cb2({ ms: ms });
+  }
+}
+function sendToHost(msg){ var c = conns.host; if (c && c.open) c.send(msg); }
+function onlineSendEmote(e){
+  if (isHost) hostBroadcast({ type: "emote", name: myDisplayName(), e: e });
+  else sendToHost({ type: "emote", e: e });
+}
+function onlineRematch(){
+  if (isHost){
+    players.forEach(resetPlayer);
+    round = 0;
+    hostBroadcast({ type: "rematch" });
+    show("scr-game");
+    nextTimer = setTimeout(hostNextRound, 600);
+  } else {
+    $("champBanner").textContent = "Waiting for the host to start the rematch…";
+    sendToHost({ type: "emote", e: "🔄" });
+  }
+}
+
+/* ================= invite link (?room=CODE) ================= */
+(function(){
+  try{
+    var q = new URLSearchParams(window.location.search);
+    var room = q.get("room");
+    if (room && room.length === 6){
+      mode = "online";
+      $("joinCode").value = room.toUpperCase();
+      $("inviteNote").innerHTML = "🎉 <b>You've been invited!</b> Your room code is filled in below — tap <b>Join</b> to jump in.";
+      show("scr-online");
+    }
+  }catch(e){}
+})();
+
+buildEmoteBars();
+updateMenuStats();
+})();
+</script>
+  </body>
+</html>

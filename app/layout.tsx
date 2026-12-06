@@ -1,5 +1,13 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
+
+// v2.7 fullscreen shell: let game pages extend under the phone
+// notch / status bar so the frame is truly edge to edge.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
 import { GAMES } from '@/lib/games'
 
 /** Structured data so search engines understand the site: a WebSite plus

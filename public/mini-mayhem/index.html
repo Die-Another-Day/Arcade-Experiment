@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Play Mini Mayhem online free — the chaotic obstacle-course game. Run, jump and dodge moving platforms, spikes, swinging hammers and falling rocks. Last player standing wins! Solo vs bots, pass & play, and online rooms with friends. No download." />
+    <link rel="icon" href="data:," />
+    <title>Mini Mayhem — Play Online Free | Arqadex</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      :root{
+        --bg:#eaf6ff; --panel:#ffffff; --panel2:#f2f9ff; --ink:#14273d; --ink2:#47617e; --line:#cfe4f5; --accent:#ff5d3a; --accent2:#ffb020; --good:#18b26b;
+        --bad:#e8384f; --chip:#e3f1fd; --shadow:0 10px 30px rgba(20,60,110,.14);
+        --btn:#14273d;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0b1626; --panel:#12233c; --panel2:#0f1e34; --ink:#eef6ff; --ink2:#a9c2dc;
+          --line:#24405f; --chip:#1b3355; --shadow:0 10px 30px rgba(0,0,0,.45); --btn:#ffb020;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Nunito",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+        -webkit-tap-highlight-color:transparent; min-height:100vh;
+      }
+      button,[role="button"],select,input:not([type="checkbox"]){ min-height:2.25rem; }
+      button{ font-family:inherit; cursor:pointer; }
+      .wrap{ max-width:1060px; margin:0 auto; padding:14px 14px 40px; }
+      h1,h2,h3{ font-family:"Baloo 2","Nunito",sans-serif; margin:0; }
+      .hidden{ display:none !important; }
+
+      /* ---------- Home / setup ---------- */
+      .hero{ text-align:center; padding:18px 6px 6px; }
+      .hero h1{ font-size:clamp(2.4rem,7vw,4rem); font-weight:800; letter-spacing:.5px; line-height:1.02; }
+      .hero h1 .a{ color:var(--accent); } .hero h1 .b{ color:#1f9df0; }
+      .hero p{ color:var(--ink2); font-weight:700; margin:8px auto 0; max-width:560px; font-size:1.02rem; }
+      .card{
+        background:var(--panel); border:1px solid var(--line); border-radius:20px;
+        box-shadow:var(--shadow); padding:18px; margin-top:16px;
+      }
+      .nameRow{ display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; }
+      .nameRow label{ font-weight:800; font-size:.85rem; color:var(--ink2); display:block; margin-bottom:6px; }
+      .nameBox{ flex:1 1 220px; }
+      input[type="text"], select{
+        width:100%; padding:10px 14px; border-radius:12px; border:2px solid var(--line);
+        background:var(--panel2); color:var(--ink); font:inherit; font-weight:700; font-size:1rem;
+      }
+      input[type="text"]:focus, select:focus{ outline:none; border-color:#1f9df0; }
+      .diceBtn{
+        align-self:flex-end; border:none; border-radius:12px; background:var(--chip);
+        font-size:1.25rem; padding:0 16px; min-height:44px;
+      }
+      .modes{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+      @media (max-width:640px){ .modes{ grid-template-columns:1fr; } }
+      .modeBtn{
+        border:2px solid var(--line); background:var(--panel2); border-radius:16px; padding:16px 14px;
+        text-align:left; color:var(--ink); transition:border-color .15s, transform .15s;
+      }
+      .modeBtn:hover{ transform:translateY(-2px); }
+      .modeBtn.sel{ border-color:var(--accent); background:var(--panel); box-shadow:var(--shadow); }
+      .modeBtn .t{ font-family:"Baloo 2"; font-weight:800; font-size:1.2rem; display:block; }
+      .modeBtn .d{ color:var(--ink2); font-weight:700; font-size:.88rem; display:block; margin-top:4px; line-height:1.35; }
+      .opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:14px; }
+      .opts label{ font-weight:800; font-size:.82rem; color:var(--ink2); display:block; margin-bottom:6px; }
+      .bigBtn{
+        display:block; width:100%; margin-top:18px; border:none; border-radius:16px; padding:16px;
+        background:var(--accent); color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.35rem;
+        box-shadow:0 8px 20px rgba(255,93,58,.35); transition:transform .12s;
+      }
+      .bigBtn:hover{ transform:translateY(-2px); }
+      .bigBtn:disabled{ opacity:.55; cursor:default; transform:none; }
+      .ghostBtn{
+        border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:12px;
+        padding:10px 18px; font-weight:800; font-size:1rem;
+      }
+      .joinRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+      .joinRow input{ flex:1 1 160px; text-transform:uppercase; letter-spacing:3px; text-align:center; font-size:1.2rem; }
+      .note{ color:var(--ink2); font-weight:700; font-size:.9rem; margin-top:10px; line-height:1.45; }
+      .err{ color:var(--bad); font-weight:800; margin-top:10px; min-height:1.2em; }
+
+      /* ---------- Lobby ---------- */
+      .codeBig{
+        font-family:"Baloo 2"; font-size:2.6rem; font-weight:800; letter-spacing:8px; text-align:center;
+        background:var(--panel2); border:2px dashed var(--line); border-radius:16px; padding:10px 6px;
+      }
+      .plist{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:8px; }
+      .plist li{
+        display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line);
+        border-radius:12px; padding:8px 12px; font-weight:800;
+      }
+      .dot{ width:18px; height:18px; border-radius:50%; flex:none; border:2px solid rgba(0,0,0,.15); }
+      .tag{ margin-left:auto; font-size:.75rem; background:var(--chip); padding:3px 9px; border-radius:999px; color:var(--ink2); }
+
+      /* ---------- Game (full screen) ---------- */
+      body.playing{ overflow:hidden; }
+      #screen-game{ position:fixed; inset:0; z-index:60; background:#79c7f2; }
+      .gameShell{ position:absolute; inset:0; }
+      .stage{
+        position:absolute; inset:0; overflow:hidden; background:#79c7f2; touch-action:none;
+      }
+      canvas{ display:block; width:100%; height:100%; }
+      .hud{
+        position:absolute; top:calc(8px + env(safe-area-inset-top)); left:10px; right:10px; z-index:6;
+        display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; pointer-events:none;
+      }
+      .hud .pill{
+        background:rgba(10,30,55,.58); color:#fff; border-radius:999px; padding:6px 13px;
+        font-weight:800; font-size:.92rem; white-space:nowrap;
+      }
+      .hud .pill b{ color:var(--accent2); }
+      .hud .ghostBtn{
+        pointer-events:auto; background:rgba(10,30,55,.58); color:#fff;
+        border-color:rgba(255,255,255,.4); border-radius:999px; padding:6px 16px;
+      }
+      .board{
+        position:absolute; top:calc(58px + env(safe-area-inset-top)); left:10px; z-index:6;
+        width:218px; max-width:62vw; max-height:48vh; overflow-y:auto;
+        background:rgba(10,30,55,.58); color:#fff; border-radius:14px; padding:6px 12px 10px;
+      }
+      .boardHead{
+        display:flex; align-items:center; gap:6px; width:100%; background:none; border:none; color:#fff;
+        font-family:"Baloo 2"; font-weight:800; font-size:1rem; padding:4px 0 6px; min-height:0; text-align:left;
+      }
+      .boardHead .caret{ margin-left:auto; font-size:.8rem; }
+      .board.min{ padding-bottom:4px; }
+      .board.min #boardRows{ display:none; }
+      .brow{ display:flex; align-items:center; gap:9px; padding:4px 0; font-weight:800; font-size:.92rem; }
+      .brow .pts{ margin-left:auto; color:rgba(255,255,255,.78); }
+      .brow.out{ opacity:.45; }
+      .brow.me{ color:#ffb020; }
+      .emotes{
+        position:absolute; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:6;
+        display:flex; gap:6px; flex-wrap:wrap; width:176px; justify-content:flex-end; margin:0;
+      }
+      @media (pointer:coarse){ .emotes{ bottom:calc(96px + env(safe-area-inset-bottom)); } }
+      .emoteBtn{
+        border:2px solid rgba(255,255,255,.4); background:rgba(10,30,55,.5); border-radius:12px; font-size:1.15rem;
+        width:40px; height:40px; min-height:40px; padding:0;
+      }
+      .touch{
+        position:absolute; left:0; right:0; bottom:0; display:none; justify-content:space-between;
+        padding:10px 12px calc(10px + env(safe-area-inset-bottom)); pointer-events:none;
+      }
+      .touch .grp{ display:flex; gap:10px; pointer-events:auto; }
+      .tBtn{
+        width:60px; height:60px; border-radius:50%; border:2px solid rgba(255,255,255,.7);
+        background:rgba(10,30,55,.45); color:#fff; font-size:1.5rem; font-weight:800; padding:0;
+        display:flex; align-items:center; justify-content:center; user-select:none; -webkit-user-select:none;
+      }
+      .tBtn:active{ background:rgba(10,30,55,.7); }
+      .tBtn.jump{ width:74px; height:74px; background:rgba(255,93,58,.75); }
+      @media (pointer:coarse){ .touch{ display:flex; } }
+      .banner{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        flex-direction:column; background:rgba(8,25,45,.45); color:#fff; text-align:center; padding:20px;
+      }
+      .banner .big{ font-family:"Baloo 2"; font-weight:800; font-size:clamp(2rem,8vw,3.4rem); text-shadow:0 4px 0 rgba(0,0,0,.25); }
+      .banner .sub{ font-weight:800; font-size:1.05rem; margin-top:6px; }
+
+      /* ---------- Podium ---------- */
+      .podium{ display:flex; align-items:flex-end; justify-content:center; gap:12px; margin:22px 0 6px; }
+      .pstep{ text-align:center; flex:1; max-width:170px; }
+      .pstep .face{
+        width:64px; height:64px; border-radius:50%; margin:0 auto 8px; border:3px solid rgba(0,0,0,.12);
+        display:flex; align-items:center; justify-content:center; font-size:1.7rem;
+      }
+      .pstep .nm{ font-weight:800; line-height:1.2; word-break:break-word; }
+      .pstep .pt{ color:var(--ink2); font-weight:800; font-size:.9rem; }
+      .pstep .bar{ border-radius:12px 12px 0 0; margin-top:10px; color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.6rem; padding-top:8px; }
+      .bar1{ height:110px; background:#ffb020; } .bar2{ height:78px; background:#9db8cc; } .bar3{ height:54px; background:#e08a4c; }
+      .restList{ list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
+      .restList li{ display:flex; gap:10px; align-items:center; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-weight:800; }
+      .btnRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+      .btnRow .bigBtn{ margin-top:0; flex:1 1 200px; }
+      .btnRow .ghostBtn{ flex:0 1 auto; align-self:center; padding:14px 22px; }
+
+      /* ---------- Guide ---------- */
+      .guide{ margin-top:26px; color:var(--ink2); font-weight:600; line-height:1.6; }
+      .guide h2{ color:var(--ink); font-size:1.5rem; margin-bottom:8px; }
+      .guide h3{ color:var(--ink); font-size:1.12rem; margin:18px 0 6px; }
+      .guide ul{ padding-left:20px; margin:6px 0; }
+      footer{ text-align:center; color:var(--ink2); font-weight:700; font-size:.85rem; padding:22px 0 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ HOME ============ -->
+      <section id="screen-home">
+        <div class="hero">
+          <h1><span class="a">Mini</span> <span class="b">Mayhem</span></h1>
+          <p>Everyone races the same crazy obstacle course — moving platforms, spike pits, swinging hammers and falling rocks. Fall or get flattened and you're out. <b>Last one standing wins!</b></p>
+        </div>
+
+        <div class="card">
+          <div class="nameRow">
+            <div class="nameBox">
+              <label for="nameInput">Your name</label>
+              <input type="text" id="nameInput" maxlength="16" autocomplete="off" />
+            </div>
+            <button class="diceBtn" id="shuffleName" title="Random name" aria-label="Random name">🎲</button>
+          </div>
+
+          <div class="modes" role="radiogroup" aria-label="Game mode">
+            <button class="modeBtn sel" data-mode="solo" role="radio" aria-checked="true">
+              <span class="t">🤖 Solo vs Bots</span>
+              <span class="d">Just you against a pack of cheeky bots. Pick how many racers — first to survive, wins.</span>
+            </button>
+            <button class="modeBtn" data-mode="pass" role="radio" aria-checked="false">
+              <span class="t">📱 Pass &amp; Play</span>
+              <span class="d">2–12 friends, one device. Take turns running the course, then pass it on. Best total score wins.</span>
+            </button>
+            <button class="modeBtn" data-mode="online" role="radio" aria-checked="false">
+              <span class="t">🌐 Online Rooms</span>
+              <span class="d">Create a room, share the 6-letter code, friends join from their own devices. Bots fill empty seats.</span>
+            </button>
+          </div>
+
+          <div class="opts" id="optSolo">
+            <div>
+              <label for="soloCount">Racers (you + bots)</label>
+              <select id="soloCount">
+                <option value="4">4 racers</option>
+                <option value="6" selected>6 racers</option>
+                <option value="8">8 racers</option>
+                <option value="10">10 racers</option>
+                <option value="12">12 racers</option>
+              </select>
+            </div>
+            <div>
+              <label for="soloDiff">Bot skill</label>
+              <select id="soloDiff">
+                <option value="easy">Chill bots</option>
+                <option value="med" selected>Normal bots</option>
+                <option value="hard">Spicy bots</option>
+              </select>
+            </div>
+            <div>
+              <label for="roundCount">Rounds</label>
+              <select id="roundCount">
+                <option value="1">1 round</option>
+                <option value="3" selected>3 rounds</option>
+                <option value="5">5 rounds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="opts hidden" id="optPass">
+            <div>
+              <label for="passCount">Players on this device</label>
+              <select id="passCount">
+                <option value="2">2 players</option>
+                <option value="3">3 players</option>
+                <option value="4" selected>4 players</option>
+                <option value="6">6 players</option>
+                <option value="8">8 players</option>
+                <option value="12">12 players</option>
+              </select>
+            </div>
+            <div>
+              <label for="passRounds">Rounds</label>
+              <select id="passRounds">
+                <option value="1">1 round</option>
+                <option value="3" selected>3 rounds</option>
+                <option value="5">5 rounds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hidden" id="optOnline">
+            <div class="opts">
+              <div>
+                <label for="onlineCount">Room size (players + bots)</label>
+                <select id="onlineCount">
+                  <option value="4">4 racers</option>
+                  <option value="6" selected>6 racers</option>
+                  <option value="8">8 racers</option>
+                  <option value="12">12 racers</option>
+                </select>
+              </div>
+              <div>
+                <label for="onlineRounds">Rounds</label>
+                <select id="onlineRounds">
+                  <option value="1">1 round</option>
+                  <option value="3" selected>3 rounds</option>
+                  <option value="5">5 rounds</option>
+                </select>
+              </div>
+            </div>
+            <button class="bigBtn" id="createRoomBtn" style="background:#1f9df0; box-shadow:0 8px 20px rgba(31,157,240,.35);">Create a room</button>
+            <div class="joinRow">
+              <input type="text" id="joinCode" maxlength="6" placeholder="CODE" autocomplete="off" />
+              <button class="ghostBtn" id="joinRoomBtn">Join room</button>
+            </div>
+            <p class="note">Friends open Mini Mayhem on their own phone or computer, choose <b>Online Rooms</b> and type your code. If they opened an invite link with the code in it, it fills in automatically.</p>
+          </div>
+
+          <div class="err" id="homeErr"></div>
+          <button class="bigBtn" id="startBtn">Start racing! 🏁</button>
+        </div>
+      </section>
+
+      <!-- ============ LOBBY ============ -->
+      <section id="screen-lobby" class="hidden">
+        <div class="card">
+          <h2 style="text-align:center;">Room code — share it with your friends</h2>
+          <div class="codeBig" id="lobbyCode" style="margin-top:14px;">------</div>
+          <div style="text-align:center; margin-top:12px;">
+            <button class="ghostBtn" id="copyCodeBtn">Copy room code</button>
+          </div>
+          <ul class="plist" id="lobbyList"></ul>
+          <p class="note" id="lobbyNote">Waiting for players… bots will fill any empty seats when the race starts.</p>
+          <div class="btnRow">
+            <button class="bigBtn hidden" id="lobbyStartBtn">Start race! 🏁</button>
+            <button class="ghostBtn" id="lobbyLeaveBtn">Leave room</button>
+          </div>
+          <div class="err" id="lobbyErr"></div>
+        </div>
+      </section>
+
+      <!-- ============ HANDOVER (pass & play) ============ -->
+      <section id="screen-handover" class="hidden">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:3rem;">📱➡️</div>
+          <h2 id="handoverTitle">Pass the device!</h2>
+          <p class="note" id="handoverText" style="font-size:1rem;"></p>
+          <button class="bigBtn" id="handoverBtn">I'm ready — run!</button>
+        </div>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="screen-game" class="hidden">
+        <div class="gameShell">
+          <div class="stage" id="stage">
+            <canvas id="cv" width="960" height="540"></canvas>
+            <div class="banner hidden" id="banner">
+              <div class="big" id="bannerBig">3</div>
+              <div class="sub" id="bannerSub"></div>
+            </div>
+            <div class="touch" id="touchCtl">
+              <div class="grp">
+                <button class="tBtn" id="tLeft" aria-label="Move left">◀</button>
+                <button class="tBtn" id="tRight" aria-label="Move right">▶</button>
+              </div>
+              <div class="grp">
+                <button class="tBtn jump" id="tJump" aria-label="Jump">⬆</button>
+              </div>
+            </div>
+          </div>
+          <div class="hud">
+            <span class="pill" id="hudRound">Round 1</span>
+            <span class="pill" id="hudAlive">🏃 6 racing</span>
+            <span class="pill" id="hudStatus">Get ready…</span>
+            <span style="flex:1"></span>
+            <button class="ghostBtn" id="quitBtn" style="min-height:40px;">Quit</button>
+          </div>
+          <div class="emotes" id="emoteBar"></div>
+          <div class="board" id="boardPanel">
+            <button class="boardHead" id="boardToggle" aria-label="Toggle leaderboard">🏆 Leaderboard <span class="caret" id="boardCaret">▾</span></button>
+            <div id="boardRows"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ROUND END / PODIUM ============ -->
+      <section id="screen-end" class="hidden">
+        <div class="card">
+          <h2 style="text-align:center;" id="endTitle">Round over!</h2>
+          <div class="podium" id="podium"></div>
+          <ul class="restList" id="restList"></ul>
+          <div class="btnRow">
+            <button class="bigBtn" id="nextBtn">Next round ➜</button>
+            <button class="ghostBtn" id="homeBtn">Main menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GUIDE ============ -->
+      <section class="guide card">
+        <h2>About Mini Mayhem</h2>
+        <p>Mini Mayhem is a free multiplayer obstacle-course game you play right in your browser — no download, no install. Up to 12 little racers sprint across the same chaotic course of moving platforms, spike pits, swinging hammers, falling rocks and gaps. One mistake and you're out; the last racer standing takes the round.</p>
+        <h3>How to play</h3>
+        <ul>
+          <li><b>Move:</b> Arrow keys or A / D (or the on-screen buttons on touch screens).</li>
+          <li><b>Jump:</b> Space, W, ↑ — or the big jump button on mobile. One clean, well-timed jump beats panic jumping.</li>
+          <li><b>Don't fall behind:</b> the Mayhem Wall creeps in from the left. If it catches you, you're eliminated.</li>
+          <li><b>Watch the shadows:</b> a dark shadow on the ground means a rock is about to drop there. Move!</li>
+          <li><b>Scoring:</b> the longer you survive, the more points you earn. Win the round for the biggest haul, and reach the finish flag for a bonus.</li>
+        </ul>
+        <h3>Game modes</h3>
+        <ul>
+          <li><b>Solo vs Bots</b> — race a pack of bots at three skill levels, 4–12 racers.</li>
+          <li><b>Pass &amp; Play</b> — 2–12 friends on one device take turns running the course; scores add up over the rounds.</li>
+          <li><b>Online Rooms</b> — create a private room with a 6-letter code, friends join from their own devices, and bots fill any empty seats.</li>
+        </ul>
+        <h3>Tips</h3>
+        <ul>
+          <li>Swinging hammers swing on a rhythm — wait half a beat, then dash through.</li>
+          <li>Moving platforms carry you. Ride them across the big gaps instead of risking a long jump.</li>
+          <li>Stay near the front: the wall punishes anyone who dawdles at the back.</li>
+        </ul>
+      </section>
+
+      <footer>Mini Mayhem · an Arqadex game · free to play, no download</footer>
+    </div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const rand = (a,b)=>a+Math.random()*(b-a);
+function mulberry(seed){ let t=seed>>>0; return function(){ t+=0x6D2B79F5; let r=Math.imul(t^t>>>15,1|t); r^=r+Math.imul(r^r>>>7,61|r); return ((r^r>>>14)>>>0)/4294967296; }; }
+const CUTE = ["Fluffy Panda","Bubble Bear","Turbo Turtle","Pudding Cat","Noodle Fox","Mango Monkey","Pebble Penguin","Waffle Wolf","Cookie Bunny","Dizzy Duck","Pudding Pup","Mint Moose","Jelly Giraffe","Socks Sloth","Peanut Pony","Biscuit Bee","Tango Tiger","Pudding Pig","Noodle Newt","Happy Hippo","Cocoa Koala","Pickle Parrot"];
+const COLORS = ["#ff5d3a","#1f9df0","#18b26b","#ffb020","#e8384f","#7c4dff","#00b8a9","#ff7bac","#5b8def","#8bc34a","#ff9800","#26c6da"];
+const EMOTES = ["😀","😂","😮","😱","😡","🎉","👋","🔥"];
+function randomName(){ return CUTE[Math.floor(Math.random()*CUTE.length)]; }
+function makeCode(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+</script>
+<script>
+"use strict";
+/* ================= COURSE GENERATION ================= */
+const WORLD = { floorY: 470, killY: 640 };
+function genCourse(seed){
+  const R = mulberry(seed);
+  const plats = [], spikes = [], hammers = [];
+  let x = 0;
+  // start pad
+  plats.push({x:-80,y:WORLD.floorY,w:560,h:80,kind:"ground"});
+  x = 480;
+  const zones = 15;
+  for(let i=0;i<zones;i++){
+    const t = i/zones; // difficulty ramp
+    const roll = R();
+    if(roll < 0.30){
+      // gap then ground, sometimes with a moving platform over the gap
+      const gap = 130 + R()*90 + t*60;
+      if(R() < 0.65){
+        plats.push({x:x+gap*0.2, y:WORLD.floorY-90-R()*60, w:110, h:22, kind:"move", ax:"x", range:gap*0.35, speed:0.9+R()*0.7, ph:R()*6.28, bx:x+gap*0.2});
+      }
+      x += gap;
+      const w = 260+R()*220;
+      plats.push({x:x,y:WORLD.floorY,w:w,h:80,kind:"ground"});
+      if(R()<0.5) spikes.push({x:x+40+R()*(w-140), y:WORLD.floorY, w:56+Math.floor(R()*2)*28});
+      x += w;
+    } else if(roll < 0.55){
+      // stepped platforms up and over
+      const steps = 3+Math.floor(R()*2);
+      let sy = WORLD.floorY;
+      for(let s=0;s<steps;s++){
+        const w = 120+R()*60;
+        sy -= 62+R()*20;
+        plats.push({x:x,y:sy,w:w,h:22,kind:"plat"});
+        x += w + 46+R()*30;
+      }
+      const w = 240+R()*160;
+      plats.push({x:x,y:WORLD.floorY,w:w,h:80,kind:"ground"});
+      if(R()<0.55){ hammers.push({x:x+w/2, py:WORLD.floorY-238, len:196, ph:R()*6.28, sp:1.5+R()*0.8}); }
+      x += w;
+    } else if(roll < 0.78){
+      // long ground with hazards: spikes and/or hammer
+      const w = 420+R()*260;
+      plats.push({x:x,y:WORLD.floorY,w:w,h:80,kind:"ground"});
+      if(R()<0.8) spikes.push({x:x+90+R()*(w-260), y:WORLD.floorY, w:56+Math.floor(R()*3)*28});
+      if(R()<0.6) hammers.push({x:x+w*(0.3+R()*0.4), py:WORLD.floorY-238, len:196, ph:R()*6.28, sp:1.4+R()*0.9});
+      x += w;
+    } else {
+      // vertical moving platform lift over a big gap
+      const gap = 240+R()*80;
+      plats.push({x:x+gap/2-45, y:WORLD.floorY-40, w:90, h:22, kind:"move", ax:"y", range:110, speed:1.0+R()*0.5, ph:R()*6.28, by:WORLD.floorY-40});
+      x += gap;
+      const w = 260+R()*180;
+      plats.push({x:x,y:WORLD.floorY,w:w,h:80,kind:"ground"});
+      x += w;
+    }
+  }
+  // finish pad
+  plats.push({x:x+30,y:WORLD.floorY,w:520,h:80,kind:"ground"});
+  const finishX = x + 330;
+  return { plats, spikes, hammers, finishX, endX: finishX + 260 };
+}
+function platPos(p, time){
+  if(p.kind !== "move") return {x:p.x, y:p.y, dx:0, dy:0};
+  const s = Math.sin(time*p.speed + p.ph);
+  if(p.ax === "x") return {x:p.bx + s*p.range, y:p.y, dx:Math.cos(time*p.speed+p.ph)*p.speed*p.range, dy:0};
+  return {x:p.x, y:p.by + s*p.range - p.range*0, dx:0, dy:Math.cos(time*p.speed+p.ph)*p.speed*p.range};
+}
+
+/* ================= GAME STATE ================= */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let VW = 960, VH = 540, SCALE = 1;
+let G = null; // active game
+
+/* Size the canvas to the full screen and work out how much of the course
+   (in world units) is visible: the course always fills the screen height,
+   and wider screens simply see more of the course ahead. On tall portrait
+   screens the view keeps at least ~620 units of width and the extra
+   vertical space becomes sky above the course. */
+function fitCanvas(){
+  const st = $("stage");
+  const w = st.clientWidth, h = st.clientHeight;
+  if(!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  SCALE = Math.min(cv.height / 540, cv.width / 620);
+  VW = cv.width / SCALE;
+  VH = cv.height / SCALE;
+}
+window.addEventListener("resize", ()=>{ if(G) fitCanvas(); });
+
+function newPlayer(id, name, color, kind){
+  return { id, name, color, kind, // kind: 'me' | 'bot' | 'guest' | 'local'
+    x:60, y:WORLD.floorY-30, vx:0, vy:0, w:30, h:40, face:1, onGround:false, groundPlat:null,
+    alive:true, finished:false, finishTime:0, elimOrder:0, elimT:0, score:0, roundScore:0,
+    input:{l:false,r:false,j:false}, jumpHeld:false, coyote:0, emote:"", emoteT:0,
+    botSeed: Math.random()*1000, mistake:0, reactT:0 };
+}
+
+function startMatch(cfg){
+  // cfg: { mode, players:[{name,kind}], rounds, diff, seedBase, onEnd }
+  G = {
+    mode: cfg.mode, players: cfg.players.map((p,i)=>{ const pl = newPlayer(i, p.name, COLORS[i%COLORS.length], p.kind); pl.score = p.score||0; return pl; }),
+    roundsTotal: cfg.rounds, round: cfg.round||1, diff: cfg.diff||"med",
+    onEnd: cfg.onEnd||null, phase:"idle", time:0, camX:0, wallX:-500,
+    course:null, seed:0, elimCounter:0, rocks:[], rockTimer:2,
+    countdownT:0, endTimer:0, finishedCount:0, raf:0, lastTs:0, shake:0,
+    localIndex: cfg.localIndex||0, stateTimer:0
+  };
+  G.players.forEach(p=>{ p.roundStartScore = p.score; });
+  startRound((cfg.seedBase||((Math.random()*1e9)|0)) + G.round*7919);
+}
+
+function startRound(seed){
+  G.seed = seed;
+  G.course = genCourse(seed);
+  G.time = 0; G.camX = 0; G.wallX = -520; G.elimCounter = 0; G.finishedCount = 0;
+  G.rocks = []; G.rockTimer = 2.5; G.endTimer = 0; G.shake = 0;
+  G.players.forEach((p,i)=>{
+    p.x = 40 + (i%4)*44; p.y = WORLD.floorY - 30 - Math.floor(i/4)*46;
+    p.vx = 0; p.vy = 0; p.alive = true; p.finished = false; p.finishTime = 0;
+    p.elimOrder = 0; p.roundScore = 0; p.emote = ""; p.emoteT = 0; p.mistake = 0;
+    p.input = {l:false,r:false,j:false};
+  });
+  G.phase = "countdown"; G.countdownT = 3.2;
+  showScreen("screen-game");
+  fitCanvas();
+  const bp = $("boardPanel");
+  bp.classList.toggle("min", window.innerWidth < 700);
+  $("boardCaret").textContent = bp.classList.contains("min") ? "▸" : "▾";
+  $("hudRound").textContent = "Round " + G.round + " of " + G.roundsTotal;
+  updateHud();
+  banner(Math.ceil(G.countdownT), G.mode==="pass" ? G.players[G.localIndex].name + " — your run!" : "Get ready…");
+  updateBoard();
+  cancelAnimationFrame(G.raf);
+  G.lastTs = performance.now();
+  G.raf = requestAnimationFrame(loop);
+}
+
+function banner(big, sub){
+  const b = $("banner");
+  if(big === null){ b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  $("bannerBig").textContent = big;
+  $("bannerSub").textContent = sub || "";
+}
+
+function aliveCount(){ return G.players.filter(p=>p.alive && !p.finished).length; }
+function racingCount(){ return G.players.filter(p=>p.alive).length; }
+
+function eliminate(p, cause){
+  if(!p.alive) return;
+  p.alive = false; p.elimOrder = ++G.elimCounter; p.elimT = G.time; p.deathCause = cause;
+  G.shake = Math.max(G.shake, 5);
+  if(window.MM_net && G.mode==="online" && NET.role==="host") NET.broadcastEvent({t:"elim", id:p.id, cause});
+  updateBoard();
+}
+
+function finishPlayer(p){
+  if(p.finished || !p.alive) return;
+  p.finished = true; p.finishTime = G.time; G.finishedCount++;
+  if(window.MM_net && G.mode==="online" && NET.role==="host") NET.broadcastEvent({t:"fin", id:p.id});
+  updateBoard();
+}
+
+/* ================= PHYSICS ================= */
+const GRAV = 1900, MOVE = 305, JUMP = 800;
+function stepPlayer(p, dt){
+  if(!p.alive) return;
+  const inp = p.input;
+  const target = (inp.r?MOVE:0) - (inp.l?MOVE:0);
+  const accel = p.onGround ? 2600 : 1700;
+  p.vx += clamp(target - p.vx, -accel*dt, accel*dt);
+  if(inp.j && !p.jumpHeld && (p.onGround || p.coyote > 0)){
+    p.vy = -JUMP; p.onGround = false; p.coyote = 0;
+  }
+  p.jumpHeld = !!inp.j;
+  p.vy = Math.min(p.vy + GRAV*dt, 1250);
+  const prevBottom = p.y + p.h;
+  p.x += p.vx*dt;
+  p.y += p.vy*dt;
+  if(p.vx > 12) p.face = 1; else if(p.vx < -12) p.face = -1;
+  p.coyote = Math.max(0, p.coyote - dt);
+  const wasGround = p.onGround;
+  p.onGround = false; p.groundPlat = null;
+  for(const pl of G.course.plats){
+    const pp = platPos(pl, G.time);
+    if(p.x + p.w > pp.x && p.x < pp.x + pl.w){
+      const top = pp.y;
+      if(p.vy >= 0 && prevBottom <= top + 14 && p.y + p.h >= top){
+        p.y = top - p.h; p.vy = 0; p.onGround = true; p.groundPlat = pl;
+        if(pl.kind === "move"){ p.x += pp.dx*dt; p.y += 0; }
+      }
+    }
+  }
+  if(p.onGround) p.coyote = 0.09;
+  else if(wasGround) p.coyote = Math.max(p.coyote, 0.09);
+  if(p.x < 0) p.x = 0;
+  // hazards
+  if(p.y > WORLD.killY){ eliminate(p, "fell"); return; }
+  if(p.x + p.w < G.wallX){ eliminate(p, "wall"); return; }
+  for(const s of G.course.spikes){
+    if(p.x + p.w - 6 > s.x && p.x + 6 < s.x + s.w && p.y + p.h > s.y - 16 && p.y + p.h < s.y + 14){ eliminate(p, "spikes"); return; }
+  }
+  for(const hm of G.course.hammers){
+    const ang = Math.sin(G.time*hm.sp + hm.ph) * 1.05;
+    const bx = hm.x + Math.sin(ang)*hm.len, by = hm.py + Math.cos(ang)*hm.len;
+    const cx = p.x + p.w/2, cy = p.y + p.h/2;
+    if((cx-bx)*(cx-bx) + (cy-by)*(cy-by) < 46*46){ eliminate(p, "hammer"); return; }
+  }
+  for(const r of G.rocks){
+    if(r.state === "fall"){
+      const cx = p.x + p.w/2, cy = p.y + p.h/2;
+      if((cx-r.x)*(cx-r.x) + (cy-r.y)*(cy-r.y) < (r.r+17)*(r.r+17)){ eliminate(p, "rock"); return; }
+    }
+  }
+  if(!p.finished && p.x >= G.course.finishX) finishPlayer(p);
+}
+
+/* ================= BOTS ================= */
+function botThink(p, dt){
+  if(!p.alive || p.finished) return;
+  const diff = G.diff;
+  const skill = diff==="easy" ? 0.55 : diff==="hard" ? 0.92 : 0.78;
+  p.reactT -= dt;
+  const inp = {l:false, r:true, j:false};
+  // look ahead: ground under a probe point ahead
+  const probeX = p.x + p.w + 34, probeY = p.y + p.h + 26;
+  let groundAhead = false, platTopY = 1e9;
+  for(const pl of G.course.plats){
+    const pp = platPos(pl, G.time);
+    if(probeX > pp.x && probeX < pp.x + pl.w && pp.y >= p.y + p.h - 6 && pp.y < probeY + 90){
+      groundAhead = true; platTopY = Math.min(platTopY, pp.y);
+    }
+  }
+  const feetY = p.y + p.h;
+  const hazardAhead = G.course.spikes.some(s => s.x > p.x && s.x - p.x < 95 && Math.abs(s.y - feetY) < 30)
+    || G.course.hammers.some(hm => { const ang = Math.sin(G.time*hm.sp + hm.ph)*1.05; const bx = hm.x + Math.sin(ang)*hm.len; return bx > p.x && bx - p.x < 80 && Math.abs(feetY - WORLD.floorY) < 40; });
+  // occasional mistake: daydream and stop / mistime
+  if(p.reactT <= 0){
+    p.reactT = rand(0.5, 1.6);
+    if(Math.random() > skill) p.mistake = rand(0.25, 0.6);
+  }
+  if(p.mistake > 0){
+    p.mistake -= dt;
+    inp.r = Math.random() < 0.4; // stumble
+  } else {
+    if(p.onGround && (!groundAhead || platTopY > feetY + 44 || hazardAhead)) inp.j = true;
+    // wait for a moving platform if gap is huge and platform is far
+    if(p.onGround && !groundAhead){
+      let nearMove = false;
+      for(const pl of G.course.plats){ if(pl.kind==="move"){ const pp = platPos(pl, G.time); if(Math.abs(pp.x - p.x) < 190 && pp.y > feetY - 130) nearMove = true; } }
+      if(nearMove && Math.random() > skill) inp.r = false;
+    }
+  }
+  // dodge falling rocks: if one is coming down close overhead, run away from it
+  for(const r of G.rocks){
+    if(r.state === "fall" && Math.abs(r.x - (p.x + p.w/2)) < 78 && r.y < p.y + 30){
+      if(r.x >= p.x + p.w/2){ inp.r = false; inp.l = true; } else { inp.r = true; inp.l = false; }
+    }
+  }
+  // don't run into the wall of a step: jump if blocked
+  if(p.onGround && p.vx < 20 && inp.r && Math.random() < skill) inp.j = true;
+  p.input = inp;
+}
+
+/* ================= ROCKS ================= */
+function stepRocks(dt){
+  G.rockTimer -= dt;
+  if(G.rockTimer <= 0){
+    G.rockTimer = rand(1.9, 3.4);
+    const targets = G.players.filter(p=>p.alive && !p.finished);
+    if(targets.length){
+      const t = targets[Math.floor(Math.random()*targets.length)];
+      G.rocks.push({x: t.x + rand(-80, 120), y: -40, vy: 0, r: 24, state:"fall", groundY: WORLD.floorY});
+    }
+  }
+  for(const r of G.rocks){
+    if(r.state === "fall"){
+      r.vy = Math.min(r.vy + 2400*dt, 1050);
+      r.y += r.vy*dt;
+      // land on the highest platform top under it
+      let land = WORLD.killY + 60;
+      for(const pl of G.course.plats){ const pp = platPos(pl, G.time); if(r.x > pp.x && r.x < pp.x + pl.w) land = Math.min(land, pp.y); }
+      if(r.y + r.r >= land){ r.y = land - r.r; r.state = "rest"; r.restT = 0.7; }
+    } else { r.restT -= dt; }
+  }
+  G.rocks = G.rocks.filter(r => r.state === "fall" || r.restT > 0);
+}
+
+/* ================= MAIN LOOP ================= */
+function loop(ts){
+  if(!G || G.phase === "idle") return;
+  const dt = clamp((ts - G.lastTs)/1000, 0, 0.033);
+  G.lastTs = ts;
+  if(G.phase === "countdown"){
+    G.countdownT -= dt;
+    const c = Math.ceil(G.countdownT);
+    if(G.countdownT > 0.15) banner(c, G.mode==="pass" ? G.players[G.localIndex].name + " — your run!" : "Get ready…");
+    else { banner("GO! 🏁", ""); setTimeout(()=>banner(null), 450); G.phase = "run"; }
+    render();
+  } else if(G.phase === "run"){
+    G.time += dt;
+    // wall speed ramps up; round capped ~4.5 min
+    const wallSpeed = 40 + G.time*0.5;
+    G.wallX += wallSpeed*dt;
+    if(G.mode !== "online" || NET.role === "host"){
+      for(const p of G.players){
+        if(p.kind === "bot") botThink(p, dt);
+        if(G.mode === "pass" && p.kind !== "local") { /* handled below */ }
+        stepPlayer(p, dt);
+      }
+      stepRocks(dt);
+    }
+    // camera follows the local focus player (or the leader)
+    const focus = focusPlayer();
+    if(focus){
+      const target = clamp(focus.x - VW*0.38, 0, Math.max(0, G.course.endX - VW));
+      G.camX += (target - G.camX) * Math.min(1, dt*5);
+    }
+    G.shake = Math.max(0, G.shake - dt*14);
+    // round end check
+    const still = G.players.filter(p=>p.alive && !p.finished);
+    const done = G.players.filter(p=>p.finished);
+    let endNow = false;
+    if(G.mode === "pass"){
+      const me = G.players[G.localIndex];
+      if(!me.alive || me.finished) endNow = true;
+    } else {
+      if(still.length === 0) endNow = true;
+      if(still.length === 1 && done.length === 0 && racingCount() <= 1) endNow = true;
+      if(G.time > 300) endNow = true;
+    }
+    if(endNow){ G.phase = "ending"; G.endTimer = 1.4; banner(null); }
+    // net sync
+    if(G.mode === "online" && window.MM_net){
+      if(NET.role === "host"){ G.stateTimer -= dt; if(G.stateTimer <= 0){ G.stateTimer = 0.05; NET.broadcastState(); } }
+      else NET.sendInput();
+    }
+    render();
+    updateHud();
+  } else if(G.phase === "ending"){
+    G.endTimer -= dt;
+    render();
+    if(G.endTimer <= 0){ G.phase = "idle"; finishRound(); return; }
+  }
+  if(G && G.phase !== "idle") G.raf = requestAnimationFrame(loop);
+}
+
+function focusPlayer(){
+  if(!G) return null;
+  if(G.mode === "pass") return G.players[G.localIndex];
+  const mine = G.players.find(p=>p.kind === "me" || p.kind === "local");
+  if(mine && mine.alive) return mine;
+  const alive = G.players.filter(p=>p.alive);
+  if(alive.length) return alive.reduce((a,b)=> a.x > b.x ? a : b);
+  return G.players[0];
+}
+
+function updateHud(){
+  const racing = G.players.filter(p=>p.alive && !p.finished).length;
+  const fin = G.players.filter(p=>p.finished).length;
+  $("hudAlive").textContent = "🏃 " + racing + " racing" + (fin ? " · 🏁 " + fin + " finished" : "");
+  const mine = G.mode==="pass" ? G.players[G.localIndex] : G.players.find(p=>p.kind==="me"||p.kind==="local");
+  let s = "Race!";
+  if(mine){
+    if(mine.finished) s = "You finished! 🎉";
+    else if(!mine.alive) s = "You're out! 👻 Spectating…";
+    else if(G.mode==="pass") s = mine.name + " is running";
+  }
+  $("hudStatus").textContent = s;
+}
+
+/* ================= SCORING ================= */
+function scoreRound(){
+  const N = G.players.length;
+  const finishers = G.players.filter(p=>p.finished).sort((a,b)=>a.finishTime-b.finishTime);
+  const survivors = G.players.filter(p=>p.alive && !p.finished);
+  const dead = G.players.filter(p=>!p.alive).sort((a,b)=>b.elimOrder-a.elimOrder); // last to die first
+  const ranking = [...finishers, ...survivors, ...dead];
+  ranking.forEach((p, idx)=>{
+    const place = idx + 1;
+    p.place = place;
+    p.roundScore = (N - place + 1) * 10 + (p.finished ? 15 : 0);
+    p.score += p.roundScore;
+  });
+  return ranking;
+}
+
+function finishRound(){
+  if(G.mode === "online" && window.MM_net && NET.role === "guest"){
+    return; // host's roundEnd message drives the guest's end screen
+  }
+  const ranking = scoreRound();
+  updateBoard();
+  if(window.MM_net && G.mode === "online" && NET.role === "host") NET.broadcastEvent({t:"roundEnd", ranking: ranking.map(p=>({id:p.id, roundScore:p.roundScore, score:p.score, place:p.place}))});
+  if(G.onEnd) G.onEnd(ranking);
+  else showEndScreen(ranking);
+}
+
+/* ================= LEADERBOARD ================= */
+function updateBoard(){
+  if(!G) return;
+  const rows = [...G.players].sort((a,b)=> b.score - a.score || b.x - a.x);
+  $("boardRows").innerHTML = rows.map(p=>{
+    const st = p.finished ? "🏁" : p.alive ? "🏃" : "💀";
+    const meCls = (p.kind==="me"||p.kind==="local") ? " me" : "";
+    const outCls = !p.alive ? " out" : "";
+    return '<div class="brow'+meCls+outCls+'"><span class="dot" style="background:'+p.color+'"></span>'+st+" "+
+      escapeHtml(p.name)+'<span class="pts">'+p.score+' pts</span></div>';
+  }).join("");
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ================= END SCREEN ================= */
+function showEndScreen(ranking, opts){
+  opts = opts || {};
+  const list = opts.list || G.players;
+  const finalRound = opts.final !== undefined ? opts.final : (G.round >= G.roundsTotal);
+  $("endTitle").textContent = opts.title || (finalRound ? "🏆 Final results!" : "Round " + G.round + " over!");
+  const sorted = [...list].sort((a,b)=> b.score - a.score);
+  const top = sorted.slice(0,3);
+  const order = top.length >= 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : top;
+  $("podium").innerHTML = order.map(p=>{
+    const place = sorted.indexOf(p) + 1;
+    return '<div class="pstep"><div class="face" style="background:'+p.color+'">'+(place===1?"👑":"😀")+'</div>'+
+      '<div class="nm">'+escapeHtml(p.name)+'</div><div class="pt">'+p.score+' pts</div>'+
+      '<div class="bar bar'+place+'">'+place+'</div></div>';
+  }).join("");
+  $("restList").innerHTML = sorted.slice(3).map((p,i)=>
+    '<li><span class="dot" style="background:'+p.color+'"></span>'+(i+4)+'. '+escapeHtml(p.name)+'<span class="pts" style="margin-left:auto;color:var(--ink2)">'+p.score+' pts</span></li>').join("");
+  $("nextBtn").textContent = finalRound ? "🔁 Rematch" : "Next round ➜";
+  showScreen("screen-end");
+}
+</script>
+<script>
+"use strict";
+/* ================= RENDER ================= */
+function render(){
+  if(!G || !G.course) return;
+  const t = G.time;
+  const yOff = VH - 540; // extra sky on tall screens; course stays anchored to the bottom
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  const shX = G.shake ? rand(-G.shake, G.shake) : 0, shY = G.shake ? rand(-G.shake, G.shake) : 0;
+  const camX = G.camX + shX;
+  // sky
+  const sky = ctx.createLinearGradient(0,0,0,VH);
+  sky.addColorStop(0,"#6ec3f7"); sky.addColorStop(0.7,"#bde7ff"); sky.addColorStop(1,"#e8fbff");
+  ctx.fillStyle = sky; ctx.fillRect(0,0,VW,VH);
+  // sun + clouds (parallax)
+  ctx.fillStyle = "#ffd93b";
+  ctx.beginPath(); ctx.arc(VW - 130 - (camX*0.05 % 60), 70, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for(let i=0;i<7;i++){
+    const cx = ((i*340 + 120 - camX*0.25) % (VW+260) + VW+260) % (VW+260) - 130;
+    const cy = 46 + (i%3)*44;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 52, 20, 0, 0, 7); ctx.ellipse(cx+34, cy+6, 36, 15, 0, 0, 7); ctx.fill();
+  }
+  // hills (parallax)
+  ctx.fillStyle = "#8fd694";
+  ctx.beginPath(); ctx.moveTo(0,VH);
+  for(let sx=0;sx<=VW;sx+=40){ const wx = sx + camX*0.5; ctx.lineTo(sx, (VH-88) - Math.sin(wx*0.006)*36 - Math.sin(wx*0.017)*12); }
+  ctx.lineTo(VW,VH); ctx.closePath(); ctx.fill();
+
+  ctx.save();
+  ctx.translate(-camX, shY + yOff);
+  // finish flag
+  const fx = G.course.finishX;
+  ctx.fillStyle = "#5b4636"; ctx.fillRect(fx, WORLD.floorY-190, 8, 190);
+  ctx.fillStyle = "#e8384f";
+  ctx.beginPath(); ctx.moveTo(fx+8, WORLD.floorY-190); ctx.lineTo(fx+62, WORLD.floorY-172); ctx.lineTo(fx+8, WORLD.floorY-154); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  for(let i=0;i<6;i++) ctx.fillRect(fx-46, WORLD.floorY-4, 16, 4), ctx.fillRect(fx-14, WORLD.floorY-4, 16, 4);
+
+  // platforms
+  for(const pl of G.course.plats){
+    const pp = platPos(pl, t);
+    if(pp.x + pl.w < camX - 60 || pp.x > camX + VW + 60) continue;
+    if(pl.kind === "ground"){
+      ctx.fillStyle = "#58b368"; roundRect(pp.x, pp.y, pl.w, 16, 6); ctx.fill();
+      ctx.fillStyle = "#a9744f"; roundRect(pp.x, pp.y+14, pl.w, pl.h-8, 4); ctx.fill();
+      ctx.fillStyle = "#8d5a3a";
+      for(let dx=18; dx<pl.w-10; dx+=46) ctx.fillRect(pp.x+dx, pp.y+34, 7, 7);
+    } else {
+      ctx.fillStyle = pl.kind === "move" ? "#ffb020" : "#ff8a5c";
+      roundRect(pp.x, pp.y, pl.w, pl.h, 9); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,.18)"; roundRect(pp.x, pp.y+pl.h-7, pl.w, 7, 4); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(pp.x+13, pp.y+pl.h/2, 3.4, 0, 7); ctx.arc(pp.x+pl.w-13, pp.y+pl.h/2, 3.4, 0, 7); ctx.fill();
+    }
+  }
+  // spikes
+  for(const s of G.course.spikes){
+    if(s.x + s.w < camX - 40 || s.x > camX + VW + 40) continue;
+    ctx.fillStyle = "#cfd8e3";
+    const n = Math.floor(s.w/14);
+    for(let i=0;i<n;i++){
+      ctx.beginPath();
+      ctx.moveTo(s.x + i*14, s.y); ctx.lineTo(s.x + i*14 + 7, s.y - 20); ctx.lineTo(s.x + i*14 + 14, s.y);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "#8fa3b8"; ctx.fillRect(s.x, s.y-3, s.w, 4);
+  }
+  // hammers
+  for(const hm of G.course.hammers){
+    if(hm.x < camX - 260 || hm.x > camX + VW + 260) continue;
+    const ang = Math.sin(t*hm.sp + hm.ph) * 1.05;
+    const bx = hm.x + Math.sin(ang)*hm.len, by = hm.py + Math.cos(ang)*hm.len;
+    ctx.fillStyle = "#7a4a21"; ctx.fillRect(hm.x-70, hm.py-16, 140, 14);
+    ctx.strokeStyle = "#5b4636"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(hm.x, hm.py); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = "#e8384f";
+    ctx.beginPath(); ctx.arc(bx, by, 30, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff8fa0";
+    ctx.beginPath(); ctx.arc(bx-9, by-9, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = "#37474f";
+    ctx.beginPath(); ctx.arc(hm.x, hm.py, 9, 0, 7); ctx.fill();
+  }
+  // rock shadows + rocks
+  for(const r of G.rocks){
+    if(r.state === "fall"){
+      let land = WORLD.killY;
+      for(const pl of G.course.plats){ const pp = platPos(pl, t); if(r.x > pp.x && r.x < pp.x + pl.w) land = Math.min(land, pp.y); }
+      ctx.fillStyle = "rgba(0,0,0,.28)";
+      ctx.beginPath(); ctx.ellipse(r.x, land-2, r.r*0.85, 7, 0, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = "#6d7c8c";
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 7); ctx.fill();
+    ctx.fillStyle = "#93a5b5";
+    ctx.beginPath(); ctx.arc(r.x-7, r.y-7, r.r*0.42, 0, 7); ctx.fill();
+  }
+  // mayhem wall
+  const wx = G.wallX;
+  if(wx > camX - 320){
+    const grd = ctx.createLinearGradient(wx-190, 0, wx+26, 0);
+    grd.addColorStop(0, "rgba(255,60,30,0)"); grd.addColorStop(1, "rgba(255,60,30,.85)");
+    ctx.fillStyle = grd; ctx.fillRect(wx-190, -yOff, 216, VH + yOff);
+    ctx.fillStyle = "#ff3c1e";
+    for(let y=-yOff; y<VH; y+=44){
+      ctx.beginPath();
+      ctx.moveTo(wx+26, y); ctx.lineTo(wx-16 - Math.sin(t*6+y)*8, y+22); ctx.lineTo(wx+26, y+44);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Baloo 2'"; ctx.textAlign = "center";
+    ctx.save(); ctx.translate(wx-2, 120); ctx.rotate(-Math.PI/2); ctx.fillText("MAYHEM WALL", 0, 0); ctx.restore();
+  }
+  // players
+  const sorted = [...G.players].sort((a,b)=>a.y-b.y);
+  for(const p of sorted) drawPlayer(p, t);
+  ctx.restore();
+}
+
+function roundRect(x,y,w,h,r){
+  r = Math.min(r, h/2, w/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+function drawPlayer(p, t){
+  const cx = p.x + p.w/2, top = p.y;
+  if(!p.alive){
+    // ghost drifting up from elimination point for a bit
+    const age = t - p.elimT;
+    if(age < 1.6 && p.elimX !== undefined){
+      ctx.globalAlpha = Math.max(0, 0.55 - age*0.3);
+      ctx.font = "26px serif"; ctx.textAlign = "center";
+      ctx.fillText("👻", p.elimX, p.elimY - age*46);
+      ctx.globalAlpha = 1;
+    }
+    return;
+  }
+  const run = Math.abs(p.vx) > 30 && p.onGround;
+  const bob = run ? Math.abs(Math.sin(t*16 + p.id)) * 3.5 : Math.sin(t*3 + p.id)*1.2;
+  // shadow
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  ctx.beginPath(); ctx.ellipse(cx, p.y + p.h + 3, 15, 4.5, 0, 0, 7); ctx.fill();
+  // legs
+  ctx.fillStyle = "#263238";
+  const lp = run ? Math.sin(t*16 + p.id)*8 : 0;
+  roundRect(cx-11 + lp*0.6, top + p.h - 10 + Math.max(0,-bob), 8, 10, 3); ctx.fill();
+  roundRect(cx+3 - lp*0.6, top + p.h - 10 + Math.max(0,-bob), 8, 10, 3); ctx.fill();
+  // body
+  ctx.fillStyle = p.color;
+  roundRect(p.x, top + 8 - bob, p.w, 26, 10); ctx.fill();
+  // face
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(cx + p.face*4 - 6, top + 18 - bob, 4.6, 0, 7); ctx.arc(cx + p.face*4 + 6, top + 18 - bob, 4.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#14273d";
+  ctx.beginPath(); ctx.arc(cx + p.face*6 - 6, top + 18 - bob, 2.3, 0, 7); ctx.arc(cx + p.face*6 + 6, top + 18 - bob, 2.3, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#14273d"; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(cx + p.face*3, top + 24 - bob, 4, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+  // name tag
+  ctx.font = "700 12px Nunito, sans-serif"; ctx.textAlign = "center";
+  const label = (p.kind==="me"||p.kind==="local" ? "⭐ " : "") + p.name;
+  const wdt = ctx.measureText(label).width + 12;
+  ctx.fillStyle = "rgba(10,30,55,.55)";
+  roundRect(cx - wdt/2, top - 22 - bob, wdt, 16, 8); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillText(label, cx, top - 10 - bob);
+  // emote bubble
+  if(p.emote && t < p.emoteT){
+    ctx.font = "24px serif";
+    ctx.fillStyle = "#fff";
+    roundRect(cx + 14, top - 52 - bob, 34, 30, 10); ctx.fill();
+    ctx.fillText(p.emote, cx + 31, top - 29 - bob);
+  }
+  if(p.finished){
+    ctx.font = "20px serif"; ctx.fillText("🏁", cx, top - 30 - bob);
+  }
+}
+
+/* track elimination position for ghost */
+const _elim = eliminate;
+eliminate = function(p, cause){
+  p.elimX = p.x + p.w/2; p.elimY = p.y;
+  _elim(p, cause);
+};
+
+/* ================= INPUT ================= */
+const keys = { l:false, r:false, j:false };
+let myPlayer = null;
+function refreshMyPlayer(){
+  if(!G){ myPlayer = null; return; }
+  myPlayer = G.mode === "pass" ? G.players[G.localIndex] : G.players.find(p=>p.kind==="me"||p.kind==="local") || null;
+}
+function applyKeys(){
+  refreshMyPlayer();
+  if(myPlayer && G && G.phase !== "idle") myPlayer.input = { l:keys.l, r:keys.r, j:keys.j };
+}
+window.addEventListener("keydown", e=>{
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key)) e.preventDefault();
+  if(e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.l = true;
+  if(e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.r = true;
+  if(e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") keys.j = true;
+  applyKeys();
+});
+window.addEventListener("keyup", e=>{
+  if(e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.l = false;
+  if(e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.r = false;
+  if(e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") keys.j = false;
+  applyKeys();
+});
+function bindTouch(id, prop){
+  const el = $(id);
+  const on = e=>{ e.preventDefault(); keys[prop] = true; applyKeys(); };
+  const off = e=>{ e.preventDefault(); keys[prop] = false; applyKeys(); };
+  el.addEventListener("pointerdown", on);
+  el.addEventListener("pointerup", off);
+  el.addEventListener("pointerleave", off);
+  el.addEventListener("pointercancel", off);
+  el.addEventListener("contextmenu", e=>e.preventDefault());
+}
+bindTouch("tLeft","l"); bindTouch("tRight","r"); bindTouch("tJump","j");
+
+/* emotes */
+EMOTES.forEach(em=>{
+  const b = document.createElement("button");
+  b.className = "emoteBtn"; b.textContent = em; b.setAttribute("aria-label", "Emote " + em);
+  b.onclick = ()=>{
+    refreshMyPlayer();
+    if(!myPlayer || !G) return;
+    myPlayer.emote = em; myPlayer.emoteT = G.time + 2;
+    if(G.mode === "online" && window.MM_net) NET.sendEmote(em);
+  };
+  $("emoteBar").appendChild(b);
+});
+
+/* ================= SCREENS ================= */
+const SCREENS = ["screen-home","screen-lobby","screen-handover","screen-game","screen-end"];
+function showScreen(id){
+  SCREENS.forEach(s=>$(s).classList.toggle("hidden", s !== id));
+  document.body.classList.toggle("playing", id === "screen-game");
+  window.scrollTo({top:0});
+}
+function stopGame(){
+  if(G){ G.phase = "idle"; cancelAnimationFrame(G.raf); G = null; }
+  banner(null);
+}
+$("boardToggle").onclick = ()=>{
+  const bp = $("boardPanel");
+  bp.classList.toggle("min");
+  $("boardCaret").textContent = bp.classList.contains("min") ? "▸" : "▾";
+};
+$("quitBtn").onclick = ()=>{
+  if(window.MM_net) NET.leave();
+  stopGame();
+  showScreen("screen-home");
+};
+$("homeBtn").onclick = ()=>{
+  if(window.MM_net) NET.leave();
+  stopGame();
+  showScreen("screen-home");
+};
+</script>
+<script>
+"use strict";
+/* ================= HOME / MODE FLOW ================= */
+let MODE = "solo";
+const modeBtns = document.querySelectorAll(".modeBtn");
+modeBtns.forEach(b=>b.onclick = ()=>{
+  MODE = b.dataset.mode;
+  modeBtns.forEach(x=>{ x.classList.toggle("sel", x===b); x.setAttribute("aria-checked", x===b ? "true" : "false"); });
+  $("optSolo").classList.toggle("hidden", MODE !== "solo");
+  $("optPass").classList.toggle("hidden", MODE !== "pass");
+  $("optOnline").classList.toggle("hidden", MODE !== "online");
+  $("startBtn").classList.toggle("hidden", MODE === "online");
+  $("homeErr").textContent = "";
+});
+$("nameInput").value = randomName();
+$("shuffleName").onclick = ()=>{ $("nameInput").value = randomName(); };
+function myName(){
+  const v = $("nameInput").value.trim();
+  return v ? v.slice(0,16) : randomName();
+}
+function botNames(n, exclude){
+  const pool = CUTE.filter(c=>c !== exclude);
+  const out = [];
+  while(out.length < n){ const c = pool[Math.floor(Math.random()*pool.length)]; if(!out.includes(c)) out.push(c); }
+  return out;
+}
+
+/* ---------- Solo & Pass starts ---------- */
+let MATCH = null, PASS_DONE = false;
+$("startBtn").onclick = ()=>{
+  if(MODE === "solo"){
+    const total = parseInt($("soloCount").value, 10);
+    const names = botNames(total - 1, myName());
+    startMatch({ mode:"solo", diff: $("soloDiff").value, rounds: parseInt($("roundCount").value, 10),
+      players: [{name: myName(), kind:"me"}].concat(names.map(n=>({name:n, kind:"bot"}))) });
+  } else if(MODE === "pass"){
+    const n = parseInt($("passCount").value, 10);
+    const names = botNames(n - 1, myName());
+    MATCH = { humans: [{name: myName(), score:0}].concat(names.map(nm=>({name:nm, score:0}))),
+      rounds: parseInt($("passRounds").value, 10), round: 1, turn: 0 };
+    PASS_DONE = false;
+    showHandover();
+  }
+};
+
+/* ---------- Pass & Play ---------- */
+function showHandover(){
+  const h = MATCH.humans[MATCH.turn];
+  $("handoverTitle").textContent = "Pass to " + h.name + "!";
+  $("handoverText").innerHTML = "Round " + MATCH.round + " of " + MATCH.rounds + " · <b>" + escapeHtml(h.name) + "</b>, you're up. " +
+    "The others race as bots in your run — your finishing place earns your points. Scores so far: " +
+    MATCH.humans.map(x=>escapeHtml(x.name) + " " + x.score).join(" · ");
+  showScreen("screen-handover");
+}
+$("handoverBtn").onclick = ()=>{
+  startMatch({ mode:"pass", diff:"med", rounds: MATCH.rounds, round: MATCH.round, localIndex: MATCH.turn,
+    players: MATCH.humans.map((h,i)=>({ name:h.name, kind: i===MATCH.turn ? "local" : "bot", score:h.score })),
+    onEnd: passOnEnd });
+};
+function passOnEnd(){
+  const me = G.players[MATCH.turn];
+  MATCH.humans[MATCH.turn].score = me.score;
+  MATCH.turn++;
+  if(MATCH.turn >= MATCH.humans.length){ MATCH.turn = 0; MATCH.round++; }
+  if(MATCH.round > MATCH.rounds){
+    const list = MATCH.humans.map((h,i)=>({ name:h.name, score:h.score, color:COLORS[i%COLORS.length] }));
+    PASS_DONE = true;
+    showEndScreen(null, { list, final:true, title:"🏆 Final results!" });
+    $("nextBtn").textContent = "🔁 Rematch";
+  } else {
+    showHandover();
+  }
+}
+
+/* ---------- Next / rematch button ---------- */
+$("nextBtn").onclick = ()=>{
+  if(MODE === "pass" && MATCH){
+    if(!PASS_DONE) return;
+    MATCH.humans.forEach(h=>h.score = 0); MATCH.round = 1; MATCH.turn = 0; PASS_DONE = false;
+    showHandover();
+    return;
+  }
+  if(!G) return;
+  if(G.mode === "online"){
+    if(NET.role !== "host") return;
+    if(G.round >= G.roundsTotal){
+      const seedBase = (Math.random()*1e9)|0;
+      NET.seedBase = seedBase;
+      NET.broadcast({t:"start", seedBase, rounds: G.roundsTotal, roster: NET.roster});
+      hostStartMatch(seedBase);
+    } else {
+      G.round++;
+      NET.broadcast({t:"next", round: G.round});
+      startRound(NET.seedBase + G.round*7919);
+    }
+    return;
+  }
+  // solo
+  if(G.round >= G.roundsTotal){
+    G.players.forEach(p=>{ p.score = 0; });
+    G.round = 1;
+  } else {
+    G.round++;
+  }
+  startRound((Math.random()*1e9)|0);
+};
+</script>
+<script>
+"use strict";
+/* ================= ONLINE (PeerJS, host-authoritative) ================= */
+const NET = {
+  role: null, peer: null, code: null, conns: {}, roster: [], seedBase: 0,
+  size: 6, rounds: 3, started: false, myConn: null, lastInput: "", lastInputT: 0
+};
+window.MM_net = NET;
+const PEER_PREFIX = "arqadex-mayhem-";
+
+function netError(msg){ $("homeErr").textContent = msg; $("lobbyErr").textContent = msg; }
+
+NET.leave = function(){
+  try{ if(NET.peer) NET.peer.destroy(); }catch(e){}
+  NET.role = null; NET.peer = null; NET.conns = {}; NET.roster = []; NET.started = false; NET.myConn = null;
+  const nb = $("nextBtn"); if(nb){ nb.disabled = false; nb.textContent = "Next round ➜"; }
+};
+NET.broadcast = function(obj){ for(const id in NET.conns){ try{ NET.conns[id].send(obj); }catch(e){} } };
+NET.broadcastEvent = function(obj){ NET.broadcast(obj); };
+NET.broadcastState = function(){
+  if(!G) return;
+  NET.broadcast({ t:"state", time:G.time, wallX:G.wallX,
+    players: G.players.map(p=>({ x:Math.round(p.x), y:Math.round(p.y), vx:Math.round(p.vx), face:p.face,
+      alive:p.alive, fin:p.finished, emote:p.emote, emoteT:p.emoteT })),
+    rocks: G.rocks.map(r=>({ x:Math.round(r.x), y:Math.round(r.y), r:r.r, state:r.state })) });
+};
+NET.sendInput = function(){
+  if(!NET.myConn || !G) return;
+  const s = (keys.l?"1":"0") + (keys.r?"1":"0") + (keys.j?"1":"0");
+  const now = performance.now();
+  if(s !== NET.lastInput || now - NET.lastInputT > 500){
+    NET.lastInput = s; NET.lastInputT = now;
+    try{ NET.myConn.send({t:"input", l:keys.l, r:keys.r, j:keys.j}); }catch(e){}
+  }
+};
+NET.sendEmote = function(em){
+  refreshMyPlayer();
+  if(NET.role === "guest" && NET.myConn){ try{ NET.myConn.send({t:"emote", e:em}); }catch(e){} }
+  if(NET.role === "host" && myPlayer){ myPlayer.emote = em; myPlayer.emoteT = G.time + 2; }
+};
+
+function renderLobby(){
+  $("lobbyCode").textContent = NET.code || "------";
+  $("lobbyList").innerHTML = NET.roster.map(r=>
+    '<li><span class="dot" style="background:'+r.color+'"></span>'+escapeHtml(r.name)+
+    '<span class="tag">'+(r.peerId === (NET.peer && NET.peer.id) ? "you" : r.bot ? "bot seat" : "player")+'</span></li>').join("");
+  const humans = NET.roster.filter(r=>!r.bot).length;
+  $("lobbyNote").textContent = NET.role === "host"
+    ? humans + " player(s) in the room · room size " + NET.size + " · bots fill the rest when you start."
+    : "You're in! The host will start the race — bots fill any empty seats.";
+  $("lobbyStartBtn").classList.toggle("hidden", NET.role !== "host");
+}
+function hostRosterBroadcast(){ NET.broadcast({t:"roster", roster: NET.roster, size: NET.size, rounds: NET.rounds}); renderLobby(); }
+
+function hostStartMatch(seedBase){
+  const players = NET.roster.map(r=>({
+    name: r.name,
+    kind: r.bot ? "bot" : (r.peerId === NET.peer.id ? "me" : "guest"),
+    peerId: r.peerId || null
+  }));
+  startMatch({ mode:"online", diff:"med", rounds: NET.rounds, seedBase, players });
+  G.players.forEach(p=>{ if(p.peerId) p.peerId = p.peerId; });
+  NET.roster.forEach((r,i)=>{ if(G.players[i]) G.players[i].peerId = r.peerId; });
+}
+
+$("createRoomBtn").onclick = ()=>{
+  if(typeof Peer === "undefined"){ netError("Online play couldn't load — check your connection and reload."); return; }
+  NET.leave(); stopGame();
+  NET.role = "host"; NET.code = makeCode();
+  NET.size = parseInt($("onlineCount").value, 10);
+  NET.rounds = parseInt($("onlineRounds").value, 10);
+  NET.peer = new Peer(PEER_PREFIX + NET.code);
+  $("homeErr").textContent = "Creating room…";
+  NET.peer.on("open", ()=>{
+    $("homeErr").textContent = "";
+    NET.roster = [{ name: myName(), peerId: NET.peer.id, bot:false, color: COLORS[0] }];
+    showScreen("screen-lobby");
+    renderLobby();
+  });
+  NET.peer.on("error", err=>{
+    if(err.type === "unavailable-id"){ $("createRoomBtn").click(); return; }
+    netError("Connection problem: " + err.type + ". Try again.");
+  });
+  NET.peer.on("connection", conn=>{
+    conn.on("data", msg=>{
+      if(!msg || typeof msg !== "object") return;
+      if(msg.t === "join"){
+        if(NET.started){ conn.send({t:"full"}); return; }
+        if(NET.roster.filter(r=>!r.bot).length >= NET.size){ conn.send({t:"full"}); return; }
+        NET.conns[conn.peer] = conn;
+        NET.roster.push({ name: String(msg.name||"Player").slice(0,16), peerId: conn.peer, bot:false, color: COLORS[NET.roster.length % COLORS.length] });
+        hostRosterBroadcast();
+      } else if(msg.t === "input"){
+        if(G){ const p = G.players.find(pl=>pl.peerId === conn.peer); if(p) p.input = {l:!!msg.l, r:!!msg.r, j:!!msg.j}; }
+      } else if(msg.t === "emote"){
+        if(G){ const p = G.players.find(pl=>pl.peerId === conn.peer); if(p){ p.emote = msg.e; p.emoteT = G.time + 2; } }
+      }
+    });
+    conn.on("close", ()=>{
+      delete NET.conns[conn.peer];
+      if(!NET.started){
+        NET.roster = NET.roster.filter(r=>r.peerId !== conn.peer);
+        hostRosterBroadcast();
+      } else if(G){
+        const p = G.players.find(pl=>pl.peerId === conn.peer);
+        if(p && p.alive){ p.kind = "bot"; } // bot takes over a dropped player
+      }
+    });
+  });
+};
+
+$("joinRoomBtn").onclick = ()=>{
+  if(typeof Peer === "undefined"){ netError("Online play couldn't load — check your connection and reload."); return; }
+  const code = $("joinCode").value.trim().toUpperCase();
+  if(code.length !== 6){ netError("Enter the 6-letter room code."); return; }
+  NET.leave(); stopGame();
+  NET.role = "guest"; NET.code = code;
+  NET.peer = new Peer();
+  $("homeErr").textContent = "Joining room " + code + "…";
+  NET.peer.on("open", ()=>{
+    const conn = NET.peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.myConn = conn;
+    conn.on("open", ()=>{ conn.send({t:"join", name: myName()}); });
+    conn.on("data", msg=>{
+      if(!msg || typeof msg !== "object") return;
+      if(msg.t === "roster"){
+        NET.roster = msg.roster; NET.size = msg.size; NET.rounds = msg.rounds;
+        $("homeErr").textContent = "";
+        showScreen("screen-lobby");
+        renderLobby();
+      } else if(msg.t === "full"){
+        netError("That room is full or already racing. Ask for a new code.");
+        showScreen("screen-home");
+      } else if(msg.t === "start"){
+        NET.seedBase = msg.seedBase; NET.rounds = msg.rounds; NET.roster = msg.roster; NET.started = true;
+        const players = msg.roster.map(r=>({
+          name: r.name,
+          kind: r.bot ? "bot" : (r.peerId === NET.peer.id ? "me" : "guest"),
+          peerId: r.peerId || null
+        }));
+        startMatch({ mode:"online", diff:"med", rounds: msg.rounds, seedBase: msg.seedBase, players });
+        NET.roster.forEach((r,i)=>{ if(G.players[i]) G.players[i].peerId = r.peerId; });
+        $("nextBtn").textContent = "Waiting for host…";
+        $("nextBtn").disabled = true;
+      } else if(msg.t === "next"){
+        if(G){ G.round = msg.round; startRound(NET.seedBase + G.round*7919); }
+      } else if(msg.t === "state"){
+        if(!G || G.phase === "idle") return;
+        G.time = msg.time; G.wallX = msg.wallX;
+        msg.players.forEach((sp, i)=>{
+          const p = G.players[i]; if(!p) return;
+          if(p.alive && !sp.alive){ p.elimX = p.x + p.w/2; p.elimY = p.y; p.elimT = G.time; }
+          p.x = sp.x; p.y = sp.y; p.vx = sp.vx; p.face = sp.face;
+          p.alive = sp.alive; p.finished = sp.fin; p.emote = sp.emote; p.emoteT = sp.emoteT;
+        });
+        G.rocks = msg.rocks.map(r=>({ x:r.x, y:r.y, r:r.r, state:r.state, vy:0, restT:1 }));
+        const focus = focusPlayer();
+        if(focus){ const target = clamp(focus.x - VW*0.38, 0, Math.max(0, G.course.endX - VW)); G.camX += (target - G.camX)*0.4; }
+        updateBoard();
+      } else if(msg.t === "roundEnd"){
+        if(!G) return;
+        msg.ranking.forEach(rk=>{ const p = G.players[rk.id]; if(p){ p.roundScore = rk.roundScore; p.score = rk.score; p.place = rk.place; } });
+        G.phase = "idle"; cancelAnimationFrame(G.raf);
+        showEndScreen(G.players);
+        $("nextBtn").textContent = "Waiting for host…";
+        $("nextBtn").disabled = true;
+      }
+    });
+    conn.on("close", ()=>{
+      if(G && G.mode === "online"){ stopGame(); }
+      netError("The host left the room.");
+      showScreen("screen-home");
+    });
+  });
+  NET.peer.on("error", err=>{
+    if(err.type === "peer-unavailable") netError("Room not found — check the code and try again.");
+    else netError("Connection problem: " + err.type + ".");
+  });
+};
+
+$("copyCodeBtn").onclick = ()=>{
+  const btn = $("copyCodeBtn");
+  if(navigator.clipboard && NET.code){
+    navigator.clipboard.writeText(NET.code).then(()=>{ btn.textContent = "Copied! ✓"; setTimeout(()=>btn.textContent = "Copy room code", 1600); });
+  }
+};
+$("lobbyLeaveBtn").onclick = ()=>{ NET.leave(); stopGame(); showScreen("screen-home"); };
+$("lobbyStartBtn").onclick = ()=>{
+  // fill empty seats with bots
+  const usedNames = NET.roster.map(r=>r.name);
+  while(NET.roster.length < NET.size){
+    const nm = botNames(1, usedNames[0])[0];
+    usedNames.push(nm);
+    NET.roster.push({ name: nm, peerId: null, bot: true, color: COLORS[NET.roster.length % COLORS.length] });
+  }
+  NET.roster.forEach((r,i)=>{ r.color = COLORS[i % COLORS.length]; });
+  NET.started = true;
+  NET.seedBase = (Math.random()*1e9)|0;
+  NET.broadcast({t:"start", seedBase: NET.seedBase, rounds: NET.rounds, roster: NET.roster});
+  hostStartMatch(NET.seedBase);
+  $("nextBtn").disabled = false;
+};
+
+/* invite link: ?room=CODE prefills the join box */
+(function(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const room = (q.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0,6);
+    if(room){
+      document.querySelector('[data-mode="online"]').click();
+      $("joinCode").value = room;
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

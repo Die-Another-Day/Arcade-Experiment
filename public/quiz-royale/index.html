@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Quiz Royale — Play Online Free | Arqadex</title>
+<meta name="description" content="Quiz Royale on Arqadex: 10 questions, 15 seconds each, faster answers earn more. Play Solo vs Bots, Pass & Play or Online Rooms with friends, 2–12 players."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#FFF7ED;--bg2:#FFEDD5;--card:#FFFFFF;--card2:#FFF1E0;--text:#1C1917;--muted:#78716C;--line:#FED7AA;--orange:#EA580C;--orange2:#F97316;--teal:#0F766E;--teal2:#14B8A6;--gold:#F59E0B;--pink:#DB2777;--green:#16A34A;--red:#DC2626;--blue:#2563EB;--shadow:0 10px 30px rgba(234,88,12,.14)}
+@media(prefers-color-scheme:dark){:root{--bg:#0C0A09;--bg2:#1C1917;--card:#1C1917;--card2:#292524;--text:#FAFAF9;--muted:#A8A29E;--line:#44403C;--shadow:0 10px 30px rgba(0,0,0,.5)}}
+*{box-sizing:border-box} body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+button,input,select{min-height:44px;font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px}
+.logo{font-family:"Baloo 2",cursive;font-weight:800;font-size:28px;line-height:1;letter-spacing:.2px}.logo span{color:var(--orange)}
+.badge{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--text);color:var(--bg);padding:7px 10px;border-radius:999px}
+.hero{background:var(--text);color:#FFF7ED;border-radius:20px;padding:20px 18px 18px;position:relative;overflow:hidden}
+.hero h1{font-family:"Baloo 2",cursive;font-size:42px;line-height:.95;margin:6px 0 8px}.hero h1 i{color:#FDBA74;font-style:normal}.hero p{margin:0;color:#E7E5E4;font-weight:700;line-height:1.5;font-size:15px;max-width:520px}
+.heroStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);padding:8px 10px;border-radius:999px;font-size:13px;font-weight:800}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{font-family:"Baloo 2",cursive;margin:2px 0 4px;font-size:21px}.sub{color:var(--muted);font-weight:700;font-size:14px;line-height:1.5}
+label{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:900;color:var(--muted);display:block;margin:12px 0 6px}
+.inputRow{display:flex;gap:8px}.inputRow input{flex:1}
+input,select{width:100%;border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:0 12px;font-weight:800;color:var(--text);font-size:16px}
+.iconBtn{width:52px;flex-shrink:0;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:560px){.modes{grid-template-columns:1fr}.hero h1{font-size:36px}}
+.modeBtn{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;text-align:left;cursor:pointer}
+.modeBtn.active{border-color:var(--orange);background:#FFF7ED;outline:3px solid #FFEDD5}
+@media(prefers-color-scheme:dark){.modeBtn.active{background:#292524}}
+.modeBtn b{font-family:"Baloo 2",cursive;font-size:17px;display:block}.modeBtn span{font-size:13px;color:var(--muted);font-weight:700;line-height:1.4;display:block;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);padding:9px 12px;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;min-height:40px}
+.chip.active{background:var(--orange);color:white;border-color:var(--orange)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:52px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-weight:900;cursor:pointer;padding:8px}
+.seg button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.primary{width:100%;background:var(--orange);color:white;border:none;border-radius:14px;font-family:"Baloo 2",cursive;font-size:19px;font-weight:800;padding:14px;cursor:pointer;margin-top:16px;box-shadow:0 8px 20px rgba(234,88,12,.3)}
+.primary:active{transform:scale(.99)} .secondary{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;font-weight:900;padding:12px;cursor:pointer;margin-top:8px}
+.hidden{display:none!important}
+.playersList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.playerRow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex-shrink:0;color:white;font-weight:900}
+.playerRow b{flex:1}.tag{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:white;border:1px solid var(--line);padding:4px 7px;border-radius:999px}
+.codeBox{text-align:center;padding:16px;background:var(--card2);border:2px dashed var(--orange);border-radius:14px;margin-top:12px}
+.codeBox strong{font-family:"Baloo 2",cursive;font-size:38px;letter-spacing:.18em;color:var(--orange)}
+.timerBar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:10px 0}.timerFill{height:100%;background:var(--teal2);width:100%;transition:width .1s linear}
+.timerFill.low{background:var(--red)}
+.qMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.catTag{background:var(--teal);color:white;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.qText{font-family:"Baloo 2",cursive;font-size:26px;line-height:1.2;margin:14px 0 6px}
+@media(max-width:560px){.qText{font-size:23px}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px;text-align:left;font-weight:900;font-size:16px;cursor:pointer;display:flex;gap:10px;align-items:center;line-height:1.3}
+.opt .letter{width:32px;height:32px;border-radius:50%;background:var(--card2);border:1.5px solid var(--line);display:grid;place-items:center;flex-shrink:0;font-size:14px}
+.opt.selected{border-color:var(--orange);background:#FFF7ED}.opt.correct{border-color:var(--green);background:#DCFCE7;color:#14532D}.opt.wrong{border-color:var(--red);background:#FEE2E2;color:#7F1D1D}.opt.dim{opacity:.55}
+.lbRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.lbRow.me{border-color:var(--orange);background:#FFF7ED}
+.score{font-family:"Baloo 2",cursive;font-size:18px}.delta{font-size:12px;font-weight:900;color:var(--green)}
+.emotes{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.emotes button{flex:1;min-width:44px;font-size:20px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;padding:6px}
+.floatEmote{position:fixed;bottom:90px;right:18px;font-size:34px;animation:floatUp 1.6s ease forwards;pointer-events:none;z-index:50}
+@keyframes floatUp{to{transform:translateY(-120px);opacity:0}}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-top:16px;text-align:center}
+.podBlock{border-radius:14px 14px 10px 10px;padding:12px 8px;color:white;font-weight:900}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--text);color:var(--bg);padding:11px 14px;border-radius:999px;font-weight:800;font-size:14px;z-index:60;max-width:92vw;text-align:center}
+.progressDots{display:flex;gap:5px}.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}.dot.done{background:var(--orange)}.dot.cur{background:var(--teal2);transform:scale(1.3)}
+.streak{color:var(--orange);font-weight:900}
+.footerNote{color:var(--muted);font-size:13px;font-weight:700;text-align:center;margin-top:16px;line-height:1.6}
+.kbdRow{display:flex;gap:8px}.kbdRow button{flex:1}
+/* ===== FULLSCREEN QUIZ ===== */
+html,body{height:100%}
+body:has(#screen-quiz:not(.hidden)),body:has(#screen-lb:not(.hidden)),body:has(#screen-podium:not(.hidden)){overflow:hidden}
+#screen-quiz{position:fixed;inset:0;width:100dvw;height:100dvh;height:100svh;background:var(--bg);z-index:30;display:flex;flex-direction:column;overflow:hidden}
+#screen-quiz.hidden{display:none!important}
+.quiz-hud{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(10px,env(safe-area-inset-top)) 14px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.quiz-hud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1180px;margin:0 auto;width:100%}
+.quiz-hud-row .qCountLabel{font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#qTimerText{font-family:"Baloo 2",cursive;font-size:20px;font-weight:800;background:var(--text);color:var(--bg);padding:4px 12px;border-radius:999px;min-width:76px;text-align:center}
+#screen-quiz .timerBar{height:8px;margin:8px auto 0;max-width:1180px}
+.quiz-scores-bar{position:absolute;top:74px;left:0;right:0;z-index:5;display:flex;justify-content:center;padding:0 10px;pointer-events:none}
+#liveScores{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;max-width:1180px;margin:0!important}
+#liveScores .lbRow{padding:5px 10px 5px 5px;border-radius:999px;gap:6px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+#liveScores .lbRow b{font-size:13px;line-height:1;white-space:nowrap}
+#liveScores .avatar{width:26px!important;height:26px!important;font-size:13px!important}
+#liveScores .score{font-size:15px}
+.quiz-stage{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1180px;margin:0 auto;padding:132px 18px 78px;min-height:0;overflow-y:auto;width:100%}
+@media(max-height:620px){.quiz-stage{padding-top:104px;padding-bottom:62px}}
+#screen-quiz .progressDots{justify-content:center}
+#qTurnLabel{text-align:center;font-weight:800;color:var(--muted);font-size:13px;margin-top:6px;min-height:18px}
+#screen-quiz .qText{font-size:clamp(30px,5.2vw,56px);line-height:1.02;text-align:center;margin:10px auto 8px;max-width:980px}
+#screen-quiz #qStreak{text-align:center;font-size:16px;min-height:22px}
+#screen-quiz .opts{grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;width:100%}
+#screen-quiz .opt{padding:20px 18px;font-size:clamp(17px,2vw,21px);border-radius:16px;min-height:76px;border-width:2.5px}
+#screen-quiz .opt .letter{width:40px;height:40px;font-size:16px}
+#qStatus{text-align:center;margin-top:14px;font-weight:800;color:var(--muted);font-size:14px;min-height:20px}
+.quiz-emotes{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 12px max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(to top,var(--bg) 55%,transparent)}
+.quiz-emotes .emotes{margin:0;display:flex;gap:6px;flex-wrap:nowrap}
+.quiz-emotes .emotes button{width:44px;height:44px;min-width:44px;flex:0 0 44px;border-radius:50%;font-size:19px;padding:0;display:grid;place-items:center}
+@media(max-width:640px){
+ #screen-quiz .opts{grid-template-columns:1fr;gap:10px}
+ #screen-quiz .opt{min-height:62px;padding:15px 14px}
+ #screen-quiz .qText{font-size:clamp(28px,7.5vw,38px)}
+ .quiz-scores-bar{top:70px}
+ #liveScores{flex-wrap:wrap;justify-content:center}
+ #liveScores .lbRow{flex-shrink:0;padding:4px 8px 4px 4px}
+ #liveScores .lbRow b{font-size:12px}
+}
+@media(min-width:641px) and (max-height:700px){#screen-quiz .opt{min-height:60px;padding:14px}}
+/* Leaderboard & podium also use full viewport height, not a small card */
+#screen-lb,#screen-podium{position:fixed;inset:0;width:100dvw;height:100dvh;overflow-y:auto;background:var(--bg);z-index:30;padding:18px 16px 28px}
+#screen-lb .card,#screen-podium .card{max-width:860px;margin:0 auto}
+#screen-pass{position:fixed;inset:0;width:100dvw;height:100dvh;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+#screen-pass .card{width:100%;max-width:560px;text-align:center}
+#screen-pass.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">QUIZ <span>ROYALE</span></div><div class="badge">Arqadex • No Download</div></div>
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="hero">
+      <div style="font-size:12px;letter-spacing:.12em;font-weight:900;color:#FDBA74">10 QUESTIONS • 15 SECONDS EACH • FASTEST WINS</div>
+      <h1>Think fast.<br/>Answer <i>faster.</i></h1>
+      <p>Everyone gets the same question. A correct answer in 2 seconds is worth way more than one in 14. Build a streak, top the live leaderboard, and take the crown.</p>
+      <div class="heroStats"><span class="pill">👥 2–12 players</span><span class="pill">⏱️ About 5 min a game</span><span class="pill">🏆 156 questions</span><span class="pill">📱 Mobile + Desktop</span></div>
+    </div>
+
+    <div id="inviteBanner" class="card hidden" style="border-color:var(--teal);background:#CCFBF1"><h2>You're invited! 🎉</h2><p class="sub" id="inviteText">A friend invited you to a Quiz Royale room. Enter your name and join — the code is already filled in below.</p></div>
+
+    <div class="card">
+      <h2>Who's playing?</h2><p class="sub">Pick a cute name or shuffle for a random one.</p>
+      <label for="nameInput">Your name</label>
+      <div class="inputRow"><input id="nameInput" maxlength="16" placeholder="e.g. Fluffy Panda" autocomplete="off"/><button class="iconBtn" id="shuffleBtn" aria-label="Shuffle name">🎲</button></div>
+
+      <label>Game mode</label>
+      <div class="modes">
+        <button class="modeBtn active" data-mode="solo"><b>🤖 Solo vs Bots</b><span>Play instantly against bots. Pick how many join you.</span></button>
+        <button class="modeBtn" data-mode="pass"><b>📱 Pass &amp; Play</b><span>Same phone, take turns. Pass the device for every question.</span></button>
+        <button class="modeBtn" data-mode="online"><b>🌐 Online Rooms</b><span>Create a room, share the code, friends join on their own phones.</span></button>
+      </div>
+
+      <!-- Solo options -->
+      <div id="opt-solo">
+        <label>Bots joining you</label>
+        <div class="seg" id="botCountSeg"><button data-v="2">2 Bots</button><button data-v="4" class="active">4 Bots</button><button data-v="6">6 Bots</button><button data-v="9">9 Bots</button><button data-v="11">11 Bots</button></div>
+        <label>Bot difficulty</label>
+        <div class="seg" id="diffSeg"><button data-v="easy">Easy 😊</button><button data-v="medium" class="active">Medium</button><button data-v="hard">Hard 🔥</button></div>
+      </div>
+      <!-- Pass options -->
+      <div id="opt-pass" class="hidden">
+        <label>Players on this device</label>
+        <div class="seg" id="passCountSeg"><button data-v="2" class="active">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="8">8</button></div>
+        <p class="sub" style="margin-top:8px">Names are auto-generated for everyone — you can shuffle them in the lobby. Each player answers privately, then passes the phone.</p>
+      </div>
+      <!-- Online options -->
+      <div id="opt-online" class="hidden">
+        <div class="seg"><button id="tabCreate" class="active">Create Room</button><button id="tabJoin">Join Room</button></div>
+        <div id="joinBox" class="hidden"><label for="codeInput">6-letter room code</label><input id="codeInput" maxlength="6" placeholder="ABCDEF" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-size:20px"/></div>
+        <p class="sub" style="margin-top:8px" id="onlineHint">You'll get a 6-letter code to share. Empty seats fill with bots so the game always feels full.</p>
+      </div>
+
+      <label>Category</label>
+      <div class="chips" id="catChips">
+        <button class="chip active" data-cat="All">🎲 All Mixed</button>
+        <button class="chip" data-cat="Movies">🎬 Movies</button>
+        <button class="chip" data-cat="Gaming">🎮 Gaming</button>
+        <button class="chip" data-cat="Science">🔬 Science</button>
+        <button class="chip" data-cat="General Knowledge">🧠 General Knowledge</button>
+        <button class="chip" data-cat="Sports">⚽ Sports</button>
+        <button class="chip" data-cat="Music">🎵 Music</button>
+      </div>
+
+      <button class="primary" id="startBtn">▶ Start Quiz Royale</button>
+      <p class="sub" style="text-align:center;margin-top:10px">10 questions • Speed scoring up to 1,000 pts • Streak bonus +50 per streak level 🔥</p>
+    </div>
+
+    <div class="card"><h2>How scoring works</h2><p class="sub"><strong style="color:var(--text)">Correct answer:</strong> 500 base + up to 500 speed bonus (the faster, the more).<br/><strong style="color:var(--text)">Streak bonus:</strong> 2 in a row = +50, 3 = +100, 4 = +150… keep it alive!<br/><strong style="color:var(--text)">Wrong or too slow:</strong> 0 points and your streak resets. Leaderboard updates after every question.</p></div>
+    <p class="footerNote">Quiz Royale is a standalone Arqadex game — not combined with any other game.<br/>Questions cover Movies, Gaming, Science, General Knowledge, Sports &amp; Music.</p>
+  </section>
+
+  <!-- LOBBY (online + pass) -->
+  <section id="screen-lobby" class="hidden">
+    <div class="card">
+      <h2 id="lobbyTitle">Room Lobby</h2><p class="sub" id="lobbySub">Waiting for players…</p>
+      <div id="codeArea" class="codeBox hidden"><div style="font-size:12px;letter-spacing:.1em;font-weight:900;color:var(--muted)">ROOM CODE — SHARE THIS</div><strong id="roomCodeText">------</strong>
+        <div class="kbdRow" style="margin-top:10px"><button class="secondary" id="copyCodeBtn" style="margin:0">📋 Copy Code</button></div>
+        <p class="sub" style="margin-top:8px">Friends: open Quiz Royale → Online Rooms → Join Room → enter this code. Or open the invite link the host sent you — the code fills in automatically.</p>
+      </div>
+      <div class="playersList" id="lobbyPlayers"></div>
+      <button class="primary" id="lobbyStartBtn">Start Game (Host)</button>
+      <button class="secondary" id="lobbyLeaveBtn">Leave</button>
+      <p class="sub" id="lobbyHint" style="margin-top:8px;text-align:center">Host can start with 2+ players. Bots will fill the room to at least 4 players.</p>
+    </div>
+  </section>
+
+  <!-- PASS READY -->
+  <section id="screen-pass" class="hidden">
+    <div class="card" style="text-align:center;padding:28px 18px">
+      <div id="passAvatar" style="font-size:56px">🦊</div>
+      <h2 id="passTitle" style="font-size:26px">Pass to Player</h2>
+      <p class="sub" id="passSub">Only this player should look now. Everyone else — no peeking!</p>
+      <button class="primary" id="passReadyBtn">I'm Ready — Show Question</button>
+    </div>
+  </section>
+
+  <!-- QUIZ — FULLSCREEN -->
+  <section id="screen-quiz" class="hidden">
+    <div class="quiz-hud">
+      <div class="quiz-hud-row"><span class="catTag" id="qCat">Movies</span><span class="qCountLabel" id="qCount">Question 1 / 10</span><span id="qTimerText">15.0s</span></div>
+      <div class="timerBar"><div class="timerFill" id="timerFill"></div></div>
+    </div>
+    <div class="quiz-scores-bar"><div id="liveScores"></div></div>
+    <div class="quiz-stage">
+      <div class="progressDots" id="qDots"></div>
+      <div id="qTurnLabel"></div>
+      <div class="qText" id="qText">Question?</div>
+      <div id="qStreak" class="streak"></div>
+      <div class="opts" id="qOpts"></div>
+      <div id="qStatus"></div>
+    </div>
+    <div class="quiz-emotes"><div class="emotes" id="emoteBar"><button data-e="😂">😂</button><button data-e="🔥">🔥</button><button data-e="👏">👏</button><button data-e="🤯">🤯</button><button data-e="😱">😱</button><button data-e="🎉">🎉</button><button data-e="💪">💪</button><button data-e="🍀">🍀</button></div></div>
+  </section>
+
+  <!-- LEADERBOARD / REVEAL -->
+  <section id="screen-lb" class="hidden">
+    <div class="card" style="margin-top:0">
+      <div id="revealBox"></div>
+      <h2 style="margin-top:16px">Leaderboard</h2>
+      <div class="playersList" id="lbList"></div>
+      <button class="primary" id="lbNextBtn">Next Question →</button>
+    </div>
+  </section>
+
+  <!-- PODIUM -->
+  <section id="screen-podium" class="hidden">
+    <div class="card" style="text-align:center;margin-top:0">
+      <div style="font-size:44px">👑</div><h2 style="font-size:28px" id="winnerTitle">Winner!</h2><p class="sub" id="winnerSub"></p>
+      <div class="podium" id="podiumEl"></div>
+      <div class="playersList" id="finalList" style="text-align:left;margin-top:16px"></div>
+      <button class="primary" id="rematchBtn">🔁 Rematch — New Questions</button>
+      <button class="secondary" id="homeBtn">🏠 Back to Home</button>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast hidden"></div>
+<canvas id="confetti" style="position:fixed;inset:0;pointer-events:none;z-index:40"></canvas>
+
+<script>
+// ============ QUESTION BANK (156) ============
+const QB=[
+ // Movies (26)
+ {c:"Movies",q:"Who directed the movie 'Inception' (2010)?",o:["Christopher Nolan","Steven Spielberg","James Cameron","Quentin Tarantino"],a:0},
+ {c:"Movies",q:"Which actor played Jack in 'Titanic'?",o:["Brad Pitt","Leonardo DiCaprio","Tom Cruise","Matt Damon"],a:1},
+ {c:"Movies",q:"In 'Avengers: Endgame', who snaps his fingers to defeat Thanos in the end?",o:["Thor","Captain America","Iron Man","Hulk"],a:2},
+ {c:"Movies",q:"Which movie features the character Darth Vader?",o:["Star Trek","Star Wars","Avatar","Dune"],a:1},
+ {c:"Movies",q:"What is the name of the cowboy in Toy Story?",o:["Buzz","Woody","Jessie","Rex"],a:1},
+ {c:"Movies",q:"Which Indian movie stars Shah Rukh Khan as a hockey coach?",o:["Lagaan","Chak De! India","Dangal","MS Dhoni"],a:1},
+ {c:"Movies",q:"Who played the Joker in 'The Dark Knight' (2008)?",o:["Joaquin Phoenix","Heath Ledger","Jared Leto","Jack Nicholson"],a:1},
+ {c:"Movies",q:"In Harry Potter, what is the name of Harry's owl?",o:["Hedwig","Crookshanks","Scabbers","Dobby"],a:0},
+ {c:"Movies",q:"Which film won the first-ever Academy Award for Best Picture in 1929?",o:["Wings","Casablanca","Gone with the Wind","Ben-Hur"],a:0},
+ {c:"Movies",q:"What does 'Hakuna Matata' come from?",o:["Aladdin","The Lion King","Moana","Frozen"],a:1},
+ {c:"Movies",q:"Which movie is about a great white shark terrorising a beach town?",o:["Jaws","Deep Blue Sea","The Meg","Shark Tale"],a:0},
+ {c:"Movies",q:"Who is the director of 'RRR' (2022)?",o:["S. S. Rajamouli","Sukumar","Prashanth Neel","Atlee"],a:0},
+ {c:"Movies",q:"In 'Finding Nemo', what type of fish is Nemo?",o:["Goldfish","Clownfish","Angelfish","Guppy"],a:1},
+ {c:"Movies",q:"Which actor is famous for the line 'I'll be back' in Terminator?",o:["Sylvester Stallone","Arnold Schwarzenegger","Bruce Willis","Vin Diesel"],a:1},
+ {c:"Movies",q:"What is the highest-grossing film of all time (unadjusted)?",o:["Avengers: Endgame","Titanic","Avatar","Star Wars: The Force Awakens"],a:2},
+ {c:"Movies",q:"In '3 Idiots', what is Rancho's real name in the end reveal?",o:["Farhan Qureshi","Raju Rastogi","Phunsukh Wangdu","Chatur Ramalingam"],a:2},
+ {c:"Movies",q:"Which superhero's real name is Bruce Wayne?",o:["Superman","Batman","Spider-Man","Iron Man"],a:1},
+ {c:"Movies",q:"Elsa sings 'Let It Go' in which Disney film?",o:["Tangled","Brave","Frozen","Moana"],a:2},
+ {c:"Movies",q:"Which movie series features a character named Jack Sparrow?",o:["Pirates of the Caribbean","Indiana Jones","National Treasure","The Mummy"],a:0},
+ {c:"Movies",q:"Who directed 'Dangal' (2016)?",o:["Rajkumar Hirani","Nitesh Tiwari","Aamir Khan","Anurag Kashyap"],a:1},
+ {c:"Movies",q:"In Spider-Man, what is Peter Parker's aunt called?",o:["Aunt May","Aunt June","Mary Parker","Gwen Stacy"],a:0},
+ {c:"Movies",q:"Which film features the song 'My Heart Will Go On'?",o:["Titanic","Avatar","Pearl Harbor","The Notebook"],a:0},
+ {c:"Movies",q:"What colour pill does Neo take in The Matrix?",o:["Blue pill","Red pill","Green pill","Yellow pill"],a:1},
+ {c:"Movies",q:"Which animated film is about emotions inside a girl's head?",o:["Soul","Inside Out","Coco","Up"],a:1},
+ {c:"Movies",q:"Who played Hermione Granger in the Harry Potter films?",o:["Emma Watson","Emma Stone","Bonnie Wright","Evanna Lynch"],a:0},
+ {c:"Movies",q:"In 'KGF', what is Rocky's full name?",o:["Raja Krishnappa Bairya","Rocky Bhai","Naveen Kumar","Adheera"],a:0},
+ // Gaming (26)
+ {c:"Gaming",q:"Which company created Mario?",o:["Sony","Nintendo","Sega","Microsoft"],a:1},
+ {c:"Gaming",q:"In Minecraft, what green exploding mob sneaks up on players?",o:["Zombie","Skeleton","Creeper","Enderman"],a:2},
+ {c:"Gaming",q:"What does 'FPS' stand for in gaming?",o:["First Person Shooter","Frames Per Session","Fast Play System","Final Player Standing"],a:0},
+ {c:"Gaming",q:"Which game features the map 'Erangel'?",o:["Free Fire","PUBG / BGMI","Call of Duty","Fortnite"],a:1},
+ {c:"Gaming",q:"Who is the main character in The Legend of Zelda?",o:["Zelda","Link","Ganondorf","Mario"],a:1},
+ {c:"Gaming",q:"In Pokémon, what is Pikachu's type?",o:["Fire","Water","Electric","Grass"],a:2},
+ {c:"Gaming",q:"Which game has characters called 'Impostors' and 'Crewmates'?",o:["Among Us","Roblox","Fall Guys","Minecraft"],a:0},
+ {c:"Gaming",q:"What is the best-selling video game of all time?",o:["GTA V","Minecraft","Tetris","Wii Sports"],a:1},
+ {c:"Gaming",q:"In GTA V, in which fictional city is the game set?",o:["Liberty City","Vice City","Los Santos","San Fierro"],a:2},
+ {c:"Gaming",q:"Which console is made by Sony?",o:["Xbox","PlayStation","Switch","Steam Deck"],a:1},
+ {c:"Gaming",q:"In Fortnite, what is the shrinking danger zone called?",o:["The Fog","The Storm","The Zone Wall","The Circle Fire"],a:1},
+ {c:"Gaming",q:"What item do you collect most in Sonic the Hedgehog?",o:["Coins","Rings","Stars","Gems"],a:1},
+ {c:"Gaming",q:"Which game series features Master Chief?",o:["Halo","Doom","Destiny","Gears of War"],a:0},
+ {c:"Gaming",q:"In chess video games and real chess, how many squares are on the board?",o:["48","64","72","81"],a:1},
+ {c:"Gaming",q:"What does 'GG' mean in gaming chat?",o:["Go Go","Good Game","Great Gun","Get Gold"],a:1},
+ {c:"Gaming",q:"Which company makes the Xbox?",o:["Sony","Nintendo","Microsoft","Valve"],a:2},
+ {c:"Gaming",q:"In Roblox, what is the in-game currency called?",o:["Robux","V-Bucks","Minecoins","Gems"],a:0},
+ {c:"Gaming",q:"Which classic arcade game has a yellow character eating dots and avoiding ghosts?",o:["Pac-Man","Space Invaders","Donkey Kong","Galaga"],a:0},
+ {c:"Gaming",q:"In BGMI / PUBG, what does the 'Winner Winner' phrase end with?",o:["Chicken Dinner","Chicken Winner","Turkey Dinner","Chicken Party"],a:0},
+ {c:"Gaming",q:"What is Kratos the god of in God of War's title?",o:["God of Thunder","God of War","God of the Sea","God of Death"],a:1},
+ {c:"Gaming",q:"Which game popularised the battle royale genre with 100 players on an island in 2017?",o:["Apex Legends","PUBG","Fortnite","Warzone"],a:1},
+ {c:"Gaming",q:"In Candy Crush Saga, what do you match?",o:["Cards","Candies","Bubbles","Blocks"],a:1},
+ {c:"Gaming",q:"What colour is the shell that homes in on the leader in Mario Kart?",o:["Red Shell","Blue Shell","Green Shell","Gold Shell"],a:1},
+ {c:"Gaming",q:"Which game has a battle pass and the character 'Midas'?",o:["Valorant","Fortnite","Overwatch","Apex Legends"],a:1},
+ {c:"Gaming",q:"In Valorant, how many players are on each team?",o:["4","5","6","3"],a:1},
+ {c:"Gaming",q:"What does 'NPC' stand for?",o:["New Player Character","Non-Player Character","No Play Code","Next Player Coming"],a:1},
+ // Science (26)
+ {c:"Science",q:"What is the chemical symbol for water?",o:["H2O","CO2","O2","NaCl"],a:0},
+ {c:"Science",q:"Which planet is known as the Red Planet?",o:["Venus","Mars","Jupiter","Saturn"],a:1},
+ {c:"Science",q:"What force keeps us on the ground?",o:["Magnetism","Friction","Gravity","Inertia"],a:2},
+ {c:"Science",q:"How many bones are in an adult human body?",o:["186","206","226","306"],a:1},
+ {c:"Science",q:"What is the powerhouse of the cell?",o:["Nucleus","Ribosome","Mitochondria","Golgi body"],a:2},
+ {c:"Science",q:"What gas do plants absorb for photosynthesis?",o:["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"],a:2},
+ {c:"Science",q:"Who proposed the theory of relativity?",o:["Isaac Newton","Albert Einstein","Niels Bohr","Galileo"],a:1},
+ {c:"Science",q:"What is the speed of light approximately?",o:["300,000 km/s","150,000 km/s","30,000 km/s","1,000 km/s"],a:0},
+ {c:"Science",q:"Which is the largest organ of the human body?",o:["Liver","Heart","Skin","Lung"],a:2},
+ {c:"Science",q:"What is H2SO4 commonly known as?",o:["Hydrochloric acid","Sulphuric acid","Nitric acid","Acetic acid"],a:1},
+ {c:"Science",q:"How many planets are in our solar system?",o:["7","8","9","10"],a:1},
+ {c:"Science",q:"What part of the plant makes food?",o:["Root","Stem","Leaf","Flower"],a:2},
+ {c:"Science",q:"Which blood cells carry oxygen?",o:["White blood cells","Red blood cells","Platelets","Plasma cells"],a:1},
+ {c:"Science",q:"What is the boiling point of water at sea level?",o:["90°C","100°C","110°C","80°C"],a:1},
+ {c:"Science",q:"Which animal is known as the largest mammal in the world?",o:["African Elephant","Blue Whale","Giraffe","Hippo"],a:1},
+ {c:"Science",q:"What is the centre of an atom called?",o:["Electron","Proton","Nucleus","Neutron"],a:2},
+ {c:"Science",q:"Which vitamin is produced in the skin by sunlight?",o:["Vitamin A","Vitamin C","Vitamin D","Vitamin B12"],a:2},
+ {c:"Science",q:"What is the main gas in Earth's atmosphere?",o:["Oxygen","Carbon Dioxide","Nitrogen","Argon"],a:2},
+ {c:"Science",q:"How many hearts does an octopus have?",o:["1","2","3","4"],a:2},
+ {c:"Science",q:"Which instrument measures temperature?",o:["Barometer","Thermometer","Hygrometer","Altimeter"],a:1},
+ {c:"Science",q:"What is the chemical symbol for gold?",o:["Gd","Au","Ag","Go"],a:1},
+ {c:"Science",q:"Which planet has the most moons (as of recent counts, the ringed giant)?",o:["Jupiter","Saturn","Uranus","Neptune"],a:1},
+ {c:"Science",q:"What do bees collect from flowers to make honey?",o:["Pollen only","Nectar","Sap","Dew"],a:1},
+ {c:"Science",q:"In which organ is insulin produced?",o:["Liver","Pancreas","Kidney","Spleen"],a:1},
+ {c:"Science",q:"What is the study of living things called?",o:["Geology","Biology","Astronomy","Chemistry"],a:1},
+ {c:"Science",q:"How long does Earth take to orbit the Sun?",o:["365 days","30 days","180 days","400 days"],a:0},
+ // General Knowledge (26)
+ {c:"General Knowledge",q:"What is the capital of India?",o:["Mumbai","Kolkata","New Delhi","Chennai"],a:2},
+ {c:"General Knowledge",q:"How many continents are there in the world?",o:["5","6","7","8"],a:2},
+ {c:"General Knowledge",q:"Which is the longest river in the world?",o:["Amazon","Nile","Ganga","Yangtze"],a:1},
+ {c:"General Knowledge",q:"Who wrote the Indian National Anthem?",o:["Bankim Chandra","Rabindranath Tagore","Sarojini Naidu","Subhas Chandra Bose"],a:1},
+ {c:"General Knowledge",q:"What is the currency of Japan?",o:["Yuan","Won","Yen","Ringgit"],a:2},
+ {c:"General Knowledge",q:"Which country has the largest population in the world (as of 2023 onwards)?",o:["China","India","USA","Indonesia"],a:1},
+ {c:"General Knowledge",q:"How many days are there in a leap year?",o:["365","366","364","367"],a:1},
+ {c:"General Knowledge",q:"What is the national sport recognised as India's national game in popular knowledge quizzes?",o:["Cricket","Hockey","Kabaddi","Football"],a:1},
+ {c:"General Knowledge",q:"Which is the smallest state of India by area?",o:["Sikkim","Goa","Tripura","Nagaland"],a:1},
+ {c:"General Knowledge",q:"Who was the first President of India?",o:["Dr. S. Radhakrishnan","Dr. Rajendra Prasad","Zakir Husain","V. V. Giri"],a:1},
+ {c:"General Knowledge",q:"What is the capital of Australia?",o:["Sydney","Melbourne","Canberra","Perth"],a:2},
+ {c:"General Knowledge",q:"Which festival is known as the festival of colours?",o:["Diwali","Holi","Eid","Pongal"],a:1},
+ {c:"General Knowledge",q:"How many sides does a hexagon have?",o:["5","6","7","8"],a:1},
+ {c:"General Knowledge",q:"Which ocean is the largest?",o:["Atlantic","Indian","Pacific","Arctic"],a:2},
+ {c:"General Knowledge",q:"Who painted the Mona Lisa?",o:["Vincent van Gogh","Pablo Picasso","Leonardo da Vinci","Michelangelo"],a:2},
+ {c:"General Knowledge",q:"What is the tallest mountain in the world?",o:["K2","Mount Everest","Kanchenjunga","Makalu"],a:1},
+ {c:"General Knowledge",q:"In which year did India gain independence?",o:["1942","1945","1947","1950"],a:2},
+ {c:"General Knowledge",q:"Which gas is filled in balloons to make them float?",o:["Oxygen","Helium","Nitrogen","Carbon Dioxide"],a:1},
+ {c:"General Knowledge",q:"How many minutes are in a full week?",o:["10,080","7,200","8,640","12,000"],a:0},
+ {c:"General Knowledge",q:"What is the main language spoken in Brazil?",o:["Spanish","Portuguese","French","Italian"],a:1},
+ {c:"General Knowledge",q:"Which Indian state is known as 'God's Own Country'?",o:["Goa","Kerala","Himachal Pradesh","Uttarakhand"],a:1},
+ {c:"General Knowledge",q:"What does 'www' stand for?",o:["World Web Window","World Wide Web","Web World Wide","Wide World Web"],a:1},
+ {c:"General Knowledge",q:"How many colours are there in a rainbow?",o:["6","7","8","5"],a:1},
+ {c:"General Knowledge",q:"Which is the national bird of India?",o:["Sparrow","Peacock","Parrot","Eagle"],a:1},
+ {c:"General Knowledge",q:"What is the capital of Canada?",o:["Toronto","Vancouver","Ottawa","Montreal"],a:2},
+ {c:"General Knowledge",q:"Which planet is closest to the Sun?",o:["Venus","Mercury","Earth","Mars"],a:1},
+ // Sports (26)
+ {c:"Sports",q:"How many players are on a cricket team on the field?",o:["10","11","9","12"],a:1},
+ {c:"Sports",q:"Who is known as the 'God of Cricket'?",o:["Virat Kohli","MS Dhoni","Sachin Tendulkar","Rohit Sharma"],a:2},
+ {c:"Sports",q:"In football, how long is a standard match?",o:["80 minutes","90 minutes","100 minutes","60 minutes"],a:1},
+ {c:"Sports",q:"Which country won the FIFA World Cup 2022?",o:["France","Argentina","Brazil","Croatia"],a:1},
+ {c:"Sports",q:"How many rings are on the Olympic flag?",o:["4","5","6","7"],a:1},
+ {c:"Sports",q:"In which sport would you perform a slam dunk?",o:["Volleyball","Basketball","Badminton","Tennis"],a:1},
+ {c:"Sports",q:"Who won India's first individual Olympic gold medal?",o:["Abhinav Bindra","Neeraj Chopra","P. V. Sindhu","Mary Kom"],a:0},
+ {c:"Sports",q:"What is the maximum score in a single frame of ten-pin bowling?",o:["200","250","300","150"],a:2},
+ {c:"Sports",q:"In tennis, what is a score of zero called?",o:["Duck","Love","Nil","Ace"],a:1},
+ {c:"Sports",q:"Which Indian javelin thrower won Olympic gold in Tokyo 2020?",o:["Neeraj Chopra","Bajrang Punia","Ravi Dahiya","Shivpal Singh"],a:0},
+ {c:"Sports",q:"How many overs are in a T20 cricket innings?",o:["10","20","50","15"],a:1},
+ {c:"Sports",q:"Which sport uses a shuttlecock?",o:["Squash","Badminton","Table Tennis","Lawn Tennis"],a:1},
+ {c:"Sports",q:"Usain Bolt is famous for which sport?",o:["Swimming","Sprinting / Athletics","Boxing","Cycling"],a:1},
+ {c:"Sports",q:"In hockey, how many players per team are on the field?",o:["9","10","11","6"],a:2},
+ {c:"Sports",q:"Which country invented chess (in its early form, Chaturanga)?",o:["China","India","Persia","Russia"],a:1},
+ {c:"Sports",q:"What colour jersey does the Tour de France leader wear?",o:["Green","Yellow","Red","White"],a:1},
+ {c:"Sports",q:"Who has won the most Grand Slam singles titles in men's tennis (24)?",o:["Roger Federer","Rafael Nadal","Novak Djokovic","Pete Sampras"],a:2},
+ {c:"Sports",q:"In kabaddi, what must the raider keep chanting?",o:["Kabaddi","Raid","Go","Attack"],a:0},
+ {c:"Sports",q:"Which stadium is known as the home of Indian cricket in Mumbai?",o:["Eden Gardens","Wankhede Stadium","Chepauk","Chinnaswamy"],a:1},
+ {c:"Sports",q:"How many gold medals did Michael Phelps win in his career?",o:["18","23","28","16"],a:1},
+ {c:"Sports",q:"In football, what card means a player is sent off?",o:["Yellow card","Red card","Blue card","Green card"],a:1},
+ {c:"Sports",q:"Which IPL team is captained famously by MS Dhoni for most seasons?",o:["Mumbai Indians","Chennai Super Kings","RCB","KKR"],a:1},
+ {c:"Sports",q:"What is the distance of a marathon approximately?",o:["26 km","32 km","42 km","50 km"],a:2},
+ {c:"Sports",q:"Which sport is played at Wimbledon?",o:["Golf","Tennis","Cricket","Badminton"],a:1},
+ {c:"Sports",q:"In boxing, how many minutes is one standard professional round?",o:["2 minutes","3 minutes","5 minutes","1 minute"],a:1},
+ {c:"Sports",q:"Who scored the famous 'Hand of God' goal in 1986?",o:["Pelé","Diego Maradona","Lionel Messi","Zinedine Zidane"],a:1},
+ // Music (26)
+ {c:"Music",q:"How many notes are in a standard musical octave (including both ends)?",o:["7","8","12","5"],a:1},
+ {c:"Music",q:"Who is known as the 'King of Pop'?",o:["Elvis Presley","Michael Jackson","Justin Bieber","Prince"],a:1},
+ {c:"Music",q:"Which Indian singer is known as the 'Nightingale of India'?",o:["Asha Bhosle","Lata Mangeshkar","Shreya Ghoshal","Sunidhi Chauhan"],a:1},
+ {c:"Music",q:"How many strings does a standard guitar have?",o:["4","5","6","7"],a:2},
+ {c:"Music",q:"Which instrument has 88 keys?",o:["Organ","Piano","Harmonium","Synthesizer"],a:1},
+ {c:"Music",q:"Who sang the hit song 'Shape of You'?",o:["Ed Sheeran","Shawn Mendes","Charlie Puth","Harry Styles"],a:0},
+ {c:"Music",q:"A. R. Rahman won an Oscar for which film's music?",o:["Lagaan","Slumdog Millionaire","Rockstar","Dil Se"],a:1},
+ {c:"Music",q:"Which band sang 'Believer'?",o:["OneRepublic","Imagine Dragons","Coldplay","Maroon 5"],a:1},
+ {c:"Music",q:"What is the Indian national song?",o:["Jana Gana Mana","Vande Mataram","Sare Jahan Se Achha","Ae Mere Watan"],a:1},
+ {c:"Music",q:"How many members were in The Beatles?",o:["3","4","5","6"],a:1},
+ {c:"Music",q:"Which singer is known for the song 'Kesariya' from Brahmastra?",o:["Arijit Singh","Armaan Malik","Darshan Raval","Jubin Nautiyal"],a:0},
+ {c:"Music",q:"Tabla is a type of what?",o:["String instrument","Percussion instrument","Wind instrument","Electronic instrument"],a:1},
+ {c:"Music",q:"Who composed the famous 'Für Elise'?",o:["Mozart","Beethoven","Bach","Chopin"],a:1},
+ {c:"Music",q:"Which K-pop group has members RM, Jin, Suga, J-Hope, Jimin, V and Jungkook?",o:["BLACKPINK","EXO","BTS","TWICE"],a:2},
+ {c:"Music",q:"What does a DJ mainly do?",o:["Sings live","Mixes and plays recorded music","Plays piano","Writes lyrics only"],a:1},
+ {c:"Music",q:"Which instrument is played with a bow and has 4 strings?",o:["Guitar","Violin","Flute","Trumpet"],a:1},
+ {c:"Music",q:"'Kolaveri Di' was sung by which actor-singer?",o:["Dhanush","Vijay","Suriya","Kamal Haasan"],a:0},
+ {c:"Music",q:"How many beats are in a standard 4/4 time signature per bar?",o:["3","4","6","2"],a:1},
+ {c:"Music",q:"Who is famous for the moonwalk dance move in music videos?",o:["Michael Jackson","Usher","Chris Brown","Bruno Mars"],a:0},
+ {c:"Music",q:"Which app/feature made 'Old Town Road' go viral first?",o:["YouTube","TikTok","Instagram","Spotify"],a:1},
+ {c:"Music",q:"Sitar is most associated with which country?",o:["China","India","Japan","Spain"],a:1},
+ {c:"Music",q:"Which singer sang 'Perfect' and 'Thinking Out Loud'?",o:["Ed Sheeran","Sam Smith","Adele","John Legend"],a:0},
+ {c:"Music",q:"What is the highest female singing voice type called?",o:["Alto","Soprano","Mezzo","Contralto"],a:1},
+ {c:"Music",q:"In Indian classical music, what is a 'raga'?",o:["A drum pattern","A melodic framework","A dance step","A type of flute"],a:1},
+ {c:"Music",q:"Which group sang 'We Will Rock You'?",o:["Queen","AC/DC","Metallica","Guns N' Roses"],a:0},
+ {c:"Music",q:"How many keys / swaras are in the Indian sargam (Sa Re Ga Ma Pa Dha Ni)?",o:["5","7","8","10"],a:1},
+];
+
+// ============ HELPERS ============
+const $=id=>document.getElementById(id);
+const ADJ=["Fluffy","Bouncy","Sleepy","Happy","Sneaky","Chubby","Wiggly","Cosmic","Turbo","Mellow","Peppy","Dizzy","Lucky","Bubbly","Zippy","Snuggly"];
+const ANIM=["Panda","Tiger","Bunny","Fox","Penguin","Koala","Otter","Puppy","Kitten","Bear","Frog","Duck","Monkey","Panda","Lion","Sloth"];
+const EMOJIS=["🦊","🐼","🐰","🐯","🐧","🐨","🦦","🐶","🐱","🐻","🐸","🦆"];
+const COLORS=["#EA580C","#0F766E","#2563EB","#DB2777","#7C3AED","#16A34A","#D97706","#0891B2","#DC2626","#4F46E5","#059669","#9333EA"];
+function randomName(){return ADJ[Math.floor(Math.random()*ADJ.length)]+" "+ANIM[Math.floor(Math.random()*ANIM.length)]}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hidden"),2600)}
+function show(id){["screen-home","screen-lobby","screen-pass","screen-quiz","screen-lb","screen-podium"].forEach(s=>$(s).classList.toggle("hidden",s!==id))}
+
+// ============ STATE ============
+let mode="solo", category="All", botCount=4, difficulty="medium", passCount=2;
+let players=[], questions=[], qIndex=0, timerInt=null, timeLeft=15, qStart=0;
+let currentAnswers={}, passTurnIdx=0, passAnswers={}, myId="me", isHost=false, peer=null, conns={}, roomCode="", onlinePhase="lobby";
+let selectedOpt=-1, answered=false, lastDeltas={};
+
+$("nameInput").value=randomName();
+$("shuffleBtn").onclick=()=>{$("nameInput").value=randomName()};
+document.querySelectorAll(".modeBtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".modeBtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");mode=b.dataset.mode;$("opt-solo").classList.toggle("hidden",mode!=="solo");$("opt-pass").classList.toggle("hidden",mode!=="pass");$("opt-online").classList.toggle("hidden",mode!=="online");$("startBtn").textContent=mode==="online"?($("tabCreate").classList.contains("active")?"🚀 Create Room & Enter Lobby":"🚀 Join Room"):"▶ Start Quiz Royale"});
+function seg(id,cb){$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");cb(b.dataset.v)})}
+seg("botCountSeg",v=>botCount=+v); seg("diffSeg",v=>difficulty=v); seg("passCountSeg",v=>passCount=+v);
+$("catChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("catChips").querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");category=c.dataset.cat});
+$("tabCreate").onclick=()=>{$("tabCreate").classList.add("active");$("tabJoin").classList.remove("active");$("joinBox").classList.add("hidden");$("startBtn").textContent="🚀 Create Room & Enter Lobby"};
+$("tabJoin").onclick=()=>{$("tabJoin").classList.add("active");$("tabCreate").classList.remove("active");$("joinBox").classList.remove("hidden");$("startBtn").textContent="🚀 Join Room"};
+
+// invite link
+(function(){const p=new URLSearchParams(location.search);const r=(p.get("room")||"").toUpperCase();if(r.length===6){document.querySelector('[data-mode="online"]').click();$("tabJoin").click();$("codeInput").value=r;$("inviteBanner").classList.remove("hidden");$("inviteText").textContent="Room "+r+" — enter your name below and tap Join Room to play with your friend."}})();
+
+function myName(){return ($("nameInput").value.trim()||randomName()).slice(0,16)}
+function makePlayer(id,name,isBot,i){return{id,name,isBot:!!isBot,score:0,streak:0,bestStreak:0,emoji:EMOJIS[i%EMOJIS.length],color:COLORS[i%COLORS.length],correct:0}}
+function pickQuestions(){let pool=category==="All"?QB:QB.filter(q=>q.c===category);if(pool.length<10)pool=QB;return shuffle(pool).slice(0,10).map(q=>{const order=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));return{c:q.c,q:q.q,opts:order.map(x=>x.t),a:order.findIndex(x=>x.ok)}})}
+
+// ============ START ============
+$("startBtn").onclick=()=>{
+ if(mode==="solo") startSolo();
+ else if(mode==="pass") startPass();
+ else startOnline();
+};
+function startSolo(){
+ players=[makePlayer("me",myName(),false,0)];
+ const used=new Set([myName()]);
+ for(let i=0;i<botCount;i++){let n=randomName();while(used.has(n))n=randomName();used.add(n);players.push(makePlayer("bot"+i,n,true,i+1))}
+ questions=pickQuestions(); qIndex=0; startQuestionFlow();
+}
+function startPass(){
+ players=[]; const used=new Set();
+ for(let i=0;i<passCount;i++){let n=i===0?myName():randomName();while(used.has(n))n=randomName();used.add(n);players.push(makePlayer("p"+i,n,false,i))}
+ // lobby to show names
+ show("screen-lobby"); $("lobbyTitle").textContent="Pass & Play — Players"; $("lobbySub").textContent=passCount+" players on this device • "+(category==="All"?"All Mixed":category)+" • 10 questions"; $("codeArea").classList.add("hidden"); $("lobbyStartBtn").textContent="▶ Start Game"; $("lobbyHint").textContent="First player: "+players[0].name+". Pass the phone to them when you're ready.";
+ renderLobbyPlayers();
+}
+function renderLobbyPlayers(){$("lobbyPlayers").innerHTML=players.map(p=>`<div class="playerRow"><div class="avatar" style="background:${p.color}">${p.emoji}</div><b>${escapeHtml(p.name)}</b>${p.isBot?'<span class="tag">Bot</span>':''}${p.id===myId?'<span class="tag">You</span>':''}</div>`).join("")}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("lobbyLeaveBtn").onclick=()=>{cleanupPeer();show("screen-home")};
+$("lobbyStartBtn").onclick=()=>{
+ if(mode==="pass"){questions=pickQuestions();qIndex=0;startQuestionFlow()}
+ else if(mode==="online"&&isHost){hostStartGame()}
+};
+
+// ============ ONLINE (PeerJS) ============
+function genCode(){const L="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=L[Math.floor(Math.random()*L.length)];return s}
+function startOnline(){
+ const joining=$("tabJoin").classList.contains("active");
+ if(joining){const code=$("codeInput").value.trim().toUpperCase();if(code.length!==6){toast("Enter the 6-letter room code");return} joinRoom(code)}
+ else{roomCode=genCode();createRoom()}
+}
+function createRoom(){
+ isHost=true; myId="host"; players=[makePlayer("host",myName(),false,0)];
+ try{peer=new Peer("arqadex-quiz-"+roomCode)}catch(e){toast("Online unavailable — try Solo mode");return}
+ peer.on("open",()=>{show("screen-lobby");$("lobbyTitle").textContent="Online Room — Lobby";$("lobbySub").textContent="Share the code or invite link. Friends join on their own devices.";$("codeArea").classList.remove("hidden");$("roomCodeText").textContent=roomCode;$("lobbyStartBtn").style.display="";renderLobbyPlayers();toast("Room "+roomCode+" created!")});
+ peer.on("connection",conn=>{conn.on("open",()=>{conns[conn.peer]=conn});conn.on("data",d=>hostOnData(conn.peer,d));conn.on("close",()=>{delete conns[conn.peer]})});
+ peer.on("error",e=>toast("Connection error: "+e.type));
+}
+function joinRoom(code){
+ roomCode=code; isHost=false; myId="guest-"+Math.random().toString(36).slice(2,8);
+ try{peer=new Peer()}catch(e){toast("Online unavailable");return}
+ peer.on("open",()=>{const conn=peer.connect("arqadex-quiz-"+code,{reliable:true});conns["host"]=conn;conn.on("open",()=>{conn.send({t:"join",id:myId,name:myName()});show("screen-lobby");$("lobbyTitle").textContent="Online Room "+code;$("lobbySub").textContent="Connected! Waiting for the host to start…";$("codeArea").classList.remove("hidden");$("roomCodeText").textContent=code;$("lobbyStartBtn").style.display="none";$("lobbyHint").textContent="Waiting for host… Bots will fill empty seats when the game starts."});conn.on("data",d=>guestOnData(d));conn.on("close",()=>toast("Host disconnected"))});
+ peer.on("error",e=>{if(e.type==="peer-unavailable")toast("Room not found — check the code");else toast("Connection error: "+e.type)});
+}
+function broadcast(msg){Object.values(conns).forEach(c=>{try{c.send(msg)}catch(e){}})}
+function hostOnData(peerId,d){
+ if(!d)return;
+ if(d.t==="join"){if(players.length>=12){return} if(players.find(p=>p.id===d.id))return; const p=makePlayer(d.id,d.name,false,players.length);players.push(p);renderLobbyPlayers();broadcast({t:"lobby",players:players.map(x=>({id:x.id,name:x.name,emoji:x.emoji,color:x.color,isBot:x.isBot}))}); // send lobby to new joiner too via conn
+   const c=Object.values(conns).find(x=>x.peer===peerId); if(c)try{c.send({t:"lobby",players:players.map(x=>({id:x.id,name:x.name,emoji:x.emoji,color:x.color,isBot:x.isBot}))})}catch(e){}
+ }
+ if(d.t==="answer"){currentAnswers[d.id]={opt:d.opt,time:d.time};checkOnlineDone()}
+ if(d.t==="emote"){showEmote(d.e);broadcast({t:"emote",e:d.e})}
+}
+function guestOnData(d){
+ if(d.t==="lobby"){players=d.players.map((p,i)=>({...makePlayer(p.id,p.name,p.isBot,i),emoji:p.emoji,color:p.color}));renderLobbyPlayers()}
+ if(d.t==="question"){questions=d.questions;qIndex=d.qIndex;onlinePhase="q";showQuestionOnline()}
+ if(d.t==="reveal"){applyRevealData(d);showLeaderboard(true)}
+ if(d.t==="podium"){players=d.players;showPodium()}
+ if(d.t==="emote")showEmote(d.e);
+ if(d.t==="rematch"){players=d.players;questions=d.questions;qIndex=0;onlinePhase="q";showQuestionOnline()}
+}
+$("copyCodeBtn").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast("Code copied: "+roomCode)}catch(e){toast("Code: "+roomCode)}};
+function cleanupPeer(){try{if(peer)peer.destroy()}catch(e){}peer=null;conns={}}
+function hostStartGame(){
+ // fill with bots to at least 4, max 12
+ const used=new Set(players.map(p=>p.name)); let i=players.length;
+ while(players.length<4){let n=randomName();while(used.has(n))n=randomName();used.add(n);players.push(makePlayer("bot"+i,n,true,i));i++}
+ players.forEach(p=>{p.score=0;p.streak=0;p.correct=0});
+ questions=pickQuestions();qIndex=0;
+ broadcast({t:"lobby",players:players.map(x=>({id:x.id,name:x.name,emoji:x.emoji,color:x.color,isBot:x.isBot}))});
+ setTimeout(()=>{broadcast({t:"question",questions,qIndex});startQuestionFlowOnlineHost()},400);
+}
+function botAnswerFor(p){
+ const acc=difficulty==="easy"?0.45:difficulty==="hard"?0.85:0.65;
+ const skill=acc+(Math.random()*0.2-0.1);
+ const correct=Math.random()<skill;
+ const q=questions[qIndex];
+ const opt=correct?q.a:(()=>{let o=Math.floor(Math.random()*4);while(o===q.a)o=Math.floor(Math.random()*4);return o})();
+ const delay= difficulty==="hard"? 1800+Math.random()*6000 : 2500+Math.random()*8500;
+ return{opt,time:delay/1000}
+}
+
+// ============ GAME FLOW ============
+function startQuestionFlow(){
+ if(mode==="pass"){passTurnIdx=0;passAnswers={};showPassReady()}
+ else if(mode==="online"&&isHost){/* handled */}
+ else{showQuestionSolo()}
+}
+function showPassReady(){
+ const p=players[passTurnIdx]; show("screen-pass"); $("passAvatar").textContent=p.emoji; $("passTitle").textContent="Pass to "+p.name; $("passSub").textContent="Question "+(qIndex+1)+" of 10 • Only "+p.name+" should look now.";
+}
+$("passReadyBtn").onclick=()=>{showQuestionForPlayer(players[passTurnIdx])};
+
+function dotsHtml(){return questions.map((_,i)=>`<span class="dot ${i<qIndex?"done":i===qIndex?"cur":""}"></span>`).join("")}
+function renderLiveScores(){$("liveScores").innerHTML=[...players].sort((a,b)=>b.score-a.score).map(p=>`<div class="lbRow ${p.id===myId|| (mode==="pass"&&players[passTurnIdx]&&p.id===players[passTurnIdx].id)?"me":""}"><div class="avatar" style="background:${p.color};width:34px;height:34px;font-size:16px">${p.emoji}</div><b style="flex:1">${escapeHtml(p.name)} ${p.streak>=2?`<span class="streak">🔥${p.streak}</span>`:""}</b><span class="score">${p.score}</span></div>`).join("")}
+
+function beginTimer(onEnd){
+ clearInterval(timerInt); timeLeft=15; qStart=Date.now();
+ const fill=$("timerFill"), txt=$("qTimerText");
+ timerInt=setInterval(()=>{timeLeft=Math.max(0,15-(Date.now()-qStart)/1000);fill.style.width=(timeLeft/15*100)+"%";fill.classList.toggle("low",timeLeft<5);txt.textContent=timeLeft.toFixed(1)+"s";if(timeLeft<=0){clearInterval(timerInt);onEnd()}},80);
+}
+function renderQuestionUI(turnLabel){
+ const q=questions[qIndex]; show("screen-quiz");
+ $("qCat").textContent=q.c; $("qCount").textContent="Question "+(qIndex+1)+" / 10"; $("qDots").innerHTML=dotsHtml(); $("qTurnLabel").textContent=turnLabel||""; $("qText").textContent=q.q; $("qStatus").textContent="Tap an answer — faster = more points!"; selectedOpt=-1; answered=false;
+ const me=players.find(p=>p.id===myId); $("qStreak").textContent=(mode!=="pass"&&me&&me.streak>=2)?"🔥 You're on a "+me.streak+" streak! Next correct = +"+(me.streak*50)+" bonus":"";
+ $("qOpts").innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="letter">${"ABCD"[i]}</span><span>${escapeHtml(o)}</span></button>`).join("");
+ renderLiveScores();
+ $("qOpts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>onSelectOpt(+b.dataset.i));
+}
+function onSelectOpt(i){/* overridden per-mode via current handler */ if(window._onSelect)window._onSelect(i)}
+
+function showQuestionSolo(){
+ const q=questions[qIndex]; currentAnswers={};
+ // precompute bot answers
+ players.filter(p=>p.isBot).forEach(p=>{currentAnswers[p.id]=botAnswerFor(p)});
+ renderQuestionUI("You vs "+(players.length-1)+" bots — answer fast!");
+ window._onSelect=(i)=>{if(answered)return;answered=true;selectedOpt=i;const elapsed=(Date.now()-qStart)/1000;currentAnswers[myId]={opt:i,time:elapsed};markSelected(i);$("qStatus").textContent="Locked in! Waiting for the timer…";};
+ beginTimer(()=>finishQuestionSolo());
+}
+function markSelected(i){$("qOpts").querySelectorAll(".opt").forEach((b,bi)=>{b.classList.toggle("selected",bi===i);b.disabled=true})}
+function finishQuestionSolo(){clearInterval(timerInt);if(!currentAnswers[myId])currentAnswers[myId]={opt:-1,time:15};scoreQuestion(currentAnswers);showLeaderboard(false)}
+
+function showQuestionForPlayer(player){
+ const q=questions[qIndex];
+ renderQuestionUI(player.name+"'s turn — everyone else, no helping! 😉");
+ $("qStreak").textContent=player.streak>=2?"🔥 "+player.name+" is on a "+player.streak+" streak!":"";
+ window._onSelect=(i)=>{if(answered)return;answered=true;selectedOpt=i;const elapsed=(Date.now()-qStart)/1000;passAnswers[player.id]={opt:i,time:elapsed};markSelected(i);clearInterval(timerInt);setTimeout(nextPassTurn,650)};
+ beginTimer(()=>{if(!passAnswers[player.id])passAnswers[player.id]={opt:-1,time:15};nextPassTurn()});
+}
+function nextPassTurn(){clearInterval(timerInt);passTurnIdx++;if(passTurnIdx<players.length){showPassReady()}else{scoreQuestion(passAnswers);showLeaderboard(false)}}
+
+// Online host
+function startQuestionFlowOnlineHost(){
+ currentAnswers={}; players.filter(p=>p.isBot).forEach(p=>{currentAnswers[p.id]=botAnswerFor(p)});
+ showQuestionOnlineHost();
+}
+function showQuestionOnlineHost(){
+ renderQuestionUI("Online — everyone answers on their own phone!");
+ window._onSelect=(i)=>{if(answered)return;answered=true;selectedOpt=i;const elapsed=(Date.now()-qStart)/1000;currentAnswers[myId]={opt:i,time:elapsed};markSelected(i);checkOnlineDone()};
+ beginTimer(()=>finishOnlineQuestion());
+}
+function showQuestionOnline(){
+ // guest view
+ renderQuestionUI("Online Room "+roomCode+" — answer fast!");
+ window._onSelect=(i)=>{if(answered)return;answered=true;selectedOpt=i;const elapsed=(Date.now()-qStart)/1000;markSelected(i);$("qStatus").textContent="Locked in! Waiting for others…";const c=conns["host"];if(c)try{c.send({t:"answer",id:myId,opt:i,time:elapsed})}catch(e){}};
+ beginTimer(()=>{clearInterval(timerInt);$("qStatus").textContent="Time's up! Waiting for results…"});
+}
+function checkOnlineDone(){const humans=players.filter(p=>!p.isBot);if(humans.every(p=>currentAnswers[p.id])){clearInterval(timerInt);finishOnlineQuestion()}}
+function finishOnlineQuestion(){if(!isHost)return;if(!currentAnswers[myId])currentAnswers[myId]={opt:-1,time:15};scoreQuestion(currentAnswers,true);broadcast({t:"reveal",players:players.map(p=>({id:p.id,name:p.name,emoji:p.emoji,color:p.color,isBot:p.isBot,score:p.score,streak:p.streak,correct:p.correct})),deltas:lastDeltas,answers:currentAnswers,qIndex});showLeaderboard(true)}
+function applyRevealData(d){lastDeltas=d.deltas;currentAnswers=d.answers;const old=players;players=d.players.map((p,i)=>({...makePlayer(p.id,p.name,p.isBot,i),score:p.score,streak:p.streak,correct:p.correct,emoji:p.emoji,color:p.color}));qIndex=d.qIndex}
+
+function scoreQuestion(ansMap,skip){
+ const q=questions[qIndex]; lastDeltas={};
+ players.forEach(p=>{const a=ansMap[p.id];let pts=0;if(a&&a.opt===q.a){const speedBonus=Math.round(((15-Math.min(a.time,15))/15)*500);pts=500+speedBonus;p.streak++;p.correct++;if(p.streak>=2)pts+=p.streak*50;}else{p.streak=0} if(p.streak>p.bestStreak)p.bestStreak=p.streak; p.score+=pts; lastDeltas[p.id]=pts;});
+}
+function showLeaderboard(fromOnline){
+ clearInterval(timerInt);
+ const q=questions[qIndex];
+ const myAns = mode==="pass"?null:(currentAnswers[myId]||{opt:-1});
+ let revealHtml="";
+ if(mode==="pass"){revealHtml=`<div style="text-align:center"><div style="font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--muted)">CORRECT ANSWER</div><div style="font-family:'Baloo 2',cursive;font-size:24px;margin:6px 0">${escapeHtml(q.opts[q.a])}</div><p class="sub">${players.map(p=>{const a=passAnswers[p.id];const d=lastDeltas[p.id]||0;return escapeHtml(p.name)+": "+(a&&a.opt===q.a?"✅ +"+d:"❌ +0")}).join(" • ")}</p></div>`}
+ else if(myAns){const ok=myAns.opt===q.a;revealHtml=`<div style="text-align:center"><div style="font-size:40px">${ok?"🎉":"😅"}</div><div style="font-family:'Baloo 2',cursive;font-size:24px">${ok?"Correct! +"+(lastDeltas[myId]||0)+" pts":"Not quite!"}</div><p class="sub">Correct answer: <strong style="color:var(--text)">${escapeHtml(q.opts[q.a])}</strong>${ok&&myAns.time<3?"<br/>⚡ Lightning fast — under 3 seconds!":""}</p></div>`}
+ $("revealBox").innerHTML=revealHtml;
+ const sorted=[...players].sort((a,b)=>b.score-a.score);
+ $("lbList").innerHTML=sorted.map((p,i)=>`<div class="lbRow ${p.id===myId?"me":""}"><span style="font-weight:900;width:22px">${i+1}</span><div class="avatar" style="background:${p.color};width:36px;height:36px;font-size:17px">${p.emoji}</div><b style="flex:1">${escapeHtml(p.name)} ${p.streak>=2?`<span class="streak">🔥${p.streak}</span>`:""}<br/><span style="font-size:12px;color:var(--muted)">${p.correct} correct</span></b>${(lastDeltas[p.id]||0)>0?`<span class="delta">+${lastDeltas[p.id]}</span>`:""}<span class="score">${p.score}</span></div>`).join("");
+ $("lbNextBtn").textContent=qIndex>=9?"🏆 See Final Podium":"Next Question →";
+ if(mode==="online"&&!isHost){$("lbNextBtn").textContent=qIndex>=9?"🏆 Waiting for podium…":"Waiting for host…";$("lbNextBtn").disabled=true}else{$("lbNextBtn").disabled=false}
+ show("screen-lb");
+}
+$("lbNextBtn").onclick=()=>{
+ if(qIndex>=9){if(mode==="online"&&isHost){broadcast({t:"podium",players:players.map(p=>({id:p.id,name:p.name,emoji:p.emoji,color:p.color,isBot:p.isBot,score:p.score,streak:p.streak,correct:p.correct,bestStreak:p.bestStreak}))})} showPodium();return}
+ qIndex++;
+ if(mode==="online"&&isHost){broadcast({t:"question",questions,qIndex});currentAnswers={};players.filter(p=>p.isBot).forEach(p=>{currentAnswers[p.id]=botAnswerFor(p)});showQuestionOnlineHost()}
+ else startQuestionFlow();
+};
+
+// ============ PODIUM ============
+function showPodium(){
+ show("screen-podium"); const sorted=[...players].sort((a,b)=>b.score-a.score); const w=sorted[0];
+ $("winnerTitle").textContent=w.emoji+" "+w.name+" wins!"; $("winnerSub").textContent=w.score+" points • "+w.correct+"/10 correct • Best streak 🔥 "+(w.bestStreak||w.streak);
+ const top=sorted.slice(0,3); const order=[top[1],top[0],top[2]].filter(Boolean); const heights={0:"92px",1:"64px",2:"48px"}; const cols={0:"#C0C0C0",1:"#F59E0B",2:"#B45309"}; const medals={0:"🥈",1:"🥇",2:"🥉"}; const rankOf=p=>sorted.indexOf(p);
+ $("podiumEl").innerHTML=order.map(p=>{const r=rankOf(p);return`<div><div style="font-size:30px">${p.emoji}</div><div style="font-weight:900;font-size:13px">${escapeHtml(p.name)}</div><div class="podBlock" style="background:${cols[r]};height:${heights[r]}">${medals[r]}<br/>${p.score}</div></div>`}).join("");
+ $("finalList").innerHTML=sorted.map((p,i)=>`<div class="lbRow ${p.id===myId?"me":""}"><span style="font-weight:900;width:22px">${i+1}</span><div class="avatar" style="background:${p.color};width:36px;height:36px;font-size:17px">${p.emoji}</div><b style="flex:1">${escapeHtml(p.name)}<br/><span style="font-size:12px;color:var(--muted)">${p.correct}/10 correct • Best streak ${p.bestStreak||0}</span></b><span class="score">${p.score}</span></div>`).join("");
+ fireConfetti();
+}
+$("rematchBtn").onclick=()=>{
+ players.forEach(p=>{p.score=0;p.streak=0;p.correct=0;p.bestStreak=0}); questions=pickQuestions(); qIndex=0;
+ if(mode==="online"){if(isHost){broadcast({t:"rematch",players:players.map(p=>({id:p.id,name:p.name,emoji:p.emoji,color:p.color,isBot:p.isBot,score:0,streak:0,correct:0})),questions});currentAnswers={};players.filter(p=>p.isBot).forEach(p=>{currentAnswers[p.id]=botAnswerFor(p)});showQuestionOnlineHost()}else{toast("Waiting for host to start the rematch…")} return}
+ startQuestionFlow();
+};
+$("homeBtn").onclick=()=>{cleanupPeer();show("screen-home")};
+
+// emotes
+document.querySelectorAll("#emoteBar button").forEach(b=>b.onclick=()=>{showEmote(b.dataset.e);if(mode==="online"){if(isHost){broadcast({t:"emote",e:b.dataset.e})}else{const c=conns["host"];if(c)try{c.send({t:"emote",e:b.dataset.e})}catch(e){}}}});
+function showEmote(e){const el=document.createElement("div");el.className="floatEmote";el.textContent=e;el.style.right=(10+Math.random()*70)+"px";document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}
+
+// confetti
+function fireConfetti(){const cv=$("confetti"),ctx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;const cols=["#EA580C","#14B8A6","#F59E0B","#DB2777","#2563EB"];const ps=Array.from({length:110},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,s:6+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)],vy:2+Math.random()*3,vx:-1.5+Math.random()*3,r:Math.random()*Math.PI}));let t=0;(function anim(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=.08;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore()});t++;if(t<170)requestAnimationFrame(anim);else ctx.clearRect(0,0,cv.width,cv.height)})()}
+</script>
+</body>
+</html>

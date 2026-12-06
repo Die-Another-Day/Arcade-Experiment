@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Word Clash — Fast Word Association Party Game | Arqadex</title>
+<meta name="description" content="Word Clash on Arqadex: a prompt word appears, type a related word before the timer runs out. Duplicates and unrelated words eliminate you. 2–8 players — Solo vs Bots, Pass & Play and Online Rooms. Play instantly, no download." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#FFF7EA; --bg2:#FFEFD2; --card:#FFFFFF; --card2:#FFF3DC;
+  --ink:#23203A; --ink2:#5B5878; --line:#F0DFC2;
+  --coral:#FF5D5D; --coral-d:#E63E3E; --teal:#0FB5A8; --teal-d:#078F85;
+  --sun:#FFB020; --sun-d:#E8930C; --sky:#3E9BFF; --grape:#7C5CFF;
+  --good:#1DB954; --bad:#FF5D5D; --shadow:0 10px 30px rgba(90,50,0,.13);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#17142B; --bg2:#1E1A38; --card:#262145; --card2:#2D2752;
+    --ink:#F4F1FF; --ink2:#B9B3D9; --line:#3A3468;
+    --shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(700px 340px at 8% -60px, rgba(255,176,32,.28), transparent 60%),
+    radial-gradient(700px 340px at 95% -40px, rgba(62,155,255,.22), transparent 60%),
+    radial-gradient(600px 300px at 50% 110%, rgba(255,93,93,.16), transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;
+}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+h1,h2,h3,.display{font-family:"Baloo 2","Nunito",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.brand{font-family:"Baloo 2",sans-serif;font-weight:800;letter-spacing:.14em;font-size:.8rem;color:var(--ink2)}
+.brand b{color:var(--coral)}
+.soundbtn{background:var(--card);border:2px solid var(--line);border-radius:999px;width:44px;height:44px;font-size:1.05rem;cursor:pointer}
+.screen{display:none}
+.screen.active{display:block;animation:pop .28s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.screen.active{animation:none}}
+
+/* ---------- HOME ---------- */
+.hero{text-align:center;padding:18px 6px 6px}
+.hero .kicker{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:900;font-size:.78rem;letter-spacing:.08em;color:var(--ink2)}
+.logo{font-size:clamp(3rem,11vw,5.2rem);line-height:.95;margin:12px 0 4px;font-weight:800}
+.logo .w1{color:var(--coral)} .logo .w2{color:var(--teal)}
+.tagline{font-size:clamp(1rem,3.4vw,1.2rem);font-weight:700;color:var(--ink2);max-width:620px;margin:6px auto 0}
+.demo-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.demo-chips span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:800;font-size:.85rem}
+.demo-chips .hot{border-color:var(--sun);color:var(--sun-d)}
+.namecard{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;max-width:520px;margin:18px auto 0;text-align:left}
+.namecard label{font-weight:900;font-size:.82rem;letter-spacing:.06em;color:var(--ink2);display:block;margin-bottom:8px}
+.namerow{display:flex;gap:8px}
+.namerow input{flex:1;min-width:0}
+input[type="text"],select{
+  font-family:inherit;font-weight:800;font-size:1rem;color:var(--ink);
+  background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;outline:none;width:100%;
+}
+input[type="text"]:focus,select:focus{border-color:var(--teal)}
+.shufflebtn{background:var(--sun);border:none;border-radius:12px;padding:0 16px;font-size:1.15rem;cursor:pointer;min-width:52px}
+.shufflebtn:active{transform:scale(.94)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
+.modecard{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 16px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,border-color .15s}
+.modecard:hover{transform:translateY(-3px);border-color:var(--teal)}
+.modecard .mic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:10px}
+.modecard h3{margin:0 0 4px;font-size:1.25rem}
+.modecard p{margin:0;color:var(--ink2);font-weight:700;font-size:.92rem;line-height:1.45}
+.m-solo .mic{background:#FFE3E3}.m-pass .mic{background:#D9F6F2}.m-online .mic{background:#DEEDFF}
+.howto{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:22px}
+.howto h3{margin:0 0 10px;font-size:1.15rem}
+.howto ol{margin:0;padding-left:20px;color:var(--ink2);font-weight:700;line-height:1.65}
+.howto b{color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cats span{border-radius:999px;padding:6px 12px;font-weight:900;font-size:.8rem;color:#fff}
+.foot{text-align:center;color:var(--ink2);font-weight:700;font-size:.85rem;margin-top:22px}
+
+/* ---------- SETUP ---------- */
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;max-width:640px;margin:14px auto 0}
+.panel h2{margin:0 0 4px;font-size:1.7rem}
+.panel .sub{color:var(--ink2);font-weight:700;margin:0 0 16px}
+.field{margin-bottom:16px}
+.field label{font-weight:900;font-size:.82rem;letter-spacing:.05em;color:var(--ink2);display:block;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1;min-width:64px;background:var(--card2);border:2px solid var(--line);border-radius:12px;font-family:inherit;font-weight:900;font-size:1rem;color:var(--ink);cursor:pointer;padding:8px 6px}
+.seg button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.seg button.sel.coral{background:var(--coral);border-color:var(--coral)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.1rem;padding:12px 22px;cursor:pointer;color:#fff;width:100%}
+.btn:active{transform:scale(.98)}
+.btn-coral{background:var(--coral)} .btn-coral:hover{background:var(--coral-d)}
+.btn-teal{background:var(--teal)} .btn-teal:hover{background:var(--teal-d)}
+.btn-sun{background:var(--sun);color:#4A2E00} .btn-sun:hover{background:var(--sun-d)}
+.btn-ghost{background:var(--card2);color:var(--ink);border:2px solid var(--line);font-family:"Nunito",sans-serif;font-weight:900;font-size:1rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;margin-top:14px}
+.btnrow .btn{flex:1}
+.linkbtn{background:none;border:none;color:var(--teal-d);font-weight:900;cursor:pointer;font-size:.95rem;padding:10px;min-height:44px}
+@media (prefers-color-scheme: dark){.linkbtn{color:var(--teal)}}
+.passnames{display:grid;gap:10px}
+.passnames .prow{display:flex;gap:8px;align-items:center}
+.passnames .prow .avatar{flex:none}
+.codebox{display:flex;gap:8px;align-items:stretch}
+.codebox .code{flex:1;background:var(--card2);border:2px dashed var(--sun);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:.3em;padding:6px 0 6px .3em}
+.status{font-weight:800;color:var(--ink2);text-align:center;min-height:1.4em;margin:10px 0 0}
+.status.err{color:var(--bad)}
+.lobbylist{display:grid;gap:8px;margin:6px 0}
+.lobbylist .lrow{display:flex;align-items:center;gap:10px;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:900}
+.lobbylist .lrow .tag{margin-left:auto;font-size:.75rem;font-weight:900;padding:4px 9px;border-radius:999px;background:var(--line);color:var(--ink2)}
+.lobbylist .lrow .tag.host{background:var(--sun);color:#4A2E00}
+.lobbylist .lrow .tag.bot{background:var(--sky);color:#fff}
+
+/* ---------- GAME (fullscreen stage) ---------- */
+#screen-game{position:fixed;inset:0;height:100vh;height:100dvh;z-index:60;
+  background:
+    radial-gradient(700px 340px at 8% -60px, rgba(255,176,32,.28), transparent 60%),
+    radial-gradient(700px 340px at 95% -40px, rgba(62,155,255,.22), transparent 60%),
+    radial-gradient(600px 300px at 50% 110%, rgba(255,93,93,.16), transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));}
+#screen-game.active{display:flex}
+.stage{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px 2px;font-weight:900;color:var(--ink2);font-size:.9rem}
+.hud .spacer{flex:1}
+.hudbtn{background:var(--card);border:2px solid var(--line);border-radius:999px;min-height:44px;padding:5px 16px;font-family:inherit;font-weight:900;font-size:.85rem;color:var(--ink);cursor:pointer}
+.hudbtn:active{transform:scale(.96)}
+.catchip{display:inline-block;color:#fff;border-radius:999px;padding:5px 12px;font-weight:900;font-size:.78rem;letter-spacing:.05em}
+.timerwrap{height:12px;background:var(--card2);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 16px 0;flex:none}
+.timerbar{height:100%;width:100%;background:var(--teal);border-radius:999px;transition:width .2s linear}
+.timerbar.low{background:var(--coral)}
+.timernum{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.5rem;color:var(--ink);line-height:1}
+.stage-main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.promptword{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(3.2rem,12vw,7.2rem);line-height:1.02;margin:0 0 6px;overflow-wrap:break-word;max-width:100%}
+.promptsub{color:var(--ink2);font-weight:800;font-size:clamp(1rem,2.6vw,1.25rem);margin:0}
+#inputZone{width:min(700px,100%);margin-top:26px}
+.answerrow{display:flex;gap:10px}
+.answerrow input{flex:1;min-width:0;font-size:1.3rem;padding:15px 18px;border-radius:16px;text-transform:none}
+#submitBtn{width:auto;flex:none;padding:14px 28px;font-size:1.25rem;border-radius:16px}
+.submitted-note{font-weight:900;color:var(--teal-d);min-height:1.5em;margin:12px 0 0;font-size:1.05rem}
+@media (prefers-color-scheme: dark){.submitted-note{color:var(--teal)}}
+.stage-foot{flex:none;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 16px 12px}
+.players-strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;flex:1;min-width:0}
+.pchip{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;font-weight:900;font-size:.8rem;box-shadow:0 3px 10px rgba(90,50,0,.08)}
+.pchip.me{border-color:var(--sun)}
+.pchip.out{opacity:.45;filter:grayscale(.7)}
+.pchip.answered{border-color:var(--good)}
+.pchip .avatar{width:26px;height:26px;font-size:.85rem;border-width:1px}
+.pchip .chippts{color:var(--ink2);font-size:.74rem}
+.pchip .hearts{font-size:.78rem}
+.avatar{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;color:#fff;flex:none;border:2px solid rgba(255,255,255,.65)}
+.side-overlay{position:absolute;top:100px;right:12px;width:248px;display:grid;gap:10px;z-index:4}
+.sidecard{background:var(--card);background:color-mix(in srgb, var(--card) 92%, transparent);border:2px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px}
+.sidecard h3{margin:0 0 6px;font-size:.95rem}
+.lbrow{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:10px;font-weight:900;font-size:.88rem}
+.lbrow + .lbrow{border-top:1px dashed var(--line)}
+.lbrow .rank{width:20px;text-align:center;font-family:"Baloo 2",sans-serif}
+.lbrow .pts{margin-left:auto;color:var(--ink2);white-space:nowrap}
+.lbrow.me{background:var(--card2)}
+.lbrow.out{opacity:.45}
+.feed{max-height:118px;overflow:auto;display:grid;gap:5px;font-weight:700;font-size:.82rem;color:var(--ink2)}
+.feed div b{color:var(--ink)}
+.emotes{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.emotes button{flex:none;width:44px;height:44px;min-height:44px;font-size:1.15rem;background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer;padding:2px}
+.emotes button:active{transform:scale(1.15)}
+@media (max-width:900px){.side-overlay{display:none}}
+.floatemote{position:absolute;font-size:2rem;pointer-events:none;animation:floatup 1.6s ease forwards;z-index:5}
+@keyframes floatup{from{opacity:0;transform:translateY(16px) scale(.6)}20%{opacity:1}to{opacity:0;transform:translateY(-90px) scale(1.25)}}
+@media (prefers-reduced-motion: reduce){.floatemote{animation:none;opacity:0}}
+
+/* handover + reveal overlays inside stage */
+.overlay{position:absolute;inset:0;background:var(--card);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;z-index:6;text-align:center;overflow-y:auto}
+.overlay.show{display:flex}
+.overlay h3{font-size:1.8rem;margin:0}
+.overlay p{color:var(--ink2);font-weight:800;margin:0;max-width:380px}
+.reveal-list{display:grid;gap:8px;width:100%;max-width:460px;margin-top:6px}
+.rrow{display:flex;align-items:center;gap:9px;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:7px 12px;font-weight:900;text-align:left}
+.rrow.ok{border-color:var(--good)} .rrow.fail{border-color:var(--bad);opacity:.85}
+.rrow .word{font-family:"Baloo 2",sans-serif;font-size:1.05rem}
+.rrow .why{margin-left:auto;font-size:.78rem;font-weight:900;padding:4px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.why.ok{background:var(--good)} .why.dup{background:var(--sun-d)} .why.bad{background:var(--bad)} .why.time{background:#8A86A8}
+
+/* ---------- PODIUM ---------- */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:26px 0 8px}
+.pod{text-align:center;width:30%;max-width:150px}
+.pod .avatar{width:60px;height:60px;font-size:1.7rem;margin:0 auto}
+.pod .pname{font-weight:900;margin-top:6px;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .ppts{color:var(--ink2);font-weight:800;font-size:.85rem}
+.pod .block{border-radius:14px 14px 0 0;margin-top:8px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.4rem;color:#fff}
+.pod.first .block{height:104px;background:var(--sun)}
+.pod.second .block{height:76px;background:#9AA3B2}
+.pod.third .block{height:56px;background:#D08A4E}
+.crown{font-size:1.7rem;display:block}
+.finaltable{max-width:520px;margin:14px auto 0;display:grid;gap:8px}
+
+@media (max-width:820px){
+  .modes{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .hud{padding:8px 10px 2px;font-size:.82rem;gap:7px}
+  .timerwrap{margin:6px 10px 0}
+  .stage-main{padding:10px}
+  .stage-foot{padding:8px 10px 10px;justify-content:center}
+  .players-strip{justify-content:center}
+  .emotes{justify-content:center}
+  .answerrow{flex-direction:column}
+  #submitBtn{width:100%}
+  .reveal-list{max-height:52vh;overflow-y:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">ARQADEX <b>·</b> PLAY INSTANTLY</div>
+    <button class="soundbtn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <span class="kicker">⚡ 2–8 PLAYERS · 3–5 MIN PER GAME · NO DOWNLOAD</span>
+      <h1 class="logo"><span class="w1">WORD</span> <span class="w2">CLASH</span></h1>
+      <p class="tagline">A word pops up. Type a <b>related word</b> before the timer dies. If two players type the same word, <b>both clash out</b> — and an unrelated word <b>eliminates</b> you on the spot. Last one standing wins!</p>
+      <div class="demo-chips"><span>Prompt: <b>BEACH</b></span><span>🏖️ sand</span><span>🌊 waves</span><span class="hot">✖ “banana” = eliminated!</span></div>
+    </div>
+
+    <div class="namecard">
+      <label for="myName">YOUR PLAYER NAME</label>
+      <div class="namerow">
+        <input type="text" id="myName" maxlength="16" autocomplete="off" />
+        <button class="shufflebtn" id="shuffleName" aria-label="Random name">🎲</button>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="modecard m-solo" id="modeSolo">
+        <span class="mic">🤖</span>
+        <h3>Solo vs Bots</h3>
+        <p>Jump in alone against 2–7 quick-thinking bots. Pick your bot count and difficulty.</p>
+      </button>
+      <button class="modecard m-pass" id="modePass">
+        <span class="mic">📱</span>
+        <h3>Pass &amp; Play</h3>
+        <p>2–8 friends, one device. Pass it around each turn — nobody sees anyone else's word.</p>
+      </button>
+      <button class="modecard m-online" id="modeOnline">
+        <span class="mic">🌐</span>
+        <h3>Online Rooms</h3>
+        <p>Create a room and share the 6-letter code — friends join from their own devices. Bots fill empty seats.</p>
+      </button>
+    </div>
+
+    <div class="howto">
+      <h3>How to play</h3>
+      <ol>
+        <li>Every round shows one <b>prompt word</b> — like <b>OCEAN</b>, <b>PIZZA</b> or <b>ROBOT</b>.</li>
+        <li>Type any word that's <b>related</b> to it before the timer runs out. A related word wins you the round (+100 points and a speed bonus).</li>
+        <li><b>Duplicate</b> words clash — if two players type the same word, <b>both are eliminated</b>.</li>
+        <li>An <b>unrelated</b> word — or running out of time — also <b>eliminates you</b> on the spot. One mistake and you're out!</li>
+        <li>Survive up to 10 rounds. The <b>last player standing</b> wins — or, if several players survive every round, whoever <b>won the most rounds</b> takes the crown 👑 (points break a tie).</li>
+      </ol>
+      <div class="cats">
+        <span style="background:#FF5D5D">🏠 Everyday</span>
+        <span style="background:#E8930C">🍕 Food</span>
+        <span style="background:#1DB954">🦁 Animals</span>
+        <span style="background:#3E9BFF">🗺️ Places</span>
+        <span style="background:#7C5CFF">🎬 Movies &amp; Fun</span>
+        <span style="background:#0FB5A8">🔬 Science</span>
+      </div>
+    </div>
+    <p class="foot">160+ prompt words · A standalone Arqadex game · Works on mobile &amp; desktop</p>
+  </section>
+
+  <!-- ============ SOLO SETUP ============ -->
+  <section class="screen" id="screen-solo">
+    <div class="panel">
+      <h2>🤖 Solo vs Bots</h2>
+      <p class="sub">How many bots do you want to clash with?</p>
+      <div class="field"><label>BOTS</label>
+        <div class="seg" id="segBots">
+          <button data-v="2">2</button><button data-v="3" class="sel">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button>
+        </div>
+      </div>
+      <div class="field"><label>BOT DIFFICULTY</label>
+        <div class="seg" id="segDiff">
+          <button data-v="easy">😊 Easy</button><button data-v="medium" class="sel">😎 Medium</button><button data-v="hard">🤯 Hard</button>
+        </div>
+      </div>
+      <button class="btn btn-coral" id="startSolo">▶ Start Game</button>
+      <div style="text-align:center"><button class="linkbtn" data-back>← Back</button></div>
+    </div>
+  </section>
+
+  <!-- ============ PASS SETUP ============ -->
+  <section class="screen" id="screen-pass">
+    <div class="panel">
+      <h2>📱 Pass &amp; Play</h2>
+      <p class="sub">One device, everyone takes a turn. Names first!</p>
+      <div class="field"><label>PLAYERS</label>
+        <div class="seg" id="segPassCount">
+          <button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="sel">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button>
+        </div>
+      </div>
+      <div class="field"><label>PLAYER NAMES</label><div class="passnames" id="passNames"></div></div>
+      <button class="btn btn-teal" id="startPass">▶ Start Game</button>
+      <div style="text-align:center"><button class="linkbtn" data-back>← Back</button></div>
+    </div>
+  </section>
+
+  <!-- ============ ONLINE ============ -->
+  <section class="screen" id="screen-online">
+    <div class="panel">
+      <h2>🌐 Online Rooms</h2>
+      <p class="sub">Play with friends on their own devices.</p>
+      <div class="seg" style="margin-bottom:16px">
+        <button id="tabCreate" class="sel">Create room</button>
+        <button id="tabJoin">Join room</button>
+      </div>
+      <div id="createBox">
+        <div class="field"><label>TOTAL PLAYERS (INCLUDING YOU)</label>
+          <div class="seg" id="segRoomSize">
+            <button data-v="3">3</button><button data-v="4" class="sel">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button>
+          </div>
+        </div>
+        <p class="sub" style="margin-bottom:10px">Empty seats are filled with bots when the game starts, so you can start with just 2 humans.</p>
+        <button class="btn btn-coral" id="createRoom">Create Room</button>
+      </div>
+      <div id="joinBox" style="display:none">
+        <div class="field"><label>ROOM CODE</label>
+          <input type="text" id="joinCode" maxlength="6" placeholder="ABCDEF" style="text-transform:uppercase;letter-spacing:.25em;text-align:center;font-size:1.3rem" autocomplete="off" />
+        </div>
+        <button class="btn btn-teal" id="joinRoom">Join Room</button>
+      </div>
+      <p class="status" id="onlineStatus"></p>
+      <div style="text-align:center"><button class="linkbtn" data-back>← Back</button></div>
+    </div>
+
+    <div class="panel" id="lobbyPanel" style="display:none">
+      <h2>Room <span id="lobbyCode" style="color:var(--coral)"></span></h2>
+      <p class="sub">Share this code with your friends — they tap Online Rooms → Join room and type it in. Friends who open an invite link (?room=CODE) land straight in the join screen.</p>
+      <div class="codebox"><div class="code" id="lobbyCodeBig">------</div></div>
+      <div class="btnrow">
+        <button class="btn btn-sun" id="copyCode">📋 Copy room code</button>
+      </div>
+      <div class="field" style="margin-top:16px"><label>PLAYERS IN ROOM</label><div class="lobbylist" id="lobbyList"></div></div>
+      <button class="btn btn-coral" id="startOnline" style="display:none">▶ Start Game (bots fill empty seats)</button>
+      <p class="status" id="lobbyStatus">Waiting for the host to start…</p>
+      <div style="text-align:center"><button class="linkbtn" id="leaveRoom">Leave room</button></div>
+    </div>
+  </section>
+
+  <!-- ============ INVITE LANDING ============ -->
+  <section class="screen" id="screen-invite">
+    <div class="panel" style="text-align:center">
+      <div style="font-size:3rem">💌</div>
+      <h2>You're invited!</h2>
+      <p class="sub">A friend invited you to a Word Clash room.</p>
+      <div class="codebox" style="max-width:280px;margin:0 auto 14px"><div class="code" id="inviteCode">------</div></div>
+      <div class="field" style="text-align:left"><label for="inviteName">YOUR NAME</label>
+        <div class="namerow"><input type="text" id="inviteName" maxlength="16" autocomplete="off" /><button class="shufflebtn" id="shuffleInvite" aria-label="Random name">🎲</button></div>
+      </div>
+      <button class="btn btn-coral" id="joinInvite">Join the Game →</button>
+      <p class="status" id="inviteStatus"></p>
+      <div style="text-align:center"><button class="linkbtn" data-back>← Play a different mode instead</button></div>
+    </div>
+  </section>
+
+  <!-- ============ GAME (fullscreen) ============ -->
+  <section class="screen" id="screen-game">
+    <div class="stage" id="stage">
+      <div class="hud">
+        <span id="roundLabel">Round 1 of 10</span>
+        <span class="catchip" id="catChip">🏠 Everyday</span>
+        <span id="aliveLabel"></span>
+        <span class="spacer"></span>
+        <span class="timernum" id="timerNum">12</span>
+        <button class="hudbtn" id="quitBtn">✕ Quit</button>
+      </div>
+      <div class="timerwrap"><div class="timerbar" id="timerBar"></div></div>
+
+      <div class="stage-main">
+        <h2 class="promptword" id="promptWord">…</h2>
+        <p class="promptsub">Type a word related to it — fast!</p>
+        <div id="inputZone">
+          <div class="answerrow">
+            <input type="text" id="answerInput" placeholder="Type a related word…" maxlength="24" autocomplete="off" autocapitalize="off" />
+            <button class="btn btn-coral" id="submitBtn">CLASH! ⚡</button>
+          </div>
+          <p class="submitted-note" id="submittedNote"></p>
+        </div>
+      </div>
+
+      <div class="side-overlay">
+        <div class="sidecard"><h3>🏆 Leaderboard</h3><div id="leaderboard"></div></div>
+        <div class="sidecard"><h3>📣 Live feed</h3><div class="feed" id="feed"></div></div>
+      </div>
+
+      <div class="stage-foot">
+        <div class="players-strip" id="playersStrip"></div>
+        <div class="emotes" id="emoteBar"></div>
+      </div>
+
+      <div class="overlay" id="handoverOverlay">
+        <div style="font-size:2.6rem">📱</div>
+        <h3 id="handoverTitle">Pass to…</h3>
+        <p>Hand the device over. Only this player should look — your word stays secret until the big reveal!</p>
+        <button class="btn btn-teal" id="handoverBtn" style="width:auto;padding:12px 30px">I'm ready!</button>
+      </div>
+
+      <div class="overlay" id="revealOverlay">
+        <h3 id="revealTitle">Round results</h3>
+        <div class="reveal-list" id="revealList"></div>
+        <p id="revealNext" style="margin-top:4px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PODIUM ============ -->
+  <section class="screen" id="screen-podium">
+    <div style="text-align:center;padding-top:10px">
+      <div style="font-size:2.4rem">🎉</div>
+      <h2 style="font-size:2.2rem;margin:4px 0 0" id="winnerLine">Winner!</h2>
+      <p class="sub" style="color:var(--ink2);font-weight:800" id="winnerSub"></p>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="finaltable" id="finalTable"></div>
+    <div class="panel" style="margin-top:22px">
+      <button class="btn btn-coral" id="rematchBtn">🔁 Rematch</button>
+      <div class="btnrow"><button class="btn btn-ghost" id="podiumHome">🏠 Home</button></div>
+      <p class="status" id="rematchStatus"></p>
+    </div>
+  </section>
+</div>
+<script>
+"use strict";
+/* ================= WORD BANK — 162 prompts ================= */
+const CATS = {
+  everyday:{label:"🏠 Everyday", color:"#FF5D5D"},
+  food:{label:"🍕 Food", color:"#E8930C"},
+  animals:{label:"🦁 Animals", color:"#1DB954"},
+  places:{label:"🗺️ Places", color:"#3E9BFF"},
+  movies:{label:"🎬 Movies & Fun", color:"#7C5CFF"},
+  science:{label:"🔬 Science", color:"#0FB5A8"}
+};
+const BANK = [
+/* ---- EVERYDAY (27) ---- */
+{w:"CHAIR",c:"everyday",a:["table","sit","seat","wood","desk","sofa","cushion","furniture","dining","office","stool","legs","armchair","bench","wooden","sit down"]},
+{w:"PHONE",c:"everyday",a:["call","mobile","screen","ring","text","message","battery","camera","app","number","smartphone","charge","talk","selfie","internet"]},
+{w:"SCHOOL",c:"everyday",a:["teacher","student","class","book","pencil","exam","homework","learn","study","classroom","uniform","principal","lesson","bag","bus"]},
+{w:"BICYCLE",c:"everyday",a:["wheel","pedal","ride","cycle","chain","bell","helmet","road","brake","tyre","tire","handlebar","two wheels","exercise","race"]},
+{w:"RAIN",c:"everyday",a:["water","cloud","umbrella","wet","storm","drop","monsoon","puddle","thunder","lightning","rainbow","raincoat","drizzle","flood","sky"]},
+{w:"BOOK",c:"everyday",a:["read","page","story","author","library","novel","chapter","paper","cover","words","knowledge","shelf","bookmark","title","reading"]},
+{w:"KEY",c:"everyday",a:["lock","door","open","metal","unlock","house","car","keychain","password","safe","turn","hole","lost","ring","keyring"]},
+{w:"CLOCK",c:"everyday",a:["time","watch","hour","minute","second","tick","alarm","wall","hands","bell","morning","numbers","tock","schedule","late"]},
+{w:"BED",c:"everyday",a:["sleep","pillow","blanket","night","dream","mattress","rest","room","soft","sheet","wake","snore","bedroom","nap","comfort"]},
+{w:"SHOE",c:"everyday",a:["foot","socks","laces","walk","run","sneaker","pair","sole","leather","sports","wear","feet","boot","sandal","size"]},
+{w:"MONEY",c:"everyday",a:["cash","coin","bank","rich","wallet","rupee","dollar","spend","save","gold","price","pay","purse","notes","atm"]},
+{w:"FRIEND",c:"everyday",a:["buddy","trust","play","help","best","pal","loyal","fun","together","share","mate","bond","forever","companion","laugh"]},
+{w:"MUSIC",c:"everyday",a:["song","dance","guitar","piano","sing","sound","melody","beat","concert","radio","listen","band","drums","violin","tune"]},
+{w:"BIRTHDAY",c:"everyday",a:["cake","party","gift","candle","balloon","celebrate","wish","happy","present","song","age","friends","card","surprise","blow"]},
+{w:"KITCHEN",c:"everyday",a:["cook","food","stove","fridge","plate","spoon","chef","pan","oven","sink","recipe","meal","knife","dining","gas"]},
+{w:"GARDEN",c:"everyday",a:["flower","plant","tree","green","grass","rose","water","soil","grow","vegetable","nature","pot","leaf","seed","butterfly"]},
+{w:"WINTER",c:"everyday",a:["cold","snow","jacket","december","freeze","blanket","fog","sweater","ice","chilly","season","fire","hot chocolate","christmas","wind"]},
+{w:"SUMMER",c:"everyday",a:["hot","sun","holiday","ice cream","beach","vacation","june","sweat","fan","season","mango","swim","heat","camp","picnic"]},
+{w:"BUS",c:"everyday",a:["ticket","travel","driver","stop","passenger","road","wheel","seat","school","city","ride","conductor","journey","horn","window"]},
+{w:"CAR",c:"everyday",a:["drive","wheel","engine","road","petrol","speed","driver","tyre","tire","seat","horn","journey","garage","brake","traffic"]},
+{w:"MIRROR",c:"everyday",a:["reflection","glass","face","look","image","self","bathroom","shine","see","frame","yourself","comb","dressing","wall","clear"]},
+{w:"TOOTHBRUSH",c:"everyday",a:["teeth","paste","brush","morning","clean","bathroom","smile","dentist","mint","foam","mouth","night","dental","hygiene","bristles"]},
+{w:"UMBRELLA",c:"everyday",a:["rain","shade","sun","open","wet","monsoon","cover","storm","protect","handle","cloud","beach","drizzle","fold","colorful"]},
+{w:"BACKPACK",c:"everyday",a:["bag","school","books","travel","shoulder","zip","carry","student","hike","lunch","heavy","strap","trip","pocket","load"]},
+{w:"WATCH",c:"everyday",a:["time","wrist","clock","hour","hand","dial","strap","gold","smart","second","minute","wear","alarm","battery","style"]},
+{w:"SOAP",c:"everyday",a:["wash","bubbles","bath","clean","foam","water","hands","smell","bathroom","shampoo","liquid","hygiene","bar","fresh","body"]},
+{w:"LAMP",c:"everyday",a:["light","bulb","night","table","bright","switch","shade","study","electric","dark","glow","room","desk","stand","on"]},
+/* ---- FOOD (27) ---- */
+{w:"PIZZA",c:"food",a:["cheese","slice","italy","oven","topping","tomato","pepperoni","crust","sauce","round","bake","italian","delivery","mushroom","yummy"]},
+{w:"BURGER",c:"food",a:["bun","fries","cheese","patty","ketchup","fast food","lettuce","tomato","meal","beef","chicken","tasty","sandwich","mayo","sesame"]},
+{w:"ICE CREAM",c:"food",a:["cone","cold","sweet","chocolate","vanilla","scoop","summer","dessert","flavour","flavor","freeze","lick","sundae","strawberry","creamy"]},
+{w:"CHOCOLATE",c:"food",a:["sweet","cocoa","brown","candy","bar","dark","milk","cake","gift","valentine","tasty","melt","cacao","wrapper","bite"]},
+{w:"APPLE",c:"food",a:["fruit","red","tree","juice","healthy","doctor","pie","orchard","sweet","seed","crunchy","green","newton","pie","eat"]},
+{w:"BANANA",c:"food",a:["fruit","yellow","monkey","peel","sweet","potassium","bunch","tropical","milkshake","healthy","curved","eat","ripe","smoothie","jungle"]},
+{w:"MANGO",c:"food",a:["fruit","king","summer","sweet","yellow","juice","alphonso","tree","tropical","shake","ripe","india","season","pulp","tasty"]},
+{w:"CAKE",c:"food",a:["birthday","sweet","bake","cream","candle","slice","chocolate","oven","party","flour","dessert","icing","celebrate","piece","bakery"]},
+{w:"COFFEE",c:"food",a:["cup","hot","morning","caffeine","beans","milk","espresso","cafe","wake","bitter","mug","brew","energy","tea","aroma"]},
+{w:"TEA",c:"food",a:["cup","hot","chai","leaves","milk","evening","kettle","sugar","drink","green","masala","biscuit","morning","brew","relax"]},
+{w:"SANDWICH",c:"food",a:["bread","cheese","lunch","filling","butter","tomato","toast","snack","layers","mayo","club","veggie","bite","fresh","picnic"]},
+{w:"NOODLES",c:"food",a:["chinese","chopsticks","bowl","maggi","soup","long","spicy","instant","slurp","wok","hakka","pasta","boil","sauce","hot"]},
+{w:"RICE",c:"food",a:["biryani","grain","white","bowl","curry","paddy","cook","fried","plate","basmati","dal","steamed","farmer","khichdi","food"]},
+{w:"BIRYANI",c:"food",a:["rice","hyderabadi","spicy","chicken","masala","dum","raita","saffron","mutton","fragrant","pot","layered","indian","feast","onion"]},
+{w:"SAMOSA",c:"food",a:["snack","potato","triangle","chutney","fried","tea","crispy","indian","spicy","evening","tamarind","peas","hot","street food","plate"]},
+{w:"POPCORN",c:"food",a:["movie","corn","butter","salt","bucket","snack","pop","cinema","crunchy","bowl","theatre","theater","caramel","kernel","show"]},
+{w:"PANCAKE",c:"food",a:["breakfast","syrup","honey","flat","pan","maple","butter","stack","fluffy","morning","batter","sweet","plate","round","flip"]},
+{w:"CHEESE",c:"food",a:["milk","pizza","mouse","yellow","paneer","slice","burger","dairy","melt","swiss","butter","fondue","creamy","cow","block"]},
+{w:"EGG",c:"food",a:["omelette","omelet","hen","breakfast","boiled","fried","shell","yolk","protein","chicken","white","scrambled","nest","bird","round"]},
+{w:"HONEY",c:"food",a:["bee","sweet","golden","jar","bear","hive","sticky","tea","natural","sugar","flower","breakfast","drizzle","pure","nectar"]},
+{w:"LEMON",c:"food",a:["sour","yellow","juice","citrus","lemonade","vitamin c","tangy","fruit","slice","fresh","nimbu","zest","acid","summer","drink"]},
+{w:"STRAWBERRY",c:"food",a:["red","fruit","sweet","berry","jam","cream","pink","seeds","cake","juice","fresh","heart","field","milkshake","ripe"]},
+{w:"CARROT",c:"food",a:["orange","rabbit","vegetable","healthy","eyes","bunny","salad","crunchy","root","halwa","juice","garden","vitamin","sweet","long"]},
+{w:"POTATO",c:"food",a:["fries","chips","vegetable","aloo","masala","brown","fried","samosa","curry","underground","sabzi","crispy","boiled","farm","starch"]},
+{w:"COOKIE",c:"food",a:["biscuit","bake","chocolate chip","milk","sweet","oven","crunchy","jar","snack","dough","round","tea","butter","chip","treat"]},
+{w:"SOUP",c:"food",a:["hot","bowl","spoon","tomato","liquid","winter","sip","steamy","vegetable","noodle","broth","warm","chicken","sick","ladle"]},
+{w:"BREAKFAST",c:"food",a:["morning","egg","toast","milk","poha","idli","paratha","cereal","juice","table","early","food","tea","hungry","day"]},
+/* ---- ANIMALS (27) ---- */
+{w:"DOG",c:"animals",a:["puppy","bark","pet","loyal","tail","bone","friend","labrador","walk","faithful","paw","fetch","cute","guard","woof"]},
+{w:"CAT",c:"animals",a:["kitten","meow","pet","whiskers","milk","purr","fur","mouse","cute","lazy","claws","tail","sleep","litter","paw"]},
+{w:"ELEPHANT",c:"animals",a:["big","trunk","jungle","grey","gray","africa","tusks","ears","herd","giant","memory","india","safari","trumpet","heavy"]},
+{w:"LION",c:"animals",a:["king","jungle","roar","mane","africa","wild","hunter","savanna","courage","tiger","safari","beast","cub","pride","fierce"]},
+{w:"TIGER",c:"animals",a:["stripes","wild","jungle","roar","india","orange","bengal","hunter","national animal","forest","fierce","cub","claws","safari","strong"]},
+{w:"MONKEY",c:"animals",a:["banana","jump","tree","jungle","funny","climb","tail","chatter","zoo","swing","naughty","ape","brown","playful","nuts"]},
+{w:"RABBIT",c:"animals",a:["carrot","bunny","jump","ears","cute","white","hop","fur","easter","fast","burrow","soft","pet","grass","teeth"]},
+{w:"HORSE",c:"animals",a:["ride","gallop","stable","race","mane","neigh","fast","farm","cowboy","tail","hoof","jockey","brown","strong","saddle"]},
+{w:"COW",c:"animals",a:["milk","moo","farm","grass","holy","india","calf","dairy","field","ghee","curd","village","herd","cheese","butter"]},
+{w:"FISH",c:"animals",a:["water","swim","ocean","aquarium","goldfish","sea","tank","fins","gills","pond","river","scales","catch","blue","bubble"]},
+{w:"BIRD",c:"animals",a:["fly","wings","sky","nest","egg","feather","sing","chirp","tree","parrot","beak","flock","morning","cage","soar"]},
+{w:"PARROT",c:"animals",a:["green","talk","bird","beak","cage","copy","colorful","tropical","feather","mimic","pet","chilli","smart","red","speak"]},
+{w:"PEACOCK",c:"animals",a:["feather","dance","india","colorful","national bird","rain","blue","beautiful","tail","proud","display","green","royal","bird","fan"]},
+{w:"SNAKE",c:"animals",a:["hiss","long","cobra","venom","slither","scales","jungle","poison","python","crawl","danger","bite","reptile","green","coil"]},
+{w:"FROG",c:"animals",a:["jump","green","pond","rain","croak","tadpole","wet","hop","prince","lily","water","tongue","monsoon","swamp","small"]},
+{w:"BUTTERFLY",c:"animals",a:["wings","colorful","flower","fly","caterpillar","garden","beautiful","spring","flutter","nectar","insect","pattern","delicate","nature","transform"]},
+{w:"BEE",c:"animals",a:["honey","sting","hive","yellow","buzz","flower","queen","nectar","wax","insect","busy","sweet","sting","stripe","pollination"]},
+{w:"PENGUIN",c:"animals",a:["ice","antarctica","snow","waddle","black and white","cold","swim","cute","bird","south pole","tuxedo","colony","slide","fish","emperor"]},
+{w:"PANDA",c:"animals",a:["bamboo","china","black and white","cute","bear","giant","lazy","zoo","eat","fur","cub","endangered","round","sleep","gentle"]},
+{w:"GIRAFFE",c:"animals",a:["tall","neck","africa","spots","long","leaves","savanna","safari","yellow","zoo","height","gentle","tongue","tree","herd"]},
+{w:"ZEBRA",c:"animals",a:["stripes","black and white","africa","horse","savanna","wild","herd","safari","pattern","gallop","grass","foal","unique","crossing","mane"]},
+{w:"KANGAROO",c:"animals",a:["australia","jump","pouch","joey","hop","marsupial","strong","tail","boxing","outback","baby","bounce","wild","legs","carry"]},
+{w:"OWL",c:"animals",a:["night","wise","eyes","hoot","tree","nocturnal","wings","silent","dark","forest","watch","wisdom","beak","turn","hunt"]},
+{w:"DUCK",c:"animals",a:["quack","pond","water","swim","yellow","beak","waddle","feather","duckling","lake","farm","cute","splash","eggs","white"]},
+{w:"TURTLE",c:"animals",a:["shell","slow","sea","swim","green","long life","steady","ocean","beach","race","protect","ancient","steady","flip","wise"]},
+{w:"SHARK",c:"animals",a:["ocean","teeth","danger","fin","sea","jaws","swim","predator","great white","bite","deep","fear","water","fast","hunter"]},
+{w:"DOLPHIN",c:"animals",a:["smart","ocean","jump","swim","friendly","sea","intelligent","flip","playful","mammal","click","blue","show","kind","fin"]},
+/* ---- PLACES (27) ---- */
+{w:"BEACH",c:"places",a:["sand","sea","waves","ocean","sun","shell","shore","swim","coconut","holiday","surf","tide","umbrella","coast","picnic"]},
+{w:"SCHOOL",c:"places",a:["classroom","teacher","playground","building","study","students","gate","assembly","library","principal","bell","uniform","learn","friends","desk"]},
+{w:"HOSPITAL",c:"places",a:["doctor","nurse","patient","medicine","ambulance","ward","treatment","emergency","health","bed","surgery","cure","stethoscope","care","ill"]},
+{w:"AIRPORT",c:"places",a:["flight","plane","runway","ticket","luggage","travel","pilot","passport","takeoff","terminal","journey","boarding","sky","check in","gate"]},
+{w:"MOUNTAIN",c:"places",a:["peak","snow","climb","high","valley","trek","hill","cold","view","himalayas","rock","top","camp","cloud","adventure"]},
+{w:"RIVER",c:"places",a:["water","flow","bank","bridge","boat","fish","stream","ganga","current","dam","valley","cross","source","long","swim"]},
+{w:"FOREST",c:"places",a:["tree","jungle","wild","green","animals","dense","nature","woods","tribal","dark","adventure","leaves","oxygen","rain","path"]},
+{w:"DESERT",c:"places",a:["sand","camel","hot","dry","cactus","oasis","rajasthan","dunes","thirst","sun","mirage","sahara","barren","heat","nomad"]},
+{w:"VILLAGE",c:"places",a:["farm","gaon","rural","fields","simple","panchayat","cows","huts","green","pond","farmer","quiet","india","community","well"]},
+{w:"CITY",c:"places",a:["buildings","crowd","traffic","metro","urban","lights","busy","roads","tall","population","market","modern","noise","town","life"]},
+{w:"MUMBAI",c:"places",a:["bollywood","local train","gateway of india","marine drive","vada pav","finance","maharashtra","sea link","dream city","dabbawala","bandra","monsoon","films","taj hotel","crowd"]},
+{w:"DELHI",c:"places",a:["capital","india gate","red fort","metro","india","parliament","winter","food","qutub minar","old delhi","chandni chowk","government","history","pollution","yamuna"]},
+{w:"TAJ MAHAL",c:"places",a:["agra","wonder","marble","white","shah jahan","mumtaz","love","india","yamuna","monument","beauty","dome","tourist","history","symbol"]},
+{w:"ZOO",c:"places",a:["animals","cage","lion","ticket","children","visit","safari","enclosure","elephant","fun","picnic","wild","birds","keeper","park"]},
+{w:"MUSEUM",c:"places",a:["history","artifacts","old","exhibit","painting","ancient","gallery","knowledge","dinosaurs","tour","culture","display","coins","statue","heritage"]},
+{w:"LIBRARY",c:"places",a:["books","read","quiet","study","shelf","silence","knowledge","borrow","librarian","novels","students","peace","research","rack","stories"]},
+{w:"MARKET",c:"places",a:["shop","crowd","vegetables","bargain","buy","sell","bazaar","street","vendors","fresh","price","noise","goods","local","busy"]},
+{w:"TEMPLE",c:"places",a:["god","pray","bell","priest","aarti","peace","devotion","prasad","holy","incense","faith","worship","divine","lamp","chant"]},
+{w:"PARK",c:"places",a:["green","play","swing","grass","walk","children","bench","trees","jogging","fresh","picnic","garden","slide","morning","open"]},
+{w:"CINEMA",c:"places",a:["movie","screen","popcorn","tickets","seats","film","theatre","theater","show","interval","dark","entertainment","hall","3d","actor"]},
+{w:"HOTEL",c:"places",a:["room","stay","luxury","reception","food","book","service","bed","tourist","five star","lobby","comfort","staff","vacation","check in"]},
+{w:"STATION",c:"places",a:["train","platform","ticket","railway","crowd","journey","announcement","luggage","coach","travel","track","engine","wait","departure","signal"]},
+{w:"FARM",c:"places",a:["crops","farmer","field","tractor","cows","green","village","harvest","soil","wheat","rural","fresh","animals","barn","work"]},
+{w:"ISLAND",c:"places",a:["sea","beach","water","surrounded","coconut","boat","andaman","tropical","sand","isolated","ocean","palm","paradise","ship","coast"]},
+{w:"CASTLE",c:"places",a:["king","fort","royal","stone","palace","walls","history","queen","tower","kingdom","rajasthan","grand","moat","throne","ancient"]},
+{w:"SPACE STATION",c:"places",a:["orbit","astronaut","iss","earth","gravity","nasa","science","rocket","float","research","solar","crew","satellite","space","view"]},
+{w:"PLAYGROUND",c:"places",a:["swing","slide","children","play","fun","park","see saw","games","friends","evening","run","joy","outdoor","merry go round","sand"]},
+/* ---- MOVIES & FUN (27) ---- */
+{w:"CINEMA STAR",c:"movies",a:["actor","film","famous","hero","screen","celebrity","bollywood","hollywood","fans","movie","camera","award","style","autograph","superstar"]},
+{w:"SUPERHERO",c:"movies",a:["powers","cape","save","marvel","avengers","mask","strong","fly","villain","comic","spiderman","iron man","brave","costume","justice"]},
+{w:"CARTOON",c:"movies",a:["funny","animation","kids","tom and jerry","doraemon","shinchan","draw","colorful","tv","character","laugh","mickey","show","toon","childhood"]},
+{w:"DORAEMON",c:"movies",a:["nobita","gadget","robot cat","blue","future","pocket","cartoon","bamboo copter","anywhere door","friend","anime","dora cake","gian","shizuka","funny"]},
+{w:"HARRY POTTER",c:"movies",a:["magic","hogwarts","wand","wizard","hermione","ron","spells","quidditch","school","owl","voldemort","broom","fantasy","scar","gryffindor"]},
+{w:"AVENGERS",c:"movies",a:["marvel","iron man","thor","hulk","captain america","superhero","thanos","assemble","endgame","shield","team","save","movie","heroes","action"]},
+{w:"POPCORN TIME",c:"movies",a:["movie","cinema","snack","bucket","film","butter","show","interval","theatre","theater","seat","screen","salt","watch","fun"]},
+{w:"COMEDY",c:"movies",a:["funny","laugh","jokes","humour","humor","hasna","smile","entertainment","actor","hilarious","show","stand up","wit","joy","giggle"]},
+{w:"HORROR",c:"movies",a:["scary","ghost","dark","fear","scream","haunted","night","thriller","bhoot","creepy","suspense","monster","blood","tension","spooky"]},
+{w:"WEDDING",c:"movies",a:["shaadi","bride","groom","celebration","dance","marriage","baraat","love","family","music","feast","couple","rings","party","dress"]},
+{w:"CRICKET",c:"movies",a:["bat","ball","india","stadium","six","wicket","dhoni","kohli","ipl","match","sport","century","team","pitch","world cup"]},
+{w:"FOOTBALL",c:"movies",a:["goal","ball","kick","messi","ronaldo","fifa","stadium","sport","team","world cup","ground","boots","match","striker","fans"]},
+{w:"DANCE",c:"movies",a:["music","move","party","stage","rhythm","steps","ballet","celebrate","song","groove","performance","joy","spin","beat","talent"]},
+{w:"MAGIC",c:"movies",a:["trick","wand","illusion","magician","hat","rabbit","show","wonder","spell","card trick","mystery","disappear","stage","audience","secret"]},
+{w:"CIRCUS",c:"movies",a:["clown","tent","acrobat","show","animals","fun","joker","ring","performance","juggling","trapeze","audience","colorful","acts","laugh"]},
+{w:"VIDEO GAME",c:"movies",a:["play","controller","level","online","pubg","free fire","screen","win","console","mobile","fun","character","battle","score","esports"]},
+{w:"BIRTHDAY PARTY",c:"movies",a:["cake","balloons","gifts","friends","celebrate","candles","music","fun","surprise","dance","food","games","happy","decor","wishes"]},
+{w:"TREASURE",c:"movies",a:["gold","pirate","map","hunt","chest","rich","hidden","adventure","coins","island","dig","jewels","secret","fortune","x mark"]},
+{w:"PIRATE",c:"movies",a:["ship","sea","captain","treasure","eye patch","sword","jack sparrow","ocean","sail","island","gold","adventure","crew","map","parrot"]},
+{w:"ROBOT",c:"movies",a:["machine","ai","metal","future","technology","automatic","film","iron","computer","humanoid","science","bolts","program","smart","electric"]},
+{w:"DINOSAUR",c:"movies",a:["jurassic","extinct","giant","t rex","fossil","ancient","roar","park","prehistoric","teeth","museum","huge","era","bones","wild"]},
+{w:"WIZARD",c:"movies",a:["magic","wand","spell","beard","hat","harry potter","merlin","potion","robe","wise","fantasy","staff","enchant","owl","mystical"]},
+{w:"DETECTIVE",c:"movies",a:["mystery","clues","solve","sherlock","investigate","crime","search","magnifying glass","suspect","case","smart","spy","evidence","secret","watch"]},
+{w:"KING",c:"movies",a:["crown","royal","throne","palace","kingdom","raja","power","queen","rule","sword","majesty","gold","empire","command","castle"]},
+{w:"CLOWN",c:"movies",a:["funny","circus","red nose","laugh","joker","makeup","balloon","show","silly","costume","smile","entertain","wig","tricks","party"]},
+{w:"ADVENTURE",c:"movies",a:["journey","exciting","explore","quest","thrill","travel","discover","brave","expedition","fun","risk","treasure","wild","challenge","story"]},
+{w:"FESTIVAL",c:"movies",a:["diwali","holi","celebrate","lights","colors","joy","family","sweets","dance","tradition","eid","christmas","fireworks","gathering","culture"]},
+/* ---- SCIENCE (27) ---- */
+{w:"SUN",c:"science",a:["hot","light","star","solar","day","heat","shine","energy","sky","summer","rays","sunrise","sunset","planet","bright"]},
+{w:"MOON",c:"science",a:["night","crescent","sky","stars","lunar","tides","full moon","space","bright","eclipse","chand","orbit","phases","silver","dark"]},
+{w:"EARTH",c:"science",a:["planet","blue","home","globe","orbit","life","world","green","gravity","solar system","rotate","humans","nature","round","land"]},
+{w:"WATER",c:"science",a:["h2o","liquid","drink","rain","river","ocean","life","blue","flow","ice","steam","thirst","essential","pure","cycle"]},
+{w:"FIRE",c:"science",a:["hot","flame","burn","heat","light","wood","danger","warm","candle","smoke","energy","wild","cook","spark","orange"]},
+{w:"ELECTRICITY",c:"science",a:["current","bulb","power","wire","volt","shock","light","battery","circuit","energy","switch","fan","charge","spark","watt"]},
+{w:"MAGNET",c:"science",a:["attract","iron","north","south","pole","force","compass","metal","pull","field","repel","physics","stick","earth","needle"]},
+{w:"GRAVITY",c:"science",a:["newton","apple","pull","earth","fall","force","weight","space","attraction","moon","physics","drop","orbit","mass","float"]},
+{w:"ROCKET",c:"science",a:["space","launch","nasa","isro","moon","fuel","astronaut","orbit","satellite","speed","fire","mission","sky","chandrayaan","blast off"]},
+{w:"ASTRONAUT",c:"science",a:["space","moon","nasa","suit","rocket","float","iss","orbit","hero","zero gravity","helmet","mission","earth","stars","travel"]},
+{w:"TELESCOPE",c:"science",a:["stars","space","sky","moon","planet","lens","observe","astronomy","night","galaxy","view","far","universe","hubbles","research"]},
+{w:"MICROSCOPE",c:"science",a:["small","cells","lab","lens","bacteria","science","zoom","observe","biology","tiny","slide","research","microbes","magnify","experiment"]},
+{w:"VOLCANO",c:"science",a:["lava","eruption","mountain","magma","fire","ash","hot","danger","island","smoke","earth","explode","crater","molten","nature"]},
+{w:"RAINBOW",c:"science",a:["colors","rain","sky","sun","arc","seven colors","vibgyor","beautiful","weather","light","spectrum","nature","after rain","bright","pot of gold"]},
+{w:"OCEAN",c:"science",a:["sea","water","waves","deep","blue","fish","salt","pacific","tides","beach","vast","marine","currents","shore","life"]},
+{w:"TREE",c:"science",a:["green","oxygen","leaves","shade","wood","roots","nature","grow","branches","fruit","photosynthesis","tall","environment","life","trunk"]},
+{w:"FLOWER",c:"science",a:["petals","fragrance","rose","bloom","garden","bee","colorful","spring","nectar","beauty","plant","smell","nature","seeds","soft"]},
+{w:"BRAIN",c:"science",a:["mind","think","smart","neurons","head","memory","intelligence","organ","thoughts","learn","control","body","clever","ideas","nerves"]},
+{w:"HEART",c:"science",a:["beat","blood","pump","body","love","organ","pulse","life","red","doctor","cardiac","chest","rhythm","health","valentine"]},
+{w:"COMPUTER",c:"science",a:["screen","keyboard","internet","code","mouse","technology","program","data","laptop","ai","software","machine","work","digital","cpu"]},
+{w:"INTERNET",c:"science",a:["web","online","wifi","google","world","connect","data","website","social media","network","browse","digital","speed","global","apps"]},
+{w:"ROBOTICS",c:"science",a:["robots","ai","technology","machine","automation","future","program","sensors","engineering","innovation","metal","smart","code","artificial","science"]},
+{w:"DINOSAUR ERA",c:"science",a:["jurassic","extinct","fossils","ancient","prehistoric","millions","t rex","earth","bones","museum","era","giant","asteroid","evolution","past"]},
+{w:"EVOLUTION",c:"science",a:["darwin","species","change","adapt","nature","survival","humans","apes","theory","biology","generations","fossils","development","life","origin"]},
+{w:"SOLAR SYSTEM",c:"science",a:["planets","sun","earth","mars","jupiter","orbit","space","mercury","venus","saturn","universe","astronomy","stars","moon","galaxy"]},
+{w:"EXPERIMENT",c:"science",a:["lab","test","hypothesis","observe","result","scientist","trial","proof","research","data","conclusion","method","discovery","chemicals","curiosity"]},
+{w:"INVENTION",c:"science",a:["idea","create","discovery","new","edison","innovation","bulb","genius","patent","change","future","clever","build","technology","first"]}
+];
+const INVALID_POOL = ["banana hammock","quantum potato","flibberty gibbet","purple homework","dancing fridge","invisible socks","spaghetti tornado","sleepy volcano","backwards rainbow","talking shoe","moon cheese","wobbly homework","glitter cement","flying textbook","grumpy cactus","disco broccoli","upside down soup","robot homework","sneezing mountain","jelly telephone"];
+const CUTE_NAMES = ["Fluffy Panda","Bouncy Mango","Silly Noodle","Happy Pickle","Dizzy Penguin","Cosmic Cupcake","Wiggly Waffle","Turbo Turtle","Peppy Papaya","Mellow Melon","Zippy Zebra","Bubbly Bear","Sunny Snail","Goofy Grape","Pudgy Parrot","Doodle Duck","Fuzzy Falcon","Jolly Jelly","Nifty Nectar","Breezy Bunny"];
+const AVATARS = ["🐼","🦊","🐰","🐸","🦁","🐵","🦄","🐙","🦉","🐢","🍓","🌟","🚀","🎈","🍩","🦋"];
+const COLORS = ["#FF5D5D","#0FB5A8","#FFB020","#3E9BFF","#7C5CFF","#1DB954","#FF8FAB","#F97316"];
+const EMOTES = ["😂","🔥","👏","😮","🎉","😢","👍","💥","🤯","❤️"];
+const TOTAL_ROUNDS = 10, ROUND_TIME = 12, START_LIVES = 1, PEER_PREFIX = "arqadex-wordclash-";
+
+/* ================= STATE ================= */
+const $ = id => document.getElementById(id);
+let myName = "", soundOn = true;
+let mode = "solo"; // solo | pass | online
+let players = [];  // {id,name,bot,local,avatar,color,lives,score,wins,alive,peerId}
+let myId = "me";
+let round = 0, currentPrompt = null, usedPrompts = [];
+let answers = {};  // playerId -> {word, timeLeft}
+let timerInt = null, timeLeft = ROUND_TIME, roundActive = false;
+let passQueue = [], botTimers = [];
+let difficulty = "medium", botCount = 3, passCount = 4, roomSize = 4;
+let lastResults = null;
+
+/* online */
+let peer = null, hostConn = {}, guestConn = null, isHost = false, roomCode = "";
+let onlinePlayers = []; // lobby humans {peerId,name}
+
+function norm(s){ return (s||"").toLowerCase().trim().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," "); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function randName(exclude){ const pool = CUTE_NAMES.filter(n=>!(exclude||[]).includes(n)); return pool[Math.floor(Math.random()*pool.length)]; }
+function beep(freq,dur,type){ if(!soundOn) return; try{ const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)()); const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type||"sine"; o.frequency.value=freq; g.gain.setValueAtTime(.12,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+(dur||.15)); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+(dur||.15)); }catch(e){} }
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(id).classList.add("active"); document.body.style.overflow = (id==="screen-game") ? "hidden" : ""; window.scrollTo({top:0}); }
+function feed(html){ const f=$("feed"); const d=document.createElement("div"); d.innerHTML=html; f.prepend(d); while(f.children.length>24) f.lastChild.remove(); }
+function floatEmote(e, who){ const st=$("stage"); const s=document.createElement("span"); s.className="floatemote"; s.textContent=e; s.style.left=(15+Math.random()*65)+"%"; s.style.bottom="70px"; st.appendChild(s); setTimeout(()=>s.remove(),1700); if(who) feed("<b>"+escapeHtml(who)+"</b> sent "+escapeHtml(e)); }
+
+/* ================= SETUP UI ================= */
+function setMyName(n){ myName = n; $("myName").value = n; }
+setMyName(randName());
+$("shuffleName").onclick = ()=>{ setMyName(randName([myName])); beep(660,.08); };
+$("myName").addEventListener("input", e=>{ myName = e.target.value; });
+$("soundBtn").onclick = ()=>{ soundOn=!soundOn; $("soundBtn").textContent = soundOn?"🔊":"🔇"; if(soundOn) beep(660,.08); };
+document.querySelectorAll("[data-back]").forEach(b=> b.onclick = ()=>{ cleanupOnline(); show("screen-home"); });
+
+function segWire(id, cb){ const el=$(id); el.querySelectorAll("button").forEach(b=> b.onclick=()=>{ el.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); cb(b.dataset.v); beep(520,.06); }); }
+segWire("segBots", v=> botCount=+v);
+segWire("segDiff", v=> difficulty=v);
+segWire("segRoomSize", v=> roomSize=+v);
+segWire("segPassCount", v=> { passCount=+v; renderPassNames(); });
+
+function renderPassNames(){
+  const box=$("passNames"); box.innerHTML="";
+  for(let i=0;i<passCount;i++){
+    const row=document.createElement("div"); row.className="prow";
+    const av=document.createElement("span"); av.className="avatar"; av.style.background=COLORS[i%COLORS.length]; av.textContent=AVATARS[i%AVATARS.length];
+    const inp=document.createElement("input"); inp.type="text"; inp.maxLength=16; inp.value = i===0 ? (myName||randName()) : randName(); inp.dataset.idx=i;
+    const sh=document.createElement("button"); sh.className="shufflebtn"; sh.textContent="🎲"; sh.setAttribute("aria-label","Random name");
+    sh.onclick=()=>{ inp.value=randName([inp.value]); beep(660,.08); };
+    row.append(av,inp,sh); box.appendChild(row);
+  }
+}
+renderPassNames();
+
+$("modeSolo").onclick = ()=>{ ensureName(); show("screen-solo"); };
+$("modePass").onclick = ()=>{ ensureName(); renderPassNames(); show("screen-pass"); };
+$("modeOnline").onclick = ()=>{ ensureName(); show("screen-online"); };
+function ensureName(){ myName = ($("myName").value||"").trim() || randName(); $("myName").value = myName; }
+
+$("startSolo").onclick = ()=>{
+  ensureName();
+  players = [ mkPlayer("me", myName, false, true) ];
+  const used=[myName];
+  for(let i=0;i<botCount;i++){ const n=randName(used); used.push(n); players.push(mkPlayer("bot"+i, n, true, false)); }
+  startMatch();
+};
+$("startPass").onclick = ()=>{
+  const names=[...$("passNames").querySelectorAll("input")].map((inp,i)=> (inp.value||"").trim() || randName());
+  players = names.map((n,i)=> mkPlayer("p"+i, n, false, true));
+  myId = "p0";
+  startMatch();
+};
+function mkPlayer(id,name,bot,local){ const idx = players.length; return { id, name, bot:!!bot, local:!!local, avatar: AVATARS[idx%AVATARS.length], color: COLORS[idx%COLORS.length], lives: START_LIVES, score: 0, wins: 0, alive: true }; }
+
+/* ================= MATCH FLOW ================= */
+function startMatch(){
+  players.forEach(p=>{ p.lives=START_LIVES; p.score=0; p.wins=0; p.alive=true; });
+  usedPrompts=[]; round=0; lastResults=null;
+  $("feed").innerHTML="";
+  show("screen-game");
+  feed("🎮 <b>Game started!</b> "+players.length+" players, up to "+TOTAL_ROUNDS+" rounds — one wrong, duplicate or missing word and you're eliminated!");
+  nextRound();
+}
+function pickPrompt(){
+  let pool = BANK.filter((_,i)=>!usedPrompts.includes(i));
+  if(!pool.length){ usedPrompts=[]; pool=BANK.slice(); }
+  const p = pool[Math.floor(Math.random()*pool.length)];
+  usedPrompts.push(BANK.indexOf(p));
+  return p;
+}
+function alivePlayers(){ return players.filter(p=>p.alive); }
+
+function nextRound(){
+  clearTimers();
+  if(alivePlayers().length<=1 || round>=TOTAL_ROUNDS){ endMatch(); return; }
+  if((mode==="solo"||mode==="pass") && round>0 && !players.some(p=>p.local && p.alive)){ endMatch(); return; }
+  round++;
+  currentPrompt = pickPrompt();
+  answers = {};
+  roundActive = true;
+  if(mode==="online" && isHost) broadcast({type:"round", round, prompt: currentPrompt, players: publicPlayers()});
+  renderRound();
+  if(mode==="pass") startPassTurn();
+  else startTimer(ROUND_TIME);
+  scheduleBots();
+}
+function renderRound(){
+  const cat = CATS[currentPrompt.c];
+  $("roundLabel").textContent = "Round "+round+" of "+TOTAL_ROUNDS;
+  $("catChip").textContent = cat.label; $("catChip").style.background = cat.color;
+  $("promptWord").textContent = currentPrompt.w;
+  $("aliveLabel").textContent = alivePlayers().length+" alive";
+  $("revealOverlay").classList.remove("show");
+  $("handoverOverlay").classList.remove("show");
+  $("submittedNote").textContent = "";
+  const inp=$("answerInput"); inp.value=""; inp.disabled=false;
+  $("submitBtn").disabled=false;
+  const meP = players.find(p=>p.id===myId);
+  if(mode==="online" && meP && !meP.alive){ inp.disabled=true; $("submitBtn").disabled=true; $("submittedNote").textContent="💀 You're eliminated — spectating the rest of the match…"; }
+  $("inputZone").style.display = (mode==="pass") ? "none" : "block";
+  if(mode!=="pass") setTimeout(()=>inp.focus(),80);
+  renderStrip(); renderLB();
+}
+function publicPlayers(){ return players.map(p=>({id:p.id,name:p.name,bot:p.bot,avatar:p.avatar,color:p.color,lives:p.lives,score:p.score,wins:p.wins,alive:p.alive})); }
+function renderStrip(){
+  const st=$("playersStrip"); st.innerHTML="";
+  players.forEach(p=>{
+    const d=document.createElement("div"); d.className="pchip"+(p.id===myId?" me":"")+(!p.alive?" out":"")+((answers[p.id]&&roundActive)?" answered":"");
+    d.innerHTML = '<span class="avatar" style="background:'+p.color+'">'+p.avatar+'</span> '+escapeHtml(p.name)+' <span class="chippts">'+p.score+' pts</span> <span class="hearts">'+(p.alive?"❤️":"💀")+'</span>'+(answers[p.id]&&roundActive?" ✅":"");
+    st.appendChild(d);
+  });
+}
+function renderLB(){
+  const sorted = players.slice().sort((a,b)=> b.score-a.score || b.wins-a.wins);
+  $("leaderboard").innerHTML = sorted.map((p,i)=>'<div class="lbrow'+(p.id===myId?" me":"")+(!p.alive?" out":"")+'"><span class="rank">'+(i+1)+'</span><span class="avatar" style="background:'+p.color+';width:30px;height:30px;font-size:.95rem">'+p.avatar+'</span> '+escapeHtml(p.name)+(p.bot?' 🤖':'')+'<span class="pts">'+p.score+' pts · '+p.wins+' won</span></div>').join("");
+}
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+/* ---------- timer ---------- */
+function startTimer(sec){
+  clearInterval(timerInt); timeLeft=sec; updateTimer(sec);
+  const total=sec, started=Date.now();
+  timerInt=setInterval(()=>{
+    timeLeft = Math.max(0, total - (Date.now()-started)/1000);
+    updateTimer(total);
+    if(timeLeft<=3.05 && timeLeft>0 && Math.abs(timeLeft-Math.round(timeLeft))<0.06) beep(880,.07);
+    if(timeLeft<=0){ clearInterval(timerInt); onTimeUp(); }
+  },100);
+}
+function updateTimer(total){
+  const pct = Math.max(0,(timeLeft/total)*100);
+  $("timerBar").style.width = pct+"%";
+  $("timerBar").className = "timerbar"+(pct<=30?" low":"");
+  $("timerNum").textContent = Math.ceil(timeLeft);
+}
+function clearTimers(){ clearInterval(timerInt); botTimers.forEach(t=>clearTimeout(t)); botTimers=[]; }
+function onTimeUp(){ if(!roundActive) return; if(mode==="pass"){ passTimeout(); } else finishRound(); }
+
+/* ---------- answering ---------- */
+function isValid(word){
+  const n = norm(word); if(!n) return false;
+  const acc = currentPrompt.a.map(norm);
+  if(acc.includes(n)) return true;
+  // plural / simple variants
+  const variants = [n.replace(/s$/,""), n.replace(/es$/,""), n+"s", n.replace(/y$/,"ies")];
+  return variants.some(v=>acc.includes(v));
+}
+function submitMyAnswer(){
+  const inp=$("answerInput"); const w=inp.value.trim(); if(!w) { inp.focus(); return; }
+  if(mode==="online" && !isHost){ guestConn && guestConn.send({type:"answer", word:w}); markSubmitted(w); return; }
+  const pid = (mode==="pass") ? passQueue[0] : myId;
+  recordAnswer(pid, w);
+  if(mode==="pass"){ nextPassTurn(); } else { markSubmitted(w); }
+}
+function markSubmitted(w){ $("submittedNote").textContent = "✅ Locked in: “"+w+"” — waiting for everyone else…"; $("answerInput").disabled=true; $("submitBtn").disabled=true; beep(740,.09); }
+$("submitBtn").onclick = submitMyAnswer;
+$("answerInput").addEventListener("keydown", e=>{ if(e.key==="Enter") submitMyAnswer(); });
+
+function recordAnswer(pid, word){
+  if(!roundActive || answers[pid]) return;
+  const p = players.find(x=>x.id===pid); if(!p || !p.alive) return;
+  answers[pid] = { word: word, timeLeft: timeLeft };
+  renderStrip();
+  feed("✍️ <b>"+escapeHtml(p.name)+"</b> locked in an answer");
+  if(mode!=="pass") checkAllAnswered();
+}
+function checkAllAnswered(){
+  const need = alivePlayers().filter(p=>!p.bot || mode==="online");
+  const humansAndBots = alivePlayers();
+  if(humansAndBots.every(p=>answers[p.id])) finishRound();
+}
+
+/* ---------- bots ---------- */
+function scheduleBots(){
+  if(mode==="online" && !isHost) return;
+  players.filter(p=>p.bot && p.alive).forEach(p=>{
+    const delay = 1200 + Math.random()*(ROUND_TIME*1000-2600);
+    const t=setTimeout(()=>{ if(!roundActive) return; botAnswer(p); }, delay);
+    botTimers.push(t);
+  });
+}
+function botAnswer(p){
+  const skill = difficulty==="easy"?0.68 : difficulty==="hard"?0.93 : 0.82;
+  const roll = Math.random();
+  let word;
+  if(roll < skill){
+    const taken = Object.values(answers).map(a=>norm(a.word));
+    const fresh = currentPrompt.a.filter(w=>!taken.includes(norm(w)));
+    if(fresh.length && Math.random()>0.12) word = fresh[Math.floor(Math.random()*fresh.length)];
+    else word = currentPrompt.a[Math.floor(Math.random()*currentPrompt.a.length)]; // may clash!
+  } else if(roll < skill+0.14){
+    word = INVALID_POOL[Math.floor(Math.random()*INVALID_POOL.length)].split(" ")[0];
+  } else {
+    return; // bot freezes — timeout
+  }
+  // simulate its own clock reading
+  const saved = timeLeft; timeLeft = Math.max(1,(ROUND_TIME*1000 - (1200+Math.random()*8000))/1000);
+  recordAnswer(p.id, word); timeLeft = saved;
+}
+
+/* ---------- pass & play turns ---------- */
+function startPassTurn(){
+  passQueue = alivePlayers().filter(p=>p.local).map(p=>p.id);
+  nextPassTurn(true);
+}
+function nextPassTurn(first){
+  if(!roundActive) return;
+  if(!passQueue.length){ finishRound(); return; }
+  const pid = passQueue[0];
+  const p = players.find(x=>x.id===pid);
+  $("handoverTitle").textContent = "Pass to "+p.name+" "+p.avatar;
+  $("handoverOverlay").classList.add("show");
+  $("inputZone").style.display="none";
+  clearInterval(timerInt); updateTimer(ROUND_TIME); timeLeft=ROUND_TIME;
+}
+$("handoverBtn").onclick = ()=>{
+  $("handoverOverlay").classList.remove("show");
+  $("inputZone").style.display="block";
+  const inp=$("answerInput"); inp.value=""; inp.disabled=false; $("submitBtn").disabled=false; $("submittedNote").textContent="";
+  setTimeout(()=>inp.focus(),60);
+  startTimer(10);
+};
+function passTimeout(){
+  if(!passQueue.length){ finishRound(); return; }
+  const pid = passQueue.shift();
+  feed("⏰ <b>"+escapeHtml((players.find(p=>p.id===pid)||{}).name||"")+"</b> ran out of time");
+  nextPassTurn();
+}
+// In pass mode, recordAnswer is called with queue head; shift after submit:
+const _record = recordAnswer;
+recordAnswer = function(pid, word){ _record(pid, word); if(mode==="pass"){ passQueue.shift(); } };
+
+/* ---------- round resolution ---------- */
+function finishRound(){
+  if(!roundActive) return;
+  roundActive=false; clearTimers();
+  const counts={};
+  Object.entries(answers).forEach(([pid,a])=>{ if(isValid(a.word)){ const n=norm(a.word); counts[n]=(counts[n]||0)+1; } });
+  const results = alivePlayers().map(p=>{
+    const a = answers[p.id];
+    if(!a) return {p, word:"—", ok:false, why:"TIME OUT", cls:"time"};
+    if(!isValid(a.word)) return {p, word:a.word, ok:false, why:"NOT RELATED", cls:"bad"};
+    if(counts[norm(a.word)]>1) return {p, word:a.word, ok:false, why:"CLASH! DUPLICATE", cls:"dup"};
+    const bonus = Math.round((a.timeLeft/ROUND_TIME)*50);
+    return {p, word:a.word, ok:true, why:"+"+(100+bonus), cls:"ok", gained:100+bonus};
+  });
+  // include already-eliminated players as skipped (not shown)
+  results.forEach(r=>{
+    if(r.ok){ r.p.score += r.gained; r.p.wins++; }
+    else { r.p.lives--; if(r.p.lives<=0) r.p.alive=false; }
+  });
+  lastResults = results;
+  if(mode==="online" && isHost) broadcast({type:"reveal", results: results.map(serializeResult), players: publicPlayers()});
+  showReveal(results);
+}
+function serializeResult(r){ return {pid:r.p.id, word:r.word, ok:r.ok, why:r.why, cls:r.cls, gained:r.gained||0}; }
+function showReveal(results){
+  renderStrip(); renderLB();
+  $("inputZone").style.display="none";
+  $("revealTitle").textContent = "Round "+round+" — the word was "+currentPrompt.w;
+  $("revealList").innerHTML = results.map(r=>'<div class="rrow '+(r.ok?"ok":"fail")+'"><span class="avatar" style="background:'+r.p.color+';width:32px;height:32px;font-size:1rem">'+r.p.avatar+'</span> <span>'+escapeHtml(r.p.name)+'</span> <span class="word">“'+escapeHtml(r.word)+'”</span> <span class="why '+r.cls+'">'+r.why+'</span></div>').join("");
+  const anyOut = results.some(r=>!r.ok && !r.p.alive);
+  results.forEach(r=>{ if(!r.ok) feed("💔 <b>"+escapeHtml(r.p.name)+"</b> — "+r.why.toLowerCase()+" (“"+escapeHtml(r.word)+"”)"); });
+  if(anyOut) beep(220,.25,"sawtooth"); else beep(990,.12);
+  const alive = alivePlayers();
+  $("revealNext").textContent = alive.length<=1 ? "🏁 One player left standing!" : (round>=TOTAL_ROUNDS ? "🏁 Final round done!" : "Next round starting…");
+  $("revealOverlay").classList.add("show");
+  if(!(mode==="online" && !isHost)){
+    botTimers.push(setTimeout(()=>{ $("revealOverlay").classList.remove("show"); nextRound(); }, 4200));
+  }
+}
+
+/* ---------- match end ---------- */
+function endMatch(){
+  clearTimers(); roundActive=false;
+  if(mode==="online" && isHost) broadcast({type:"gameover", players: publicPlayers()});
+  renderPodium(players);
+}
+function renderPodium(list){
+  const sorted = list.slice().sort((a,b)=> (b.alive-a.alive) || b.wins-a.wins || b.score-a.score);
+  const winner = sorted[0];
+  show("screen-podium");
+  $("winnerLine").textContent = winner.avatar+" "+winner.name+" wins!";
+  const soleSurvivor = sorted.filter(p=>p.alive).length===1 && winner.alive;
+  $("winnerSub").textContent = (soleSurvivor ? "Last player standing! " : "")+(winner.wins===1?"1 round":winner.wins+" rounds")+" won · "+winner.score+" pts"+(winner.id===myId ? " — that's you, word wizard! 👑" : (winner.bot ? " — the bot takes the crown this time. Rematch?" : ""));
+  const order=[sorted[1],sorted[0],sorted[2]].filter(Boolean);
+  const cls = p=> p===sorted[0]?"first": p===sorted[1]?"second":"third";
+  const medal = p=> p===sorted[0]?"👑": p===sorted[1]?"🥈":"🥉";
+  $("podium").innerHTML = order.map(p=>'<div class="pod '+cls(p)+'"><span class="crown">'+medal(p)+'</span><span class="avatar" style="background:'+p.color+'">'+p.avatar+'</span><div class="pname">'+escapeHtml(p.name)+'</div><div class="ppts">'+p.score+' pts · '+(p.wins===1?"1 round":p.wins+" rounds")+'</div><div class="block">'+(p===sorted[0]?"1":p===sorted[1]?"2":"3")+'</div></div>').join("");
+  $("finalTable").innerHTML = sorted.map((p,i)=>'<div class="lbrow'+(p.id===myId?" me":"")+(!p.alive?" out":"")+'"><span class="rank">'+(i+1)+'</span><span class="avatar" style="background:'+p.color+';width:32px;height:32px;font-size:1rem">'+p.avatar+'</span> '+escapeHtml(p.name)+(p.bot?' 🤖':'')+(p.alive?'':' · eliminated')+'<span class="pts">'+p.score+' pts</span></div>').join("");
+  $("rematchStatus").textContent="";
+  beep(523,.12); setTimeout(()=>beep(659,.12),140); setTimeout(()=>beep(784,.2),280);
+  confettiBurst();
+}
+function confettiBurst(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const emojis=["🎉","⭐","🎊","✨"];
+  for(let i=0;i<14;i++){ const s=document.createElement("span"); s.className="floatemote"; s.textContent=emojis[i%4]; s.style.left=(5+Math.random()*90)+"%"; s.style.top="30%"; s.style.position="fixed"; document.body.appendChild(s); setTimeout(()=>s.remove(),1700); }
+}
+$("podiumHome").onclick = ()=>{ cleanupOnline(); show("screen-home"); };
+$("rematchBtn").onclick = ()=>{
+  if(mode==="online"){
+    if(isHost){ startOnlineMatch(); }
+    else { guestConn && guestConn.send({type:"rematch"}); $("rematchStatus").textContent="Rematch requested — waiting for the host…"; }
+    return;
+  }
+  startMatch();
+};
+
+/* ---------- emotes ---------- */
+EMOTES.forEach(e=>{
+  const b=document.createElement("button"); b.textContent=e; b.setAttribute("aria-label","Send emote "+e);
+  b.onclick=()=>{
+    floatEmote(e, myName);
+    if(mode==="online"){ const msg={type:"emote", emote:e, name:myName}; if(isHost) broadcast(msg); else guestConn && guestConn.send(msg); }
+  };
+  $("emoteBar").appendChild(b);
+});
+$("quitBtn").onclick = ()=>{ clearTimers(); cleanupOnline(); show("screen-home"); };
+
+/* ================= ONLINE (PeerJS) ================= */
+function broadcast(msg){ Object.values(hostConn).forEach(c=>{ try{ c.open && c.send(msg); }catch(e){} }); }
+function cleanupOnline(){
+  try{ peer && peer.destroy(); }catch(e){}
+  peer=null; hostConn={}; guestConn=null; isHost=false; roomCode=""; onlinePlayers=[];
+  $("lobbyPanel").style.display="none";
+}
+function newRoomCode(){ const L="ABCDEFGHJKMNPQRSTUVWXYZ"; let s=""; for(let i=0;i<6;i++) s+=L[Math.floor(Math.random()*L.length)]; return s; }
+function setStatus(id,msg,err){ const el=$(id); el.textContent=msg||""; el.className="status"+(err?" err":""); }
+
+$("tabCreate").onclick=()=>{ $("tabCreate").classList.add("sel"); $("tabJoin").classList.remove("sel"); $("createBox").style.display="block"; $("joinBox").style.display="none"; };
+$("tabJoin").onclick=()=>{ $("tabJoin").classList.add("sel"); $("tabCreate").classList.remove("sel"); $("joinBox").style.display="block"; $("createBox").style.display="none"; };
+
+$("createRoom").onclick = ()=>{
+  ensureName();
+  if(typeof Peer==="undefined"){ setStatus("onlineStatus","Online play needs an internet connection (PeerJS failed to load). Try Solo or Pass & Play.", true); return; }
+  cleanupOnline(); isHost=true; roomCode=newRoomCode();
+  setStatus("onlineStatus","Creating room…");
+  peer = new Peer(PEER_PREFIX+roomCode.toLowerCase());
+  peer.on("open", ()=>{
+    onlinePlayers=[{peerId:"host", name:myName}];
+    setStatus("onlineStatus","");
+    showLobby();
+  });
+  peer.on("connection", conn=>{
+    conn.on("open", ()=>{
+      hostConn[conn.peer]=conn;
+      conn.on("data", msg=> hostOnData(conn.peer, msg));
+      conn.on("close", ()=>{ delete hostConn[conn.peer]; const pl=onlinePlayers.find(p=>p.peerId===conn.peer); if(pl){ feed("👋 <b>"+escapeHtml(pl.name)+"</b> left the room"); onlinePlayers=onlinePlayers.filter(p=>p.peerId!==conn.peer); syncLobby(); } });
+    });
+  });
+  peer.on("error", err=>{ setStatus("onlineStatus","Connection error ("+err.type+"). Please try again.", true); });
+};
+function hostOnData(peerId, msg){
+  if(!msg) return;
+  if(msg.type==="join"){
+    if(onlinePlayers.length>=roomSize){ try{ hostConn[peerId].send({type:"full"}); }catch(e){} return; }
+    onlinePlayers = onlinePlayers.filter(p=>p.peerId!==peerId);
+    onlinePlayers.push({peerId, name:(msg.name||"Guest").slice(0,16)});
+    syncLobby();
+    feed("👋 <b>"+escapeHtml(msg.name||"Guest")+"</b> joined the room");
+  }
+  if(msg.type==="answer"){
+    const p = players.find(x=>x.peerId===peerId); if(p) recordAnswer(p.id, msg.word);
+  }
+  if(msg.type==="emote"){ broadcast({type:"emote", emote:msg.emote, name:msg.name}); floatEmote(msg.emote, msg.name); }
+  if(msg.type==="rematch"){ startOnlineMatch(); }
+}
+function syncLobby(){
+  renderLobby();
+  broadcast({type:"lobby", players: onlinePlayers, size: roomSize, code: roomCode});
+}
+function renderLobby(){
+  $("lobbyPanel").style.display="block";
+  $("lobbyCode").textContent="#"+roomCode; $("lobbyCodeBig").textContent=roomCode;
+  $("lobbyList").innerHTML = onlinePlayers.map((p,i)=>'<div class="lrow"><span class="avatar" style="background:'+COLORS[i%COLORS.length]+';width:32px;height:32px;font-size:1rem">'+AVATARS[i%AVATARS.length]+'</span> '+escapeHtml(p.name)+'<span class="tag '+(i===0?"host":"")+'">'+(i===0?"HOST":"PLAYER")+'</span></div>').join("")
+    + Array.from({length: Math.max(0, roomSize-onlinePlayers.length)}, ()=>'<div class="lrow" style="opacity:.55"><span class="avatar" style="background:#8A86A8;width:32px;height:32px;font-size:1rem">🤖</span> Bot (fills at start)<span class="tag bot">BOT</span></div>').join("");
+  $("startOnline").style.display = isHost ? "block" : "none";
+  $("lobbyStatus").textContent = isHost ? (onlinePlayers.length<2 ? "You can start solo-with-bots now, or wait for friends." : "Ready when you are!") : "Waiting for the host to start…";
+}
+function showLobby(){ show("screen-online"); renderLobby(); }
+
+$("joinRoom").onclick = ()=> doJoin(($("joinCode").value||"").trim().toUpperCase(), "onlineStatus");
+function doJoin(code, statusId){
+  ensureName();
+  if(!/^[A-Z]{6}$/.test(code)){ setStatus(statusId,"Enter the 6-letter room code.", true); return; }
+  if(typeof Peer==="undefined"){ setStatus(statusId,"Online play needs an internet connection (PeerJS failed to load).", true); return; }
+  cleanupOnline(); isHost=false; roomCode=code;
+  setStatus(statusId,"Connecting…");
+  peer = new Peer();
+  peer.on("open", ()=>{
+    guestConn = peer.connect(PEER_PREFIX+code.toLowerCase(), {reliable:true});
+    guestConn.on("open", ()=>{ guestConn.send({type:"join", name:myName}); setStatus(statusId,""); showLobby(); });
+    guestConn.on("data", guestOnData);
+    guestConn.on("close", ()=> setStatus("lobbyStatus","Disconnected from host.", true));
+  });
+  peer.on("error", err=>{ setStatus(statusId, err.type==="peer-unavailable" ? "Room not found — check the code and try again." : "Connection error ("+err.type+").", true); });
+}
+function guestOnData(msg){
+  if(!msg) return;
+  if(msg.type==="full"){ setStatus("lobbyStatus","That room is full.", true); return; }
+  if(msg.type==="lobby"){ onlinePlayers = msg.players; roomSize = msg.size; roomCode = msg.code; renderLobby(); return; }
+  if(msg.type==="start"){
+    players = msg.players.map((p,i)=>{ const pl = mkPlayer(p.id, p.name, p.bot, p.peerId===peer.id || (p.peerId==="host"&&false)); pl.peerId=p.peerId; pl.avatar=p.avatar; pl.color=p.color; if(p.peerId==="self") {} return pl; });
+    // figure out my id: host marks guest entries with their peerId
+    const mine = players.find(p=>p.peerId===peer.id); if(mine){ myId = mine.id; players.forEach(p=> p.local = (p.id===myId)); }
+    round=0; usedPrompts=[]; $("feed").innerHTML=""; show("screen-game"); feed("🎮 <b>Online game started!</b>");
+    return;
+  }
+  if(msg.type==="round"){ round=msg.round; currentPrompt=msg.prompt; syncPlayers(msg.players); answers={}; roundActive=true; renderRound(); startTimer(ROUND_TIME); return; }
+  if(msg.type==="reveal"){ syncPlayers(msg.players); roundActive=false; clearInterval(timerInt); const results = msg.results.map(r=>{ const p=players.find(x=>x.id===r.pid); return {p, word:r.word, ok:r.ok, why:r.why, cls:r.cls, gained:r.gained}; }).filter(r=>r.p); showReveal(results); return; }
+  if(msg.type==="gameover"){ syncPlayers(msg.players); renderPodium(players); return; }
+  if(msg.type==="emote"){ floatEmote(msg.emote, msg.name); return; }
+}
+function syncPlayers(pub){ pub.forEach(pp=>{ const p=players.find(x=>x.id===pp.id); if(p){ Object.assign(p, pp); } }); renderStrip(); renderLB(); }
+
+$("startOnline").onclick = ()=> startOnlineMatch();
+function startOnlineMatch(){
+  if(!isHost) return;
+  players = onlinePlayers.map((p,i)=>{ const pl = mkPlayer(p.peerId==="host" ? "me" : "g"+i, p.name, false, p.peerId==="host"); pl.peerId = p.peerId; return pl; });
+  myId = "me";
+  const usedNames = players.map(p=>p.name);
+  let bi=0;
+  while(players.length<roomSize){ const n=randName(usedNames); usedNames.push(n); const b=mkPlayer("bot"+(bi++), n, true, false); b.peerId="bot"; players.push(b); }
+  if(players.length<2){ const n=randName(usedNames); const b=mkPlayer("botX", n, true, false); b.peerId="bot"; players.push(b); }
+  broadcast({type:"start", players: players.map(p=>({id:p.id, name:p.name, bot:p.bot, peerId:p.peerId, avatar:p.avatar, color:p.color}))});
+  startMatch();
+}
+$("copyCode").onclick = ()=> copyText(roomCode, "Code copied!");
+function copyText(t, okMsg){
+  const done=()=> setStatus("lobbyStatus", okMsg);
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(()=> fallbackCopy(t, done)); }
+  else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ setStatus("lobbyStatus","Copy this: "+t); } ta.remove(); }
+$("leaveRoom").onclick = ()=>{ cleanupOnline(); show("screen-home"); };
+
+/* ---------- invite link landing ---------- */
+(function(){
+  const params = new URLSearchParams(location.search);
+  const code = (params.get("room")||"").toUpperCase();
+  if(/^[A-Z]{6}$/.test(code)){
+    $("inviteCode").textContent = code;
+    $("inviteName").value = myName;
+    $("shuffleInvite").onclick = ()=>{ $("inviteName").value = randName(); };
+    show("screen-invite");
+    $("joinInvite").onclick = ()=>{
+      myName = ($("inviteName").value||"").trim() || randName(); $("myName").value = myName;
+      doJoin(code, "inviteStatus");
+    };
+  }
+})();
+</script>
+</body>
+</html>

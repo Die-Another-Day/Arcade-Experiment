@@ -29,7 +29,7 @@ export default function ReflexRushPage() {
   }, [])
 
   const start = () => {
-    recordPlay('reflex-rush')
+    recordPlay('reflex-test')
     setPhase('waiting')
     setLast(null)
     const delay = 1500 + Math.random() * 2500

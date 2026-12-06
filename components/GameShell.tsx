@@ -117,6 +117,13 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
   const [isFull, setIsFull] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const [shared, setShared] = useState(false)
+  // v2.7 fullscreen shell: the header floats over the game instead of
+  // shrinking it, and hides itself during play so the game owns the
+  // whole viewport. Re-show via the floating "⋯" pill or any pointer
+  // activity near the top of the frame.
+  const [headerVisible, setHeaderVisible] = useState(true)
+  const hideTimer = useRef<number | null>(null)
+  const triedAutoFs = useRef(false)
   // ?tutorial=1 (from the game's store page): show the how-to-play
   // guide over the game first. Read client-side: the play page is
   // statically exported, so the server never sees the query string.
@@ -185,9 +192,44 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
   }, [theme, frameKey, loaded])
 
   useEffect(() => {
-    const onChange = () => setIsFull(!!document.fullscreenElement)
+    const onChange = () => {
+      setIsFull(!!document.fullscreenElement)
+      // Leaving fullscreen (or entering it) is a good moment to show
+      // the header again so the player can find the controls.
+      setHeaderVisible(true)
+    }
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
+  // v2.7: auto-hide the floating header after 4s of no pointer
+  // activity over the shell chrome. Pointer events over the game
+  // itself land in the iframe document, so the timer only tracks the
+  // shell area — the floating "⋯" pill always brings the header back.
+  useEffect(() => {
+    const arm = () => {
+      if (hideTimer.current) window.clearTimeout(hideTimer.current)
+      hideTimer.current = window.setTimeout(() => setHeaderVisible(false), 4000)
+    }
+    arm()
+    const wrap = wrapRef.current
+    wrap?.addEventListener('pointermove', arm)
+    wrap?.addEventListener('pointerdown', arm)
+    return () => {
+      if (hideTimer.current) window.clearTimeout(hideTimer.current)
+      wrap?.removeEventListener('pointermove', arm)
+      wrap?.removeEventListener('pointerdown', arm)
+    }
+  }, [])
+
+  // v2.7: first tap on the shell chrome tries true browser fullscreen.
+  // The tap is a valid user gesture; a denial is swallowed so the game
+  // never breaks. (Taps inside the game hit the iframe document, not
+  // this wrapper — the prominent fullscreen button covers those.)
+  const tryAutoFullscreen = useCallback(() => {
+    if (triedAutoFs.current || document.fullscreenElement) return
+    triedAutoFs.current = true
+    wrapRef.current?.requestFullscreen().catch(() => {})
   }, [])
 
   const cycleTheme = useCallback(() => {
@@ -255,11 +297,18 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
     : undefined
 
   return (
-    <div ref={wrapRef} className="flex flex-col w-full h-screen overflow-hidden" style={{ ...unoShellVars, ...terraShellVars, background: 'var(--bg)', color: 'var(--text)' }}>
+    <div
+      ref={wrapRef}
+      onPointerDown={tryAutoFullscreen}
+      className="relative w-full h-[100dvh] overflow-hidden"
+      style={{ ...unoShellVars, ...terraShellVars, background: 'var(--bg)', color: 'var(--text)' }}
+    >
       <CustomCursor />
+      {/* v2.7: slim floating overlay header — the game underneath is
+          the full viewport (100dvh), never a box below a header bar. */}
       <header
-        className="flex items-center gap-3 px-4 py-3 shrink-0"
-        style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
+        className={`absolute top-0 inset-x-0 z-30 flex items-center gap-3 px-4 py-3 transition-all duration-300 ${headerVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'}`}
+        style={{ background: 'color-mix(in srgb, var(--panel) 88%, transparent)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
       >
         <a href="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-widest" style={{ color: 'var(--muted)' }}>
           <ArrowLeft className="w-4 h-4" /> ARCADE
@@ -312,16 +361,41 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
         </button>
         <button
           onClick={toggleFullscreen}
-          title="Fullscreen"
-          className="p-2 rounded-lg"
-          style={{ border: '1px solid var(--border)', color: 'var(--muted)' }}
+          title={isFull ? 'Exit fullscreen' : 'Fullscreen — play edge to edge'}
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold tracking-widest transition-transform hover:scale-105"
+          style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
         >
-          {isFull ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+          {isFull ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />} <span className="hidden sm:inline">FULLSCREEN</span>
         </button>
       </header>
 
+      {/* v2.7: when the header auto-hides, this slim pill is the way
+          back — and the fullscreen button is always one tap away. */}
+      {!headerVisible && (
+        <button
+          onClick={() => setHeaderVisible(true)}
+          title="Show menu"
+          aria-label="Show menu"
+          className="absolute top-2 right-2 z-30 px-3 py-1.5 rounded-full text-sm font-bold leading-none"
+          style={{ background: 'color-mix(in srgb, var(--panel) 88%, transparent)', color: 'var(--muted)', border: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
+        >
+          ⋯
+        </button>
+      )}
+      {!isFull && (
+        <button
+          onClick={toggleFullscreen}
+          title="Fullscreen — play edge to edge"
+          aria-label="Fullscreen"
+          className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold tracking-widest shadow-lg transition-transform hover:scale-105"
+          style={{ background: 'var(--accent)', color: 'var(--on-accent)', fontFamily: 'var(--font-orbitron)' }}
+        >
+          <Maximize className="w-4 h-4" /> FULLSCREEN
+        </button>
+      )}
+
       {drawer && (
-        <div className="shrink-0 max-h-[45vh] overflow-y-auto px-4 py-4" style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
+        <div className="absolute top-0 inset-x-0 z-40 max-h-[45vh] overflow-y-auto px-4 py-4" style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
           <div className="max-w-3xl mx-auto grid md:grid-cols-2 gap-6">
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -398,7 +472,9 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
         </div>
       )}
 
-      <div className="relative flex-1 min-h-0" style={{ background: '#000' }}>
+      {/* v2.7: the game owns the whole viewport — absolute inset-0,
+          no header bar above it taking layout space. */}
+      <div className="absolute inset-0" style={{ background: '#000' }}>
         {!loaded && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3" style={{ background: 'var(--bg)', color: 'var(--muted)' }}>
             <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--accent)' }} />

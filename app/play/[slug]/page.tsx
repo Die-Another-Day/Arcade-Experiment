@@ -49,6 +49,7 @@ const STATIC_GAMES: Record<string, { title: string; src: string }> = {
   'terra-claim': { title: 'TERRA CLAIM', src: '/terra-claim/' },
   'ludo': { title: 'LUDO', src: '/ludo/' },
   'snake-and-ladders': { title: 'SNAKE AND LADDERS', src: '/snake-and-ladders/' },
+  'draw-guess': { title: 'DRAW & GUESS', src: '/draw-guess/' },
 }
 
 export function generateStaticParams() {

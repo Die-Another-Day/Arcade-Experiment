@@ -2,6 +2,7 @@
 
 import Navigation from '@/components/Navigation'
 import HeroSection from '@/components/HeroSection'
+import MultiplayerSpotlight from '@/components/MultiplayerSpotlight'
 import FeaturedGame from '@/components/FeaturedGame'
 import GameGrid from '@/components/GameGrid'
 import Cabinet from '@/components/Cabinet'
@@ -30,6 +31,7 @@ export default function HomePage() {
           <Navigation />
           <div className="relative z-10">
             <HeroSection />
+            <MultiplayerSpotlight />
             <FeaturedGame />
             <GameGrid />
             <Cabinet />

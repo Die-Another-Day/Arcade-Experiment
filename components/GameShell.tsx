@@ -124,6 +124,41 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
   const [headerVisible, setHeaderVisible] = useState(true)
   const hideTimer = useRef<number | null>(null)
   const triedAutoFs = useRef(false)
+  // v2.7.1 shell fixes (live-check findings): the floating header used
+  // to sit ON TOP of the game's top edge, clipping the game's own
+  // title/HUD. The game container is now pushed below the header by
+  // exactly the header's measured height while it is visible, and
+  // returns to true edge-to-edge (top 0) when it auto-hides.
+  const headerRef = useRef<HTMLElement | null>(null)
+  const [headerH, setHeaderH] = useState(56)
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const measure = () => setHeaderH(el.offsetHeight || 56)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // The floating "⋯ MENU" pill and floating fullscreen button are
+  // viewport-anchored (fixed) so no wrapper geometry can ever push
+  // them off-screen — but they must not stick around over the SEO
+  // section below the game when the player scrolls down, so they only
+  // render while the shell is in view.
+  const [shellInView, setShellInView] = useState(true)
+  useEffect(() => {
+    const onScroll = () => {
+      const r = wrapRef.current?.getBoundingClientRect()
+      setShellInView(!r || (r.bottom > 0 && r.top < window.innerHeight))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
   // ?tutorial=1 (from the game's store page): show the how-to-play
   // guide over the game first. Read client-side: the play page is
   // statically exported, so the server never sees the query string.
@@ -307,6 +342,7 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
       {/* v2.7: slim floating overlay header — the game underneath is
           the full viewport (100dvh), never a box below a header bar. */}
       <header
+        ref={headerRef}
         className={`absolute top-0 inset-x-0 z-30 flex items-center gap-3 px-4 py-3 transition-all duration-300 ${headerVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'}`}
         style={{ background: 'color-mix(in srgb, var(--panel) 88%, transparent)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
       >
@@ -369,26 +405,31 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
         </button>
       </header>
 
-      {/* v2.7: when the header auto-hides, this slim pill is the way
-          back — and the fullscreen button is always one tap away. */}
-      {!headerVisible && (
+      {/* v2.7.1: when the header auto-hides, this pill is the way back.
+          Viewport-anchored (fixed) and clearly labelled, so it can never
+          be pushed off-screen or blend into the game's own top-right
+          controls — the live check read the old tiny "⋯" pill as a
+          clipped sliver next to the game's Quit button. Hidden once the
+          player scrolls past the game, so it never floats over the SEO
+          text below. */}
+      {!headerVisible && shellInView && (
         <button
           onClick={() => setHeaderVisible(true)}
           title="Show menu"
           aria-label="Show menu"
-          className="absolute top-2 right-2 z-30 px-3 py-1.5 rounded-full text-sm font-bold leading-none"
-          style={{ background: 'color-mix(in srgb, var(--panel) 88%, transparent)', color: 'var(--muted)', border: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
+          className="fixed z-50 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold tracking-widest shadow-lg"
+          style={{ top: 'max(8px, env(safe-area-inset-top))', right: 'max(8px, env(safe-area-inset-right))', background: 'color-mix(in srgb, var(--panel) 94%, transparent)', color: 'var(--muted)', border: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
         >
-          ⋯
+          ⋯ MENU
         </button>
       )}
-      {!isFull && (
+      {!isFull && shellInView && (
         <button
           onClick={toggleFullscreen}
           title="Fullscreen — play edge to edge"
           aria-label="Fullscreen"
-          className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold tracking-widest shadow-lg transition-transform hover:scale-105"
-          style={{ background: 'var(--accent)', color: 'var(--on-accent)', fontFamily: 'var(--font-orbitron)' }}
+          className="fixed z-50 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold tracking-widest shadow-lg transition-transform hover:scale-105"
+          style={{ bottom: 'max(12px, env(safe-area-inset-bottom))', right: 'max(12px, env(safe-area-inset-right))', background: 'var(--accent)', color: 'var(--on-accent)', fontFamily: 'var(--font-orbitron)' }}
         >
           <Maximize className="w-4 h-4" /> FULLSCREEN
         </button>
@@ -472,9 +513,12 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
         </div>
       )}
 
-      {/* v2.7: the game owns the whole viewport — absolute inset-0,
-          no header bar above it taking layout space. */}
-      <div className="absolute inset-0" style={{ background: '#000' }}>
+      {/* v2.7.1: the game owns the whole viewport MINUS the header while
+          the header is visible (top = measured header height, so the
+          header never clips the game's own title/HUD), and returns to
+          true edge-to-edge (top 0) the moment the header auto-hides.
+          The 300ms top transition matches the header's slide. */}
+      <div className="absolute inset-x-0 bottom-0 transition-[top] duration-300 ease-in-out" style={{ top: headerVisible ? headerH : 0, background: '#000' }}>
         {!loaded && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3" style={{ background: 'var(--bg)', color: 'var(--muted)' }}>
             <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--accent)' }} />

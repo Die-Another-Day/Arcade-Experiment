@@ -3,50 +3,44 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>Sea Battle — Arqadex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Orbitron:wght@500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg:#e9f1f2;
-  --surface:#ffffff; --surface2:#f2f7f7;
-  --ink:#0b2436; --muted:#57707f; --line:#cfdee2;
-  --navy:#0b3556; --sea:#0e7c86; --sea-dark:#0a5c64;
-  --accent:#f59e0b; --danger:#d93636; --good:#1d9e6c;
+  color-scheme:light;
+  /* Arqadex daylight chrome — paper background, white panels, ink text,
+     scarlet accent. Grid, water and ship colours below are gameplay and
+     are intentionally unchanged. */
+  --bg:#fafaf8;
+  --surface:#ffffff; --surface2:#f4f4f0;
+  --ink:#111113; --muted:#5f5f66; --line:#e3e3dd;
+  --navy:#111113; --sea:#e10600; --sea-dark:#b00500;
+  --accent:#e10600; --danger:#d93636; --good:#1d9e6c;
   --cell:#d7e8ec; --cell-hover:#bcd9de; --cell-line:#b9d2d8;
   --water:#cfe6ec;
   --ship-carrier:#0e7c86; --ship-battleship:#2f6690; --ship-cruiser:#bc6c25;
   --ship-submarine:#5c7a3a; --ship-destroyer:#c75146;
-  --shadow:0 10px 30px rgba(11,53,86,.12);
+  --shadow:0 10px 30px rgba(17,17,19,.10);
   --radius:14px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#06141f; --surface:#0b2233; --surface2:#0e2a3f;
-    --ink:#e8f2f5; --muted:#93aeba; --line:#1d3d52;
-    --navy:#0e2a3f; --sea:#17a2b0; --sea-dark:#2bb3c0;
-    --cell:#10344a; --cell-hover:#17455f; --cell-line:#1d435c;
-    --water:#0d2c40;
-    --shadow:0 10px 30px rgba(0,0,0,.45);
-  }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
   font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   background:
-    radial-gradient(1100px 500px at 85% -10%, rgba(14,124,134,.16), transparent 60%),
-    radial-gradient(900px 480px at -10% 110%, rgba(245,158,11,.10), transparent 55%),
+    radial-gradient(1100px 500px at 85% -10%, rgba(225,6,0,.05), transparent 60%),
+    radial-gradient(900px 480px at -10% 110%, rgba(17,17,19,.045), transparent 55%),
     var(--bg);
   color:var(--ink); min-height:100vh;
 }
 button,[role="button"],select,input{min-height:2.25rem}
-button{font-family:inherit;cursor:pointer}
-h1,h2,h3,.display{font-family:"Archivo","Manrope",sans-serif}
+button{font-family:"Orbitron","Manrope",sans-serif;cursor:pointer;letter-spacing:.02em}
+h1,h2,h3,.display{font-family:"Syne","Manrope",sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 48px}
 
 /* Top bar */
@@ -54,8 +48,8 @@ h1,h2,h3,.display{font-family:"Archivo","Manrope",sans-serif}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-mark{width:40px;height:40px;border-radius:11px;background:var(--navy);display:grid;place-items:center;flex:none}
 .brand-mark svg{width:24px;height:24px}
-.brand-name{font-family:"Archivo";font-weight:900;font-size:1.25rem;letter-spacing:.04em;line-height:1}
-.brand-sub{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.brand-name{font-family:"Syne";font-weight:800;font-size:1.25rem;letter-spacing:.04em;line-height:1}
+.brand-sub{font-family:"Orbitron";font-size:.68rem;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-top:3px}
 .topbar-spacer{flex:1}
 .icon-btn{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.05rem;display:grid;place-items:center}
 .icon-btn:active{transform:scale(.96)}
@@ -81,7 +75,7 @@ h1,h2,h3,.display{font-family:"Archivo","Manrope",sans-serif}
 .howto h3{margin:0 0 8px;font-size:.95rem}
 .howto ol{margin:0;padding-left:20px;color:var(--muted);font-weight:600;line-height:1.65;font-size:.92rem}
 
-label.field-label{display:block;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+label.field-label{display:block;font-family:"Orbitron";font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .name-row{display:flex;gap:8px}
 .name-row input{flex:1;min-width:0}
 input[type="text"]{
@@ -96,8 +90,8 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
   background:var(--surface2);border:2px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--ink);
 }
 .mode-btn .m-ico{font-size:1.35rem;line-height:1.2}
-.mode-btn .m-title{font-family:"Archivo";font-weight:800;font-size:1rem}
-.mode-btn .m-desc{color:var(--muted);font-weight:600;font-size:.86rem;line-height:1.45;margin-top:2px}
+.mode-btn .m-title{font-family:"Orbitron";font-weight:700;font-size:.98rem}
+.mode-btn .m-desc{font-family:"Manrope";color:var(--muted);font-weight:600;font-size:.86rem;line-height:1.45;margin-top:2px}
 .mode-btn.selected{border-color:var(--sea);background:color-mix(in srgb, var(--sea) 9%, var(--surface))}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{
@@ -112,17 +106,17 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
 .btn-primary{background:var(--sea);color:#fff;width:100%}
 .btn-primary:hover{background:var(--sea-dark)}
 .btn-primary:disabled{opacity:.45;cursor:not-allowed}
-.btn-amber{background:var(--accent);color:#231600;width:100%}
+.btn-amber{background:var(--accent);color:#fff;width:100%}
 .btn-ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
 .btn-small{min-height:40px;padding:8px 13px;font-size:.88rem;border-radius:10px;width:auto}
 .status-line{font-weight:700;font-size:.9rem;color:var(--muted);min-height:1.3em;margin-top:8px}
 .status-line.ok{color:var(--good)} .status-line.err{color:var(--danger)}
 .room-code-big{
-  font-family:"Archivo";font-weight:900;font-size:2rem;letter-spacing:.35em;text-align:center;
+  font-family:"Orbitron";font-weight:800;font-size:2rem;letter-spacing:.35em;text-align:center;
   background:var(--surface2);border:2px dashed var(--sea);border-radius:12px;padding:10px 6px 10px 16px;margin:10px 0;
 }
 .join-row{display:flex;gap:8px}
-.join-row input{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-family:"Archivo";font-weight:800}
+.join-row input{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-family:"Orbitron";font-weight:700}
 .invite-banner{
   background:color-mix(in srgb, var(--accent) 16%, var(--surface));border:1.5px solid var(--accent);
   border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px;
@@ -134,8 +128,8 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
 .board-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .board-head h2{margin:0;font-size:1.15rem;font-weight:800}
 .board-head .who{color:var(--muted);font-weight:700;font-size:.88rem}
-.turn-pill{margin-left:auto;font-weight:800;font-size:.8rem;padding:5px 11px;border-radius:999px;background:var(--surface2);border:1.5px solid var(--line)}
-.turn-pill.live{background:var(--accent);border-color:var(--accent);color:#231600}
+.turn-pill{margin-left:auto;font-family:"Orbitron";font-weight:700;font-size:.74rem;padding:5px 11px;border-radius:999px;background:var(--surface2);border:1.5px solid var(--line)}
+.turn-pill.live{background:var(--accent);border-color:var(--accent);color:#fff}
 .grid-wrap{display:flex;gap:6px}
 .axis-col,.axis-row{display:flex}
 .axis-col{flex-direction:column;justify-content:space-around;padding-top:2px}
@@ -184,7 +178,7 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
 .status-ship .pips{display:flex;gap:3px;margin-left:auto}
 .status-ship .pips i{width:13px;height:13px;border-radius:4px;display:block;border:1.5px solid rgba(0,0,0,.15)}
 .status-ship .pips i.dmg{background:var(--danger)!important;border-color:#8f1d1d}
-.status-ship .st{font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.status-ship .st{font-family:"Orbitron";font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .status-ship .st.afloat{color:var(--muted)} .status-ship .st.sunk{color:var(--danger)}
 .log-box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:96px}
 .log-box div{font-weight:600;font-size:.88rem;padding:3px 0;border-bottom:1px dashed var(--line);color:var(--ink)}
@@ -216,15 +210,36 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
 }
 .boards-area{flex:1;display:flex;gap:8px;padding:8px;min-height:0}
 .board-panel{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-.grid-stack{display:flex;flex-direction:column}
+.grid-stack{display:flex;flex-direction:column;position:relative}
 #screen-battle .board{flex:none;width:var(--board);height:var(--board);box-shadow:var(--shadow)}
+/* Own-fleet identity: a bright tag pinned to the player's own grid, a ring
+   around that grid, and a subtle sheen on their ship cells — so it is always
+   obvious which fleet is yours, in every mode and orientation. */
+.you-tag{
+  position:absolute;top:4px;left:6px;z-index:6;pointer-events:none;
+  background:var(--accent);color:#fff;font-family:"Orbitron";font-weight:800;
+  font-size:.78rem;letter-spacing:.09em;padding:5px 12px;border-radius:999px;
+  border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(0,0,0,.28);
+}
+.you-chip{
+  background:var(--accent);color:#fff;font-family:"Orbitron";font-weight:800;
+  font-size:.66rem;letter-spacing:.08em;padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+#ownBoard{
+  border-color:var(--sea);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--sea) 55%, transparent), var(--shadow);
+}
+#ownBoard .cell.ship{
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55), inset 0 -7px 9px rgba(0,0,0,.16);
+  filter:brightness(1.13) saturate(1.18);
+}
 .top-stack{
   position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 84px);
 }
 .turn-banner{
-  border-radius:999px;padding:8px 18px;font-family:"Archivo";font-weight:800;font-size:.95rem;
-  background:var(--navy);color:#eaf4f7;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;
+  border-radius:999px;padding:8px 18px;font-family:"Orbitron";font-weight:700;font-size:.92rem;
+  background:var(--navy);color:#ffffff;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;
   text-align:center;box-shadow:var(--shadow);max-width:100%;
 }
 .turn-banner .sub{font-family:"Manrope";font-weight:600;font-size:.82rem;opacity:.85}
@@ -302,8 +317,8 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
 .overlay-card .btn{margin-top:9px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
 .stat-grid .stat{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 4px}
-.stat-grid .v{font-family:"Archivo";font-weight:900;font-size:1.25rem}
-.stat-grid .k{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.stat-grid .v{font-family:"Syne";font-weight:800;font-size:1.25rem}
+.stat-grid .k{font-family:"Orbitron";font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .trophy{font-size:3rem;line-height:1}
 .confetti-bit{position:fixed;top:-14px;z-index:70;width:9px;height:15px;border-radius:2px;pointer-events:none;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -317,7 +332,7 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
   <div class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v13" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><path d="M12 4l6 6H6l6-6z" fill="#7dd3d8"/><path d="M4 16c2 1.6 4 1.6 6 0s4-1.6 6 0 3.4 1.4 4 .6" stroke="#eaf4f7" stroke-width="2" stroke-linecap="round"/><path d="M3 20c2.5 1.8 5 1.8 7.5 0s5-1.8 7.5 0 2.8 1.6 3 .8" stroke="#7dd3d8" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v13" stroke="#e10600" stroke-width="2" stroke-linecap="round"/><path d="M12 4l6 6H6l6-6z" fill="#ffffff"/><path d="M4 16c2 1.6 4 1.6 6 0s4-1.6 6 0 3.4 1.4 4 .6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><path d="M3 20c2.5 1.8 5 1.8 7.5 0s5-1.8 7.5 0 2.8 1.6 3 .8" stroke="#e10600" stroke-width="2" stroke-linecap="round"/></svg>
       </div>
       <div>
         <div class="brand-name">SEA BATTLE</div>
@@ -472,6 +487,7 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
         </div>
         <div class="board-panel">
           <div class="grid-stack">
+            <div class="you-tag" aria-hidden="true">★ YOUR FLEET</div>
             <div class="axis-row" id="ownAxisTop"></div>
             <div class="grid-wrap">
               <div class="axis-col" id="ownAxisLeft"></div>
@@ -479,6 +495,7 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
             </div>
           </div>
           <div class="panel-hud">
+            <span class="you-chip">YOU</span>
             <h2 id="ownTitle">Your fleet</h2>
             <div class="status-strip" id="ownStatus"></div>
           </div>
@@ -1097,7 +1114,7 @@ function endBattle(winnerIdx){
   }, 900);
 }
 function confetti(){
-  const colors = ["#0e7c86","#f59e0b","#2f6690","#c75146","#5c7a3a"];
+  const colors = ["#e10600","#111113","#2f6690","#c75146","#5c7a3a"];
   for(let i=0;i<70;i++){
     const d = document.createElement("div");
     d.className = "confetti-bit";

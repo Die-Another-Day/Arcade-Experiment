@@ -3,28 +3,34 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>Chess Blitz — Arqadex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root{
-    --bg:#f4f2ec; --surface:#fffdf8; --surface2:#ece8dc; --ink:#1d2420; --ink2:#5a665e;
-    --line:#d8d2c2; --accent:#1f7a4d; --accent-ink:#ffffff; --gold:#c79a2e; --danger:#c0392b;
+    color-scheme:light;
+    /* Arqadex chrome: paper-white panels, ink-black text, scarlet accent.
+       Board, square, piece and clock colours below are unchanged. */
+    --bg:#fafaf8; --surface:#ffffff; --surface2:#f0efea; --ink:#111113; --ink2:#5b5c60;
+    --line:#e2e0d8; --accent:#e10600; --accent-ink:#ffffff; --gold:#c79a2e; --danger:#c0392b;
+    --turn:#1f7a4d;
     --sq-light:#eeeed2; --sq-dark:#769656; --sq-sel:#f6f669; --sq-last:#cdd26a; --sq-check:#e06666;
     --clock-bg:#232a26; --clock-ink:#f2f0e6; --clock-low:#e74c3c;
-    --bar-bg:rgba(255,253,248,.92);
-    --shadow:0 10px 30px rgba(29,36,32,.14);
+    --bar-bg:rgba(255,255,255,.92);
+    --shadow:0 10px 30px rgba(17,17,19,.10);
     --radius:14px;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#14181a; --surface:#1e2422; --surface2:#262e2a; --ink:#eceade; --ink2:#a7b3aa;
-      --line:#39423c; --accent:#35a566; --gold:#d9ab3c; --danger:#e0655a;
+      /* chrome stays on the Arqadex paper theme; only the board/clock
+         colours keep their existing dark-scheme variants */
+      --turn:#35a566;
       --sq-light:#e8e6cf; --sq-dark:#5f7f47; --sq-sel:#d8d95e; --sq-last:#a9b356; --sq-check:#c94f4f;
       --clock-bg:#0d100e; --clock-ink:#f2f0e6;
-      --bar-bg:rgba(22,27,25,.92);
-      --shadow:0 10px 30px rgba(0,0,0,.45);
     }
   }
   *{box-sizing:border-box;}
@@ -35,7 +41,7 @@
     -webkit-tap-highlight-color:transparent;
   }
   button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem;}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:.45rem .9rem;font-weight:600;}
+  button{font:inherit;font-family:"Orbitron",system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:.45rem .9rem;font-weight:600;}
   button:hover{border-color:var(--accent);}
   button:disabled{opacity:.45;cursor:not-allowed;}
   .btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
@@ -43,16 +49,16 @@
   .btn-danger{color:var(--danger);border-color:var(--danger);}
   .btn-gold{background:var(--gold);border-color:var(--gold);color:#221a05;}
   input[type="text"]{font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;}
-  select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);}
+  select{font:inherit;font-family:"Orbitron",system-ui,sans-serif;letter-spacing:.04em;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);}
   .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 40px;}
   header.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:6px 2px 14px;}
-  header.top h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4.5vw,38px);margin:0;letter-spacing:.2px;}
+  header.top h1{font-family:"Syne",system-ui,sans-serif;font-weight:800;font-size:clamp(26px,4.5vw,38px);margin:0;letter-spacing:.2px;}
   header.top h1 .b{color:var(--accent);}
   header.top p{margin:0;color:var(--ink2);font-size:14px;}
-  .badge{margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:5px 10px;border-radius:999px;}
+  .badge{margin-left:auto;font-family:"Orbitron",system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:5px 10px;border-radius:999px;}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;}
-  h2{margin:0 0 10px;font-size:19px;}
-  h3{margin:16px 0 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);}
+  h2{margin:0 0 10px;font-size:19px;font-family:"Syne",system-ui,sans-serif;font-weight:700;}
+  h3{margin:16px 0 8px;font-size:13px;font-family:"Orbitron",system-ui,sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);}
   .muted{color:var(--ink2);font-size:14px;line-height:1.5;}
   /* setup */
   .name-row{display:flex;gap:8px;align-items:stretch;}
@@ -60,7 +66,7 @@
   .dice{font-size:20px;line-height:1;padding:.3rem .7rem;}
   .seg{display:flex;gap:8px;flex-wrap:wrap;}
   .seg button{flex:1 1 auto;padding:.65rem .8rem;border-radius:12px;text-align:left;background:var(--surface2);border:2px solid transparent;}
-  .seg button small{display:block;font-weight:500;color:var(--ink2);margin-top:2px;}
+  .seg button small{display:block;font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;letter-spacing:0;color:var(--ink2);margin-top:2px;}
   .seg button.on{border-color:var(--accent);background:var(--surface);}
   .seg.center button{text-align:center;}
   .join-row{display:flex;gap:8px;flex-wrap:wrap;}
@@ -82,14 +88,23 @@
   .player-bar.top-bar{top:0;border-bottom:1px solid var(--line);}
   .player-bar.bot-bar{bottom:0;border-top:1px solid var(--line);}
   .avatar{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:18px;background:var(--surface2);border:1px solid var(--line);flex:none;}
+  .pinfo{min-width:0;}
+  .pname-row{display:flex;align-items:center;gap:6px;}
   .pname{font-weight:700;font-size:14px;line-height:1.15;white-space:nowrap;}
   .ptag{font-size:11px;color:var(--ink2);white-space:nowrap;}
+  /* --- "YOU" identity: bright badge + bar tint so your side is never ambiguous --- */
+  .you-badge{flex:none;display:inline-flex;align-items:center;gap:3px;background:#ffd400;color:#171200;font-size:11px;font-weight:900;letter-spacing:.09em;line-height:1;padding:4px 8px 4px 7px;border-radius:999px;border:1.5px solid #171200;box-shadow:0 1px 6px rgba(0,0,0,.35),0 0 0 2px rgba(255,212,0,.35);text-transform:uppercase;}
+  .you-badge[hidden]{display:none !important;}
+  .player-bar.is-you{background:rgba(255,212,0,.22);box-shadow:inset 0 0 0 2px #ffd400;}
+  @media (prefers-color-scheme: dark){.player-bar.is-you{background:rgba(255,212,0,.16);}}
+  .player-bar.is-you .avatar{border-color:#ffd400;box-shadow:0 0 0 2px rgba(255,212,0,.45);}
+  .player-bar.is-you .pname{font-weight:800;}
   .captured{font-size:16px;letter-spacing:1px;min-height:20px;line-height:1.2;flex:1;min-width:0;word-break:break-all;}
   .captured .cw{color:#fafafa;text-shadow:0 0 2px #000,0 1px 1px #000;}
   .captured .cb{color:#191919;text-shadow:0 0 2px rgba(255,255,255,.35);}
   .matdiff{font-size:13px;font-weight:700;color:var(--ink2);}
   .clock{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;background:var(--clock-bg);color:var(--clock-ink);border-radius:9px;padding:5px 10px;min-width:92px;text-align:center;flex:none;}
-  .clock.active{outline:3px solid var(--accent);}
+  .clock.active{outline:3px solid var(--turn);}
   .clock.low{color:#fff;background:var(--clock-low);}
   /* board */
   .board-frame{background:#5d4630;border-radius:8px;padding:6px;box-shadow:var(--shadow);width:min(100vw,100dvh);height:min(100vw,100dvh);}
@@ -100,9 +115,14 @@
   .sq.last{background:var(--sq-last);}
   .sq.sel{background:var(--sq-sel);}
   .sq.check{background:var(--sq-check);}
-  .sq .pc{pointer-events:none;z-index:2;}
+  .sq .pc{pointer-events:none;z-index:2;position:relative;}
   .pc.w{color:#fbfbf7;text-shadow:0 0 3px #222,0 2px 2px rgba(0,0,0,.55);}
   .pc.b{color:#17181a;text-shadow:0 0 3px rgba(255,255,255,.35),0 2px 2px rgba(0,0,0,.3);}
+  /* subtle, always-on highlight on the player's own pieces — a soft gold halo
+     behind the piece (same gold as the YOU badge) plus a gentle glow, readable
+     on light and dark squares and for both white and black pieces */
+  .sq.mine::after{content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(255,212,0,.62) 0%,rgba(255,212,0,.34) 52%,rgba(255,212,0,0) 72%);box-shadow:inset 0 0 0 2px rgba(255,212,0,.55);z-index:1;pointer-events:none;}
+  .sq.mine .pc{filter:drop-shadow(0 0 5px rgba(255,190,0,.95)) drop-shadow(0 0 1px rgba(120,85,0,.6));}
   .sq .coord{position:absolute;font-size:10px;font-weight:700;pointer-events:none;z-index:1;}
   .sq .coord.file{right:3px;bottom:2px;} .sq .coord.rank{left:3px;top:2px;}
   .sq.light .coord{color:var(--sq-dark);} .sq.dark .coord{color:var(--sq-light);}
@@ -223,20 +243,20 @@
       <div class="board-area">
         <div class="board-frame"><div id="board" aria-label="Chess board"></div></div>
       </div>
-      <div class="player-bar top-bar">
+      <div class="player-bar top-bar" id="topBar">
         <div class="avatar" id="topAvatar">🦊</div>
-        <div>
-          <div class="pname" id="topName">Opponent</div>
+        <div class="pinfo">
+          <div class="pname-row"><div class="pname" id="topName">Opponent</div><span class="you-badge" id="topYou" hidden aria-label="This is your side">★ YOU</span></div>
           <div class="ptag" id="topTag"></div>
         </div>
         <div class="captured" id="topCaptured"></div>
         <div class="matdiff" id="topMat"></div>
         <div class="clock" id="topClock">3:00</div>
       </div>
-      <div class="player-bar bot-bar">
+      <div class="player-bar bot-bar" id="botBar">
         <div class="avatar" id="botAvatar">🐼</div>
-        <div>
-          <div class="pname" id="botName">You</div>
+        <div class="pinfo">
+          <div class="pname-row"><div class="pname" id="botName">You</div><span class="you-badge" id="botYou" hidden aria-label="This is your side">★ YOU</span></div>
           <div class="ptag" id="botTag"></div>
         </div>
         <div class="captured" id="botCaptured"></div>
@@ -269,6 +289,7 @@
             <button id="newGameBtn">＋ New game</button>
           </div>
           <div class="spectate-note hidden" id="spectateNote">👀 You are spectating this game.</div>
+          <p class="muted" id="youLegend" style="margin:10px 0 0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span class="you-badge">★ YOU</span><span>marks your side — your pieces glow gold on the board.</span></p>
           <h3 style="margin-top:14px;">Emotes</h3>
           <div class="emotes" id="emoteRow"></div>
         </div>
@@ -669,9 +690,19 @@ function displayIndex(viewIdx){ // view position -> board index given orientatio
   if(G&&G.orientation==="b")return 63-viewIdx;
   return viewIdx;
 }
+/* The colour that is "mine" from this device's point of view.
+   Solo / Online: the human's fixed colour (null when spectating).
+   Pass & Play: the player whose turn it is — they are holding the device. */
+function playerColor(){
+  if(!G)return null;
+  if(G.mode==="pass")return G.state.turn;
+  if(G.humanColor==="spec")return null;
+  return G.humanColor||null;
+}
 function render(){
   if(!G)return;
   var s=G.state;
+  var mine=playerColor();
   var checkSq=inCheck(s,s.turn)?kingSq(s,s.turn):-1;
   var hintTos={};
   if(G.selected>=0){G.legalCache.forEach(function(m){hintTos[m.to]=m;});}
@@ -679,6 +710,7 @@ function render(){
     var i=displayIndex(v),el=sqEls[v],p=s.board[i];
     var light=(fileOf(i)+rankOf(i))%2===0;
     el.className="sq "+(light?"light":"dark")
+      +(p&&mine&&p.c===mine?" mine":"")
       +(G.lastMove&&(G.lastMove.from===i||G.lastMove.to===i)?" last":"")
       +(G.selected===i?" sel":"")
       +(checkSq===i?" check":"");
@@ -694,9 +726,17 @@ function render(){
 function colorAtBottom(){return G.orientation;}
 function renderBars(){
   var topC=opp(G.orientation), botC=G.orientation;
+  var mine=playerColor();
   $("topName").textContent=G.names[topC]; $("botName").textContent=G.names[botC];
   $("topAvatar").textContent=G.avatars[topC]; $("botAvatar").textContent=G.avatars[botC];
   $("topTag").textContent=tagFor(topC); $("botTag").textContent=tagFor(botC);
+  var topIsYou=mine!==null&&mine===topC, botIsYou=mine!==null&&mine===botC;
+  $("topYou").hidden=!topIsYou; $("botYou").hidden=!botIsYou;
+  $("topBar").classList.toggle("is-you",topIsYou);
+  $("botBar").classList.toggle("is-you",botIsYou);
+  $("topBar").setAttribute("aria-label",topIsYou?"Your side":"Opponent side");
+  $("botBar").setAttribute("aria-label",botIsYou?"Your side":"Opponent side");
+  var legend=$("youLegend"); if(legend)legend.style.display=mine===null?"none":"flex";
   $("topCaptured").innerHTML=capturedHTML(G.state.capturedBy[topC],topC);
   $("botCaptured").innerHTML=capturedHTML(G.state.capturedBy[botC],botC);
   var diff=materialDiff();
@@ -704,11 +744,12 @@ function renderBars(){
   $("botMat").textContent=diff[botC]>0?"+"+diff[botC]:"";
 }
 function tagFor(c){
-  if(G.mode==="solo")return c===G.humanColor?"You":"Bot · "+G.botDiff;
-  if(G.mode==="pass")return c==="w"?"White":"Black";
-  if(G.humanColor==="spec")return c==="w"?"White":"Black";
-  if(G.botColor===c)return "Bot (replaced)";
-  return c===G.humanColor?"You":"Opponent";
+  var col=c==="w"?"White":"Black";
+  if(G.mode==="solo")return c===G.humanColor?"Your pieces · "+col:"Bot · "+G.botDiff+" · "+col;
+  if(G.mode==="pass")return (playerColor()===c?"Your pieces · ":"")+col+(G.state.turn===c?" · to move":"");
+  if(G.humanColor==="spec")return col;
+  if(G.botColor===c)return "Bot (replaced) · "+col;
+  return c===G.humanColor?"Your pieces · "+col:"Opponent · "+col;
 }
 function capturedHTML(list,byColor){
   var order={q:0,r:1,b:2,n:3,p:4};

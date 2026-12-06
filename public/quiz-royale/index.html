@@ -3,54 +3,52 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta name="color-scheme" content="light dark"/>
+<meta name="color-scheme" content="light"/>
 <link rel="icon" href="data:,"/>
 <title>Quiz Royale — Play Online Free | Arqadex</title>
 <meta name="description" content="Quiz Royale on Arqadex: 10 questions, 15 seconds each, faster answers earn more. Play Solo vs Bots, Pass & Play or Online Rooms with friends, 2–12 players."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Orbitron:wght@600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#FFF7ED;--bg2:#FFEDD5;--card:#FFFFFF;--card2:#FFF1E0;--text:#1C1917;--muted:#78716C;--line:#FED7AA;--orange:#EA580C;--orange2:#F97316;--teal:#0F766E;--teal2:#14B8A6;--gold:#F59E0B;--pink:#DB2777;--green:#16A34A;--red:#DC2626;--blue:#2563EB;--shadow:0 10px 30px rgba(234,88,12,.14)}
-@media(prefers-color-scheme:dark){:root{--bg:#0C0A09;--bg2:#1C1917;--card:#1C1917;--card2:#292524;--text:#FAFAF9;--muted:#A8A29E;--line:#44403C;--shadow:0 10px 30px rgba(0,0,0,.5)}}
+:root{--bg:#FAFAF8;--bg2:#F0F0EC;--card:#FFFFFF;--card2:#F4F4F0;--text:#111113;--muted:#5B5B60;--line:#E3E3DD;--accent:#E10600;--accentSoft:#FDECEA;--orange:#EA580C;--orange2:#F97316;--teal:#0F766E;--teal2:#14B8A6;--gold:#F59E0B;--pink:#DB2777;--green:#16A34A;--red:#DC2626;--blue:#2563EB;--shadow:0 10px 30px rgba(17,17,19,.08)}
 *{box-sizing:border-box} body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
 button,input,select{min-height:44px;font-family:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
 .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px}
-.logo{font-family:"Baloo 2",cursive;font-weight:800;font-size:28px;line-height:1;letter-spacing:.2px}.logo span{color:var(--orange)}
-.badge{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--text);color:var(--bg);padding:7px 10px;border-radius:999px}
-.hero{background:var(--text);color:#FFF7ED;border-radius:20px;padding:20px 18px 18px;position:relative;overflow:hidden}
-.hero h1{font-family:"Baloo 2",cursive;font-size:42px;line-height:.95;margin:6px 0 8px}.hero h1 i{color:#FDBA74;font-style:normal}.hero p{margin:0;color:#E7E5E4;font-weight:700;line-height:1.5;font-size:15px;max-width:520px}
-.heroStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);padding:8px 10px;border-radius:999px;font-size:13px;font-weight:800}
+.logo{font-family:Syne,sans-serif;font-weight:800;font-size:27px;line-height:1;letter-spacing:.01em}.logo span{color:var(--accent)}
+.badge{font-family:Orbitron,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--text);color:var(--bg);padding:7px 10px;border-radius:999px}
+.hero{background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:20px;padding:20px 18px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero h1{font-family:Syne,sans-serif;font-weight:800;font-size:42px;line-height:.98;margin:6px 0 8px}.hero h1 i{color:var(--accent);font-style:normal}.hero p{margin:0;color:var(--muted);font-weight:700;line-height:1.5;font-size:15px;max-width:520px}
+.heroStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pill{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:999px;font-size:13px;font-weight:800}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
-.card h2{font-family:"Baloo 2",cursive;margin:2px 0 4px;font-size:21px}.sub{color:var(--muted);font-weight:700;font-size:14px;line-height:1.5}
-label{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:900;color:var(--muted);display:block;margin:12px 0 6px}
+.card h2{font-family:Syne,sans-serif;font-weight:700;margin:2px 0 4px;font-size:21px}.sub{color:var(--muted);font-weight:700;font-size:14px;line-height:1.5}
+label{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted);display:block;margin:12px 0 6px}
 .inputRow{display:flex;gap:8px}.inputRow input{flex:1}
 input,select{width:100%;border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:0 12px;font-weight:800;color:var(--text);font-size:16px}
 .iconBtn{width:52px;flex-shrink:0;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
 .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 @media(max-width:560px){.modes{grid-template-columns:1fr}.hero h1{font-size:36px}}
 .modeBtn{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;text-align:left;cursor:pointer}
-.modeBtn.active{border-color:var(--orange);background:#FFF7ED;outline:3px solid #FFEDD5}
-@media(prefers-color-scheme:dark){.modeBtn.active{background:#292524}}
-.modeBtn b{font-family:"Baloo 2",cursive;font-size:17px;display:block}.modeBtn span{font-size:13px;color:var(--muted);font-weight:700;line-height:1.4;display:block;margin-top:2px}
+.modeBtn.active{border-color:var(--accent);background:var(--accentSoft);outline:3px solid rgba(225,6,0,.14)}
+.modeBtn b{font-family:Syne,sans-serif;font-weight:700;font-size:17px;display:block}.modeBtn span{font-size:13px;color:var(--muted);font-weight:700;line-height:1.4;display:block;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{border:1.5px solid var(--line);background:var(--card);padding:9px 12px;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;min-height:40px}
-.chip.active{background:var(--orange);color:white;border-color:var(--orange)}
-.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:52px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-weight:900;cursor:pointer;padding:8px}
+.chip{font-family:Orbitron,sans-serif;border:1.5px solid var(--line);background:var(--card);padding:9px 12px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px}
+.chip.active{background:var(--accent);color:white;border-color:var(--accent)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:52px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-family:Orbitron,sans-serif;font-weight:700;font-size:13px;cursor:pointer;padding:8px}
 .seg button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
-.primary{width:100%;background:var(--orange);color:white;border:none;border-radius:14px;font-family:"Baloo 2",cursive;font-size:19px;font-weight:800;padding:14px;cursor:pointer;margin-top:16px;box-shadow:0 8px 20px rgba(234,88,12,.3)}
-.primary:active{transform:scale(.99)} .secondary{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;font-weight:900;padding:12px;cursor:pointer;margin-top:8px}
+.primary{width:100%;background:var(--accent);color:white;border:none;border-radius:14px;font-family:Orbitron,sans-serif;font-size:17px;font-weight:800;letter-spacing:.03em;padding:14px;cursor:pointer;margin-top:16px;box-shadow:0 8px 20px rgba(225,6,0,.28)}
+.primary:active{transform:scale(.99)} .secondary{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;font-family:Orbitron,sans-serif;font-weight:700;font-size:14px;letter-spacing:.02em;padding:12px;cursor:pointer;margin-top:8px}
 .hidden{display:none!important}
 .playersList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .playerRow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex-shrink:0;color:white;font-weight:900}
-.playerRow b{flex:1}.tag{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:white;border:1px solid var(--line);padding:4px 7px;border-radius:999px}
-.codeBox{text-align:center;padding:16px;background:var(--card2);border:2px dashed var(--orange);border-radius:14px;margin-top:12px}
-.codeBox strong{font-family:"Baloo 2",cursive;font-size:38px;letter-spacing:.18em;color:var(--orange)}
+.playerRow b{flex:1}.tag{font-family:Orbitron,sans-serif;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:white;border:1px solid var(--line);padding:4px 7px;border-radius:999px}
+.codeBox{text-align:center;padding:16px;background:var(--card2);border:2px dashed var(--accent);border-radius:14px;margin-top:12px}
+.codeBox strong{font-family:Syne,sans-serif;font-weight:800;font-size:38px;letter-spacing:.18em;color:var(--accent)}
 .timerBar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:10px 0}.timerFill{height:100%;background:var(--teal2);width:100%;transition:width .1s linear}
 .timerFill.low{background:var(--red)}
 .qMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.catTag{background:var(--teal);color:white;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.catTag{font-family:Orbitron,sans-serif;background:var(--teal);color:white;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .qText{font-family:"Baloo 2",cursive;font-size:26px;line-height:1.2;margin:14px 0 6px}
 @media(max-width:560px){.qText{font-size:23px}}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -59,15 +57,15 @@ input,select{width:100%;border:1.5px solid var(--line);background:var(--card2);b
 .opt .letter{width:32px;height:32px;border-radius:50%;background:var(--card2);border:1.5px solid var(--line);display:grid;place-items:center;flex-shrink:0;font-size:14px}
 .opt.selected{border-color:var(--orange);background:#FFF7ED}.opt.correct{border-color:var(--green);background:#DCFCE7;color:#14532D}.opt.wrong{border-color:var(--red);background:#FEE2E2;color:#7F1D1D}.opt.dim{opacity:.55}
 .lbRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
-.lbRow.me{border-color:var(--orange);background:#FFF7ED}
-.score{font-family:"Baloo 2",cursive;font-size:18px}.delta{font-size:12px;font-weight:900;color:var(--green)}
+.lbRow.me{border-color:var(--accent);background:var(--accentSoft)}
+.score{font-family:Orbitron,sans-serif;font-weight:700;font-size:17px}.delta{font-size:12px;font-weight:900;color:var(--green)}
 .emotes{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.emotes button{flex:1;min-width:44px;font-size:20px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;padding:6px}
 .floatEmote{position:fixed;bottom:90px;right:18px;font-size:34px;animation:floatUp 1.6s ease forwards;pointer-events:none;z-index:50}
 @keyframes floatUp{to{transform:translateY(-120px);opacity:0}}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-top:16px;text-align:center}
 .podBlock{border-radius:14px 14px 10px 10px;padding:12px 8px;color:white;font-weight:900}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--text);color:var(--bg);padding:11px 14px;border-radius:999px;font-weight:800;font-size:14px;z-index:60;max-width:92vw;text-align:center}
-.progressDots{display:flex;gap:5px}.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}.dot.done{background:var(--orange)}.dot.cur{background:var(--teal2);transform:scale(1.3)}
+.progressDots{display:flex;gap:5px}.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}.dot.done{background:var(--accent)}.dot.cur{background:var(--teal2);transform:scale(1.3)}
 .streak{color:var(--orange);font-weight:900}
 .footerNote{color:var(--muted);font-size:13px;font-weight:700;text-align:center;margin-top:16px;line-height:1.6}
 .kbdRow{display:flex;gap:8px}.kbdRow button{flex:1}
@@ -78,8 +76,8 @@ body:has(#screen-quiz:not(.hidden)),body:has(#screen-lb:not(.hidden)),body:has(#
 #screen-quiz.hidden{display:none!important}
 .quiz-hud{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(10px,env(safe-area-inset-top)) 14px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .quiz-hud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1180px;margin:0 auto;width:100%}
-.quiz-hud-row .qCountLabel{font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-#qTimerText{font-family:"Baloo 2",cursive;font-size:20px;font-weight:800;background:var(--text);color:var(--bg);padding:4px 12px;border-radius:999px;min-width:76px;text-align:center}
+.quiz-hud-row .qCountLabel{font-family:Orbitron,sans-serif;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#qTimerText{font-family:Orbitron,sans-serif;font-size:18px;font-weight:800;background:var(--text);color:var(--bg);padding:4px 12px;border-radius:999px;min-width:76px;text-align:center}
 #screen-quiz .timerBar{height:8px;margin:8px auto 0;max-width:1180px}
 .quiz-scores-bar{position:absolute;top:74px;left:0;right:0;z-index:5;display:flex;justify-content:center;padding:0 10px;pointer-events:none}
 #liveScores{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;max-width:1180px;margin:0!important}
@@ -125,13 +123,13 @@ body:has(#screen-quiz:not(.hidden)),body:has(#screen-lb:not(.hidden)),body:has(#
   <!-- HOME -->
   <section id="screen-home">
     <div class="hero">
-      <div style="font-size:12px;letter-spacing:.12em;font-weight:900;color:#FDBA74">10 QUESTIONS • 15 SECONDS EACH • FASTEST WINS</div>
+      <div style="font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.12em;font-weight:700;color:#E10600">10 QUESTIONS • 15 SECONDS EACH • FASTEST WINS</div>
       <h1>Think fast.<br/>Answer <i>faster.</i></h1>
       <p>Everyone gets the same question. A correct answer in 2 seconds is worth way more than one in 14. Build a streak, top the live leaderboard, and take the crown.</p>
       <div class="heroStats"><span class="pill">👥 2–12 players</span><span class="pill">⏱️ About 5 min a game</span><span class="pill">🏆 156 questions</span><span class="pill">📱 Mobile + Desktop</span></div>
     </div>
 
-    <div id="inviteBanner" class="card hidden" style="border-color:var(--teal);background:#CCFBF1"><h2>You're invited! 🎉</h2><p class="sub" id="inviteText">A friend invited you to a Quiz Royale room. Enter your name and join — the code is already filled in below.</p></div>
+    <div id="inviteBanner" class="card hidden" style="border-color:var(--accent);background:var(--accentSoft)"><h2>You're invited! 🎉</h2><p class="sub" id="inviteText">A friend invited you to a Quiz Royale room. Enter your name and join — the code is already filled in below.</p></div>
 
     <div class="card">
       <h2>Who's playing?</h2><p class="sub">Pick a cute name or shuffle for a random one.</p>
@@ -188,7 +186,7 @@ body:has(#screen-quiz:not(.hidden)),body:has(#screen-lb:not(.hidden)),body:has(#
   <section id="screen-lobby" class="hidden">
     <div class="card">
       <h2 id="lobbyTitle">Room Lobby</h2><p class="sub" id="lobbySub">Waiting for players…</p>
-      <div id="codeArea" class="codeBox hidden"><div style="font-size:12px;letter-spacing:.1em;font-weight:900;color:var(--muted)">ROOM CODE — SHARE THIS</div><strong id="roomCodeText">------</strong>
+      <div id="codeArea" class="codeBox hidden"><div style="font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--muted)">ROOM CODE — SHARE THIS</div><strong id="roomCodeText">------</strong>
         <div class="kbdRow" style="margin-top:10px"><button class="secondary" id="copyCodeBtn" style="margin:0">📋 Copy Code</button></div>
         <p class="sub" style="margin-top:8px">Friends: open Quiz Royale → Online Rooms → Join Room → enter this code. Or open the invite link the host sent you — the code fills in automatically.</p>
       </div>

@@ -3,25 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="description" content="Play Mini Mayhem online free — the chaotic obstacle-course game. Run, jump and dodge moving platforms, spikes, swinging hammers and falling rocks. Last player standing wins! Solo vs bots, pass & play, and online rooms with friends. No download." />
     <link rel="icon" href="data:," />
     <title>Mini Mayhem — Play Online Free | Arqadex</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&family=Orbitron:wght@500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
       :root{
-        --bg:#eaf6ff; --panel:#ffffff; --panel2:#f2f9ff; --ink:#14273d; --ink2:#47617e; --line:#cfe4f5; --accent:#ff5d3a; --accent2:#ffb020; --good:#18b26b;
-        --bad:#e8384f; --chip:#e3f1fd; --shadow:0 10px 30px rgba(20,60,110,.14);
-        --btn:#14273d;
-      }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#0b1626; --panel:#12233c; --panel2:#0f1e34; --ink:#eef6ff; --ink2:#a9c2dc;
-          --line:#24405f; --chip:#1b3355; --shadow:0 10px 30px rgba(0,0,0,.45); --btn:#ffb020;
-        }
+        color-scheme: light;
+        --bg:#fafaf8; --panel:#ffffff; --panel2:#f4f2ec; --ink:#111113; --ink2:#55565c; --line:#e0dcd2; --accent:#e10600; --accent2:#e10600; --good:#18b26b;
+        --bad:#d21f3c; --chip:#efede6; --shadow:0 10px 30px rgba(17,17,19,.10);
+        --btn:#111113;
       }
       *{ box-sizing:border-box; }
       html,body{ margin:0; padding:0; }
@@ -32,26 +27,26 @@
       button,[role="button"],select,input:not([type="checkbox"]){ min-height:2.25rem; }
       button{ font-family:inherit; cursor:pointer; }
       .wrap{ max-width:1060px; margin:0 auto; padding:14px 14px 40px; }
-      h1,h2,h3{ font-family:"Baloo 2","Nunito",sans-serif; margin:0; }
+      h1,h2,h3{ font-family:"Syne","Nunito",sans-serif; margin:0; }
       .hidden{ display:none !important; }
 
       /* ---------- Home / setup ---------- */
       .hero{ text-align:center; padding:18px 6px 6px; }
       .hero h1{ font-size:clamp(2.4rem,7vw,4rem); font-weight:800; letter-spacing:.5px; line-height:1.02; }
-      .hero h1 .a{ color:var(--accent); } .hero h1 .b{ color:#1f9df0; }
+      .hero h1 .a{ color:var(--accent); } .hero h1 .b{ color:var(--ink); }
       .hero p{ color:var(--ink2); font-weight:700; margin:8px auto 0; max-width:560px; font-size:1.02rem; }
       .card{
         background:var(--panel); border:1px solid var(--line); border-radius:20px;
         box-shadow:var(--shadow); padding:18px; margin-top:16px;
       }
       .nameRow{ display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; }
-      .nameRow label{ font-weight:800; font-size:.85rem; color:var(--ink2); display:block; margin-bottom:6px; }
+      .nameRow label{ font-family:"Orbitron",sans-serif; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; color:var(--ink2); display:block; margin-bottom:6px; }
       .nameBox{ flex:1 1 220px; }
       input[type="text"], select{
         width:100%; padding:10px 14px; border-radius:12px; border:2px solid var(--line);
         background:var(--panel2); color:var(--ink); font:inherit; font-weight:700; font-size:1rem;
       }
-      input[type="text"]:focus, select:focus{ outline:none; border-color:#1f9df0; }
+      input[type="text"]:focus, select:focus{ outline:none; border-color:var(--accent); }
       .diceBtn{
         align-self:flex-end; border:none; border-radius:12px; background:var(--chip);
         font-size:1.25rem; padding:0 16px; min-height:44px;
@@ -64,20 +59,20 @@
       }
       .modeBtn:hover{ transform:translateY(-2px); }
       .modeBtn.sel{ border-color:var(--accent); background:var(--panel); box-shadow:var(--shadow); }
-      .modeBtn .t{ font-family:"Baloo 2"; font-weight:800; font-size:1.2rem; display:block; }
+      .modeBtn .t{ font-family:"Syne",sans-serif; font-weight:800; font-size:1.2rem; display:block; }
       .modeBtn .d{ color:var(--ink2); font-weight:700; font-size:.88rem; display:block; margin-top:4px; line-height:1.35; }
       .opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:14px; }
-      .opts label{ font-weight:800; font-size:.82rem; color:var(--ink2); display:block; margin-bottom:6px; }
+      .opts label{ font-family:"Orbitron",sans-serif; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.75rem; color:var(--ink2); display:block; margin-bottom:6px; }
       .bigBtn{
         display:block; width:100%; margin-top:18px; border:none; border-radius:16px; padding:16px;
-        background:var(--accent); color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.35rem;
-        box-shadow:0 8px 20px rgba(255,93,58,.35); transition:transform .12s;
+        background:var(--accent); color:#fff; font-family:"Orbitron",sans-serif; font-weight:800; font-size:1.2rem; letter-spacing:.04em;
+        box-shadow:0 8px 20px rgba(225,6,0,.32); transition:transform .12s;
       }
       .bigBtn:hover{ transform:translateY(-2px); }
       .bigBtn:disabled{ opacity:.55; cursor:default; transform:none; }
       .ghostBtn{
         border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:12px;
-        padding:10px 18px; font-weight:800; font-size:1rem;
+        padding:10px 18px; font-family:"Orbitron",sans-serif; font-weight:700; letter-spacing:.03em; font-size:.95rem;
       }
       .joinRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
       .joinRow input{ flex:1 1 160px; text-transform:uppercase; letter-spacing:3px; text-align:center; font-size:1.2rem; }
@@ -86,7 +81,7 @@
 
       /* ---------- Lobby ---------- */
       .codeBig{
-        font-family:"Baloo 2"; font-size:2.6rem; font-weight:800; letter-spacing:8px; text-align:center;
+        font-family:"Orbitron",sans-serif; font-size:2.6rem; font-weight:800; letter-spacing:8px; text-align:center; color:var(--accent);
         background:var(--panel2); border:2px dashed var(--line); border-radius:16px; padding:10px 6px;
       }
       .plist{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:8px; }
@@ -110,37 +105,39 @@
         display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; pointer-events:none;
       }
       .hud .pill{
-        background:rgba(10,30,55,.58); color:#fff; border-radius:999px; padding:6px 13px;
-        font-weight:800; font-size:.92rem; white-space:nowrap;
+        background:rgba(255,255,255,.94); color:var(--ink); border:1px solid var(--line);
+        box-shadow:0 2px 8px rgba(17,17,19,.12); border-radius:999px; padding:6px 13px;
+        font-family:"Orbitron",sans-serif; font-weight:700; font-size:.82rem; white-space:nowrap;
       }
       .hud .pill b{ color:var(--accent2); }
       .hud .ghostBtn{
-        pointer-events:auto; background:rgba(10,30,55,.58); color:#fff;
-        border-color:rgba(255,255,255,.4); border-radius:999px; padding:6px 16px;
+        pointer-events:auto; background:rgba(255,255,255,.94); color:var(--ink);
+        border-color:var(--line); border-radius:999px; padding:6px 16px;
       }
       .board{
         position:absolute; top:calc(58px + env(safe-area-inset-top)); left:10px; z-index:6;
         width:218px; max-width:62vw; max-height:48vh; overflow-y:auto;
-        background:rgba(10,30,55,.58); color:#fff; border-radius:14px; padding:6px 12px 10px;
+        background:rgba(255,255,255,.94); color:var(--ink); border:1px solid var(--line);
+        box-shadow:0 2px 8px rgba(17,17,19,.12); border-radius:14px; padding:6px 12px 10px;
       }
       .boardHead{
-        display:flex; align-items:center; gap:6px; width:100%; background:none; border:none; color:#fff;
-        font-family:"Baloo 2"; font-weight:800; font-size:1rem; padding:4px 0 6px; min-height:0; text-align:left;
+        display:flex; align-items:center; gap:6px; width:100%; background:none; border:none; color:var(--ink);
+        font-family:"Orbitron",sans-serif; font-weight:700; letter-spacing:.04em; font-size:.92rem; padding:4px 0 6px; min-height:0; text-align:left;
       }
       .boardHead .caret{ margin-left:auto; font-size:.8rem; }
       .board.min{ padding-bottom:4px; }
       .board.min #boardRows{ display:none; }
       .brow{ display:flex; align-items:center; gap:9px; padding:4px 0; font-weight:800; font-size:.92rem; }
-      .brow .pts{ margin-left:auto; color:rgba(255,255,255,.78); }
+      .brow .pts{ margin-left:auto; color:var(--ink2); }
       .brow.out{ opacity:.45; }
-      .brow.me{ color:#ffb020; }
+      .brow.me{ color:var(--accent); }
       .emotes{
         position:absolute; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:6;
         display:flex; gap:6px; flex-wrap:wrap; width:176px; justify-content:flex-end; margin:0;
       }
       @media (pointer:coarse){ .emotes{ bottom:calc(96px + env(safe-area-inset-bottom)); } }
       .emoteBtn{
-        border:2px solid rgba(255,255,255,.4); background:rgba(10,30,55,.5); border-radius:12px; font-size:1.15rem;
+        border:1px solid var(--line); background:rgba(255,255,255,.92); box-shadow:0 2px 8px rgba(17,17,19,.12); border-radius:12px; font-size:1.15rem;
         width:40px; height:40px; min-height:40px; padding:0;
       }
       .touch{
@@ -149,18 +146,18 @@
       }
       .touch .grp{ display:flex; gap:10px; pointer-events:auto; }
       .tBtn{
-        width:60px; height:60px; border-radius:50%; border:2px solid rgba(255,255,255,.7);
-        background:rgba(10,30,55,.45); color:#fff; font-size:1.5rem; font-weight:800; padding:0;
+        width:60px; height:60px; border-radius:50%; border:2px solid rgba(17,17,19,.28);
+        background:rgba(255,255,255,.88); color:var(--ink); font-size:1.5rem; font-weight:800; padding:0;
         display:flex; align-items:center; justify-content:center; user-select:none; -webkit-user-select:none;
       }
-      .tBtn:active{ background:rgba(10,30,55,.7); }
-      .tBtn.jump{ width:74px; height:74px; background:rgba(255,93,58,.75); }
+      .tBtn:active{ background:#ffffff; }
+      .tBtn.jump{ width:74px; height:74px; background:rgba(225,6,0,.88); border-color:rgba(225,6,0,.9); color:#fff; }
       @media (pointer:coarse){ .touch{ display:flex; } }
       .banner{
         position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-        flex-direction:column; background:rgba(8,25,45,.45); color:#fff; text-align:center; padding:20px;
+        flex-direction:column; background:rgba(17,17,19,.45); color:#fff; text-align:center; padding:20px;
       }
-      .banner .big{ font-family:"Baloo 2"; font-weight:800; font-size:clamp(2rem,8vw,3.4rem); text-shadow:0 4px 0 rgba(0,0,0,.25); }
+      .banner .big{ font-family:"Syne",sans-serif; font-weight:800; font-size:clamp(2rem,8vw,3.4rem); text-shadow:0 4px 0 rgba(0,0,0,.25); }
       .banner .sub{ font-weight:800; font-size:1.05rem; margin-top:6px; }
 
       /* ---------- Podium ---------- */
@@ -172,7 +169,7 @@
       }
       .pstep .nm{ font-weight:800; line-height:1.2; word-break:break-word; }
       .pstep .pt{ color:var(--ink2); font-weight:800; font-size:.9rem; }
-      .pstep .bar{ border-radius:12px 12px 0 0; margin-top:10px; color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.6rem; padding-top:8px; }
+      .pstep .bar{ border-radius:12px 12px 0 0; margin-top:10px; color:#fff; font-family:"Syne",sans-serif; font-weight:800; font-size:1.6rem; padding-top:8px; }
       .bar1{ height:110px; background:#ffb020; } .bar2{ height:78px; background:#9db8cc; } .bar3{ height:54px; background:#e08a4c; }
       .restList{ list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
       .restList li{ display:flex; gap:10px; align-items:center; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-weight:800; }
@@ -293,7 +290,7 @@
                 </select>
               </div>
             </div>
-            <button class="bigBtn" id="createRoomBtn" style="background:#1f9df0; box-shadow:0 8px 20px rgba(31,157,240,.35);">Create a room</button>
+            <button class="bigBtn" id="createRoomBtn">Create a room</button>
             <div class="joinRow">
               <input type="text" id="joinCode" maxlength="6" placeholder="CODE" autocomplete="off" />
               <button class="ghostBtn" id="joinRoomBtn">Join room</button>
@@ -387,6 +384,7 @@
         <p>Mini Mayhem is a free multiplayer obstacle-course game you play right in your browser — no download, no install. Up to 12 little racers sprint across the same chaotic course of moving platforms, spike pits, swinging hammers, falling rocks and gaps. One mistake and you're out; the last racer standing takes the round.</p>
         <h3>How to play</h3>
         <ul>
+          <li><b>Find your racer:</b> yours is the one with the glowing gold ring and the bouncing <b>YOU</b> tag above it — it stays on top even when everyone bunches together.</li>
           <li><b>Move:</b> Arrow keys or A / D (or the on-screen buttons on touch screens).</li>
           <li><b>Jump:</b> Space, W, ↑ — or the big jump button on mobile. One clean, well-timed jump beats panic jumping.</li>
           <li><b>Don't fall behind:</b> the Mayhem Wall creeps in from the left. If it catches you, you're eliminated.</li>
@@ -498,10 +496,10 @@ let VW = 960, VH = 540, SCALE = 1;
 let G = null; // active game
 
 /* Size the canvas to the full screen and work out how much of the course
-   (in world units) is visible: the course always fills the screen height,
-   and wider screens simply see more of the course ahead. On tall portrait
-   screens the view keeps at least ~620 units of width and the extra
-   vertical space becomes sky above the course. */
+   (in world units) is visible: wider screens simply see more of the course
+   ahead. On tall portrait screens the view keeps at least ~620 units of
+   width, and render() centers the course band vertically in the extra
+   space so the racers run mid-screen, clear of the bottom touch controls. */
 function fitCanvas(){
   const st = $("stage");
   const w = st.clientWidth, h = st.clientHeight;
@@ -865,7 +863,7 @@ function showEndScreen(ranking, opts){
 function render(){
   if(!G || !G.course) return;
   const t = G.time;
-  const yOff = VH - 540; // extra sky on tall screens; course stays anchored to the bottom
+  const yOff = Math.round(VH/2 - 390); // center the course band (hammer tops ~140 down to the kill line 640) vertically on screen, so racers run mid-screen and the bottom touch controls never cover them
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   const shX = G.shake ? rand(-G.shake, G.shake) : 0, shY = G.shake ? rand(-G.shake, G.shake) : 0;
   const camX = G.camX + shX;
@@ -882,10 +880,11 @@ function render(){
     const cy = 46 + (i%3)*44;
     ctx.beginPath(); ctx.ellipse(cx, cy, 52, 20, 0, 0, 7); ctx.ellipse(cx+34, cy+6, 36, 15, 0, 0, 7); ctx.fill();
   }
-  // hills (parallax)
+  // hills (parallax) — ridgeline sits just behind the course's ground line
+  const hillBase = WORLD.floorY + 80 + yOff;
   ctx.fillStyle = "#8fd694";
   ctx.beginPath(); ctx.moveTo(0,VH);
-  for(let sx=0;sx<=VW;sx+=40){ const wx = sx + camX*0.5; ctx.lineTo(sx, (VH-88) - Math.sin(wx*0.006)*36 - Math.sin(wx*0.017)*12); }
+  for(let sx=0;sx<=VW;sx+=40){ const wx = sx + camX*0.5; ctx.lineTo(sx, hillBase - Math.sin(wx*0.006)*36 - Math.sin(wx*0.017)*12); }
   ctx.lineTo(VW,VH); ctx.closePath(); ctx.fill();
 
   ctx.save();
@@ -960,15 +959,15 @@ function render(){
   if(wx > camX - 320){
     const grd = ctx.createLinearGradient(wx-190, 0, wx+26, 0);
     grd.addColorStop(0, "rgba(255,60,30,0)"); grd.addColorStop(1, "rgba(255,60,30,.85)");
-    ctx.fillStyle = grd; ctx.fillRect(wx-190, -yOff, 216, VH + yOff);
+    ctx.fillStyle = grd; ctx.fillRect(wx-190, -yOff, 216, VH);
     ctx.fillStyle = "#ff3c1e";
-    for(let y=-yOff; y<VH; y+=44){
+    for(let y=-yOff; y<VH - yOff; y+=44){
       ctx.beginPath();
       ctx.moveTo(wx+26, y); ctx.lineTo(wx-16 - Math.sin(t*6+y)*8, y+22); ctx.lineTo(wx+26, y+44);
       ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Baloo 2'"; ctx.textAlign = "center";
-    ctx.save(); ctx.translate(wx-2, 120); ctx.rotate(-Math.PI/2); ctx.fillText("MAYHEM WALL", 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(wx-2, VH/2 - yOff); ctx.rotate(-Math.PI/2); ctx.fillText("MAYHEM WALL", 0, 0); ctx.restore();
   }
   // players — stagger name tags so bunched racers' tags never overlap:
   // each tag is lifted to the lowest level where its actual on-screen
@@ -986,6 +985,10 @@ function render(){
   }
   const sorted = [...G.players].sort((a,b)=>a.y-b.y);
   for(const p of sorted) drawPlayer(p, t);
+  // the local player's marker is drawn last, on top of everyone, so your
+  // racer stays findable even in a bunched-up pack
+  const mine = G.players.find(p=>(p.kind==="me"||p.kind==="local") && p.alive);
+  if(mine) drawYouMarker(mine, t);
   ctx.restore();
 }
 
@@ -1047,6 +1050,34 @@ function drawPlayer(p, t){
   if(p.finished){
     ctx.font = "20px serif"; ctx.fillText("🏁", cx, top - 30 - bob - lift);
   }
+}
+
+/* Bright always-on-top marker for the player's own racer: a glowing gold
+   ring around the body plus a bouncing "YOU" pill and arrow above the name
+   tag (following the same stagger lift as the tag). */
+function drawYouMarker(p, t){
+  const cx = p.x + p.w/2;
+  const pulse = 1 + Math.sin(t*5)*0.07;
+  ctx.save();
+  ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 3.5;
+  ctx.shadowColor = "rgba(255,176,32,.95)"; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.ellipse(cx, p.y + p.h/2, 27*pulse, 33*pulse, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+  const lift = p.tagLift || 0;
+  const bounce = Math.abs(Math.sin(t*4)) * 5;
+  const pillY = p.y - 64 - lift - bounce;
+  ctx.font = "800 13px 'Baloo 2', sans-serif"; ctx.textAlign = "center";
+  const tw = ctx.measureText("YOU").width + 20;
+  ctx.fillStyle = "#ffb020";
+  roundRect(cx - tw/2, pillY, tw, 20, 10); ctx.fill();
+  ctx.strokeStyle = "rgba(20,39,61,.55)"; ctx.lineWidth = 1.5;
+  roundRect(cx - tw/2, pillY, tw, 20, 10); ctx.stroke();
+  ctx.fillStyle = "#14273d";
+  ctx.fillText("YOU", cx, pillY + 15);
+  ctx.fillStyle = "#ffb020";
+  ctx.beginPath();
+  ctx.moveTo(cx - 8, pillY + 24); ctx.lineTo(cx + 8, pillY + 24); ctx.lineTo(cx, pillY + 34);
+  ctx.closePath(); ctx.fill();
 }
 
 /* track elimination position for ghost */

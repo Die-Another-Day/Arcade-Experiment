@@ -3,38 +3,40 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>Neon Drift Battle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root{
-    --bg:#06060f; --panel:#0d0d21; --panel2:#12122c; --line:#2a2a55;
-    --ink:#eef0ff; --dim:#9aa0c7; --cyan:#22e6ff; --pink:#ff3ea5; --lime:#a6ff3e;
-    --amber:#ffc93e; --red:#ff4757;
+    /* Arqadex chrome palette — menus, lobby, podium and HUD panels.
+       The arena canvas keeps its own neon colours in the draw code. */
+    --bg:#fafaf8; --panel:#ffffff; --panel2:#f3f3ef; --line:#e0e0d8;
+    --ink:#111113; --dim:#5d5d66; --cyan:#e10600; --pink:#e10600; --lime:#a6ff3e;
+    --amber:#ffc93e; --red:#e10600;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
     font-family:"Rajdhani",system-ui,sans-serif;font-size:17px;line-height:1.4;
     -webkit-tap-highlight-color:transparent}
   button,[role="button"],select,input{min-height:2.25rem}
-  button{font-family:inherit;cursor:pointer}
+  button{font-family:"Orbitron",sans-serif;cursor:pointer}
   .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 30px}
-  h1,h2,h3{font-family:"Orbitron",sans-serif;margin:0}
+  h1{font-family:"Syne",sans-serif;margin:0}
+  h2,h3{font-family:"Orbitron",sans-serif;margin:0}
   .hidden{display:none !important}
 
   /* ---------- setup ---------- */
   .hero{text-align:center;padding:18px 6px 6px}
-  .hero h1{font-size:clamp(28px,6vw,46px);font-weight:900;letter-spacing:2px;color:#fff;
-    text-shadow:0 0 18px rgba(34,230,255,.75),0 0 46px rgba(255,62,165,.45)}
-  .hero h1 .pink{color:var(--pink);text-shadow:0 0 18px rgba(255,62,165,.9)}
+  .hero h1{font-size:clamp(28px,6vw,46px);font-weight:800;letter-spacing:1px;color:var(--ink)}
+  .hero h1 .pink{color:var(--pink)}
   .hero p{color:var(--dim);font-size:18px;margin:8px auto 0;max-width:560px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
     padding:18px;margin:16px auto;max-width:640px;
-    box-shadow:0 0 0 1px rgba(34,230,255,.06),0 12px 34px rgba(0,0,0,.5)}
+    box-shadow:0 1px 3px rgba(17,17,19,.05),0 14px 34px rgba(17,17,19,.08)}
   .lbl{font-family:"Orbitron",sans-serif;font-size:12px;letter-spacing:2px;color:var(--cyan);
     text-transform:uppercase;margin:16px 0 8px}
   .lbl:first-child{margin-top:0}
@@ -46,19 +48,19 @@
   .seg{display:flex;gap:8px;flex-wrap:wrap}
   .seg button{flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);
     border-radius:10px;color:var(--dim);font-weight:700;padding:10px 8px;font-size:16px}
-  .seg button.on{color:#06121a;background:var(--cyan);border-color:var(--cyan);
-    box-shadow:0 0 16px rgba(34,230,255,.5)}
-  .seg button.on.pinkb{background:var(--pink);border-color:var(--pink);color:#1a0612;
-    box-shadow:0 0 16px rgba(255,62,165,.5)}
+  .seg button.on{color:#fff;background:var(--cyan);border-color:var(--cyan);
+    box-shadow:0 6px 16px rgba(225,6,0,.28)}
+  .seg button.on.pinkb{background:#111113;border-color:#111113;color:#fff;
+    box-shadow:0 6px 16px rgba(17,17,19,.25)}
   .row3{display:flex;gap:10px;flex-wrap:wrap}
   .row3 .fld{flex:1;min-width:130px}
   select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
     color:var(--ink);font:inherit;font-weight:600;padding:8px 10px}
-  .bigbtn{display:block;width:100%;margin-top:20px;background:var(--lime);color:#0d1a06;border:0;
+  .bigbtn{display:block;width:100%;margin-top:20px;background:var(--pink);color:#fff;border:0;
     border-radius:12px;font-family:"Orbitron",sans-serif;font-weight:900;font-size:19px;
-    letter-spacing:1px;padding:14px;box-shadow:0 0 22px rgba(166,255,62,.35)}
+    letter-spacing:1px;padding:14px;box-shadow:0 10px 22px rgba(225,6,0,.3)}
   .bigbtn:active{transform:scale(.98)}
-  .bigbtn.alt{background:var(--cyan);color:#06121a;box-shadow:0 0 22px rgba(34,230,255,.35)}
+  .bigbtn.alt{background:#111113;color:#fff;box-shadow:0 10px 22px rgba(17,17,19,.22)}
   .bigbtn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;
     font-size:15px;padding:11px}
   .orline{text-align:center;color:var(--dim);margin:14px 0 4px;font-weight:700;letter-spacing:2px}
@@ -67,7 +69,7 @@
     color:var(--ink);font:inherit;font-weight:700;padding:8px 12px;text-transform:uppercase;
     letter-spacing:3px;text-align:center;min-width:0}
   .joinrow button{background:var(--pink);border:0;border-radius:10px;color:#fff;font-weight:800;padding:8px 18px}
-  .invite{background:#1b1030;border:1px solid var(--pink);border-radius:12px;padding:12px 14px;
+  .invite{background:#fdecea;border:1px solid var(--pink);border-radius:12px;padding:12px 14px;
     margin-bottom:14px;text-align:center;font-weight:600}
   .invite b{color:var(--pink);letter-spacing:2px}
   .err{color:var(--red);font-weight:700;min-height:22px;text-align:center;margin-top:8px}
@@ -75,13 +77,13 @@
   .howto b{color:var(--ink)}
   .howto ul{margin:6px 0 0;padding-left:20px}
   .howto li{margin:3px 0}
-  kbd{background:#1c1c3d;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+  kbd{background:#ecece7;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
     padding:0 6px;font-family:inherit;font-weight:700;color:var(--ink);font-size:14px}
 
   /* ---------- lobby ---------- */
   .codebox{text-align:center}
   .roomcode{font-family:"Orbitron",sans-serif;font-size:42px;font-weight:900;letter-spacing:10px;
-    color:var(--amber);text-shadow:0 0 18px rgba(255,201,62,.6);margin:4px 0 10px}
+    color:var(--pink);margin:4px 0 10px}
   .copyrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .copyrow button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
     color:var(--ink);font-weight:700;padding:8px 14px}
@@ -96,12 +98,14 @@
   #screen-game{position:fixed;inset:0;z-index:30;background:#05050f;overflow:hidden}
   .hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;
     flex-wrap:nowrap;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 16px;
-    background:linear-gradient(180deg,rgba(4,4,16,.85),rgba(4,4,16,0));pointer-events:none}
-  .hud .pill{background:rgba(13,13,33,.8);border:1px solid var(--line);border-radius:999px;
-    padding:5px 12px;font-family:"Orbitron",sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;white-space:nowrap}
+    background:linear-gradient(180deg,rgba(250,250,248,.94),rgba(250,250,248,0));pointer-events:none}
+  .hud .pill{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;font-family:"Orbitron",sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;white-space:nowrap;
+    box-shadow:0 2px 8px rgba(17,17,19,.12)}
   .hud .pill b{color:var(--cyan)}
   .hud .sp{flex:1}
-  .hud button{background:rgba(13,13,33,.8);border:1px solid var(--line);border-radius:999px;
+  .hud button{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;
+    box-shadow:0 2px 8px rgba(17,17,19,.12);
     color:var(--ink);font-weight:700;padding:5px 13px;pointer-events:auto;white-space:nowrap}
   .gamelayout{position:absolute;inset:0}
   .stage{position:absolute;inset:0}
@@ -114,29 +118,31 @@
   #banner small{display:block;font-size:clamp(14px,2.6vw,20px);color:var(--amber);letter-spacing:1px;margin-top:8px}
   .boostrow{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;
     display:flex;align-items:center;gap:10px;width:min(430px,52vw);
-    background:rgba(13,13,33,.78);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+    background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+    box-shadow:0 2px 8px rgba(17,17,19,.12)}
   body.istouch .boostrow{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
   .boostrow .blab{font-family:"Orbitron",sans-serif;font-size:12px;letter-spacing:1px;color:var(--cyan);white-space:nowrap}
-  .boostbar{flex:1;height:16px;background:#14142e;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .boostbar{flex:1;height:16px;background:#e4e4dd;border:1px solid var(--line);border-radius:999px;overflow:hidden}
   .boostfill{height:100%;width:50%;background:var(--cyan);border-radius:999px;
-    box-shadow:0 0 12px rgba(34,230,255,.8);transition:width .08s linear}
-  .boostfill.low{background:var(--red);box-shadow:0 0 12px rgba(255,71,87,.8)}
+    box-shadow:0 0 10px rgba(225,6,0,.4);transition:width .08s linear}
+  .boostfill.low{background:#8f0400;box-shadow:none}
   .side{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));right:8px;width:224px;z-index:5;
     display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 150px)}
   body.sideoff .side{display:none}
-  .sidecard{background:rgba(13,13,33,.84);border:1px solid var(--line);border-radius:12px;padding:9px 11px;overflow:hidden}
+  .sidecard{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;padding:9px 11px;overflow:hidden;
+    box-shadow:0 2px 10px rgba(17,17,19,.12)}
   .sidecard h3{font-size:13px;letter-spacing:2px;color:var(--cyan);margin-bottom:8px}
   .lb{list-style:none;margin:0;padding:0}
-  .lb li{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #1b1b3d;font-weight:600}
+  .lb li{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:600}
   .lb li:last-child{border-bottom:0}
   .lb .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lb .hearts{color:var(--red);font-size:13px;letter-spacing:1px;white-space:nowrap}
-  .lb .pts{font-family:"Orbitron",sans-serif;font-weight:700;color:var(--amber);min-width:34px;text-align:right}
+  .lb .pts{font-family:"Orbitron",sans-serif;font-weight:700;color:var(--pink);min-width:34px;text-align:right}
   .lb li.out{opacity:.45}
   .lb li.out .nm{text-decoration:line-through}
-  .lb li.me{background:rgba(34,230,255,.08);border-radius:8px}
+  .lb li.me{background:rgba(225,6,0,.07);border-radius:8px}
   .feed{list-style:none;margin:0;padding:0;font-size:14px;color:var(--dim);max-height:104px;overflow:hidden}
-  .feed li{padding:3px 0;border-bottom:1px dashed #1b1b3d}
+  .feed li{padding:3px 0;border-bottom:1px dashed #dcdcd4}
   .feed li:last-child{border-bottom:0}
   .feed b{color:var(--ink)}
   .emotes{display:flex;gap:6px;flex-wrap:wrap}
@@ -152,9 +158,9 @@
   .tbtn{flex:1;min-height:60px;border-radius:14px;border:1px solid var(--line);
     background:var(--panel2);color:var(--ink);font-family:"Orbitron",sans-serif;font-weight:700;
     font-size:15px;letter-spacing:1px}
-  .tbtn.on{background:var(--cyan);color:#06121a}
-  .tbtn.boostb{border-color:var(--amber);color:var(--amber)}
-  .tbtn.boostb.on{background:var(--amber);color:#1a1206}
+  .tbtn.on{background:var(--cyan);color:#fff}
+  .tbtn.boostb{border-color:var(--pink);color:var(--pink)}
+  .tbtn.boostb.on{background:var(--pink);color:#fff}
   body.istouch .touch{display:flex}
   @media (max-width:840px){
     .touch{display:flex}
@@ -176,20 +182,21 @@
   }
 
   /* ---------- podium ---------- */
+  #screen-podium h2{font-family:"Syne",sans-serif;font-weight:800}
   .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:22px 0 6px}
   .ped{text-align:center;width:30%;max-width:170px}
   .ped .carpic{font-size:44px}
   .ped .pname{font-weight:800;font-size:17px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ped .ppts{color:var(--amber);font-family:"Orbitron",sans-serif;font-weight:700}
+  .ped .ppts{color:var(--pink);font-family:"Orbitron",sans-serif;font-weight:700}
   .ped .block{border-radius:10px 10px 0 0;margin-top:8px;display:flex;align-items:flex-start;justify-content:center;
     font-family:"Orbitron",sans-serif;font-weight:900;font-size:26px;padding-top:8px;color:#0a0a18}
-  .ped.p1 .block{height:110px;background:var(--amber);box-shadow:0 0 26px rgba(255,201,62,.45)}
-  .ped.p2 .block{height:78px;background:#cfd6ff}
-  .ped.p3 .block{height:54px;background:#e08a4c}
+  .ped.p1 .block{height:110px;background:var(--pink);color:#fff;box-shadow:0 10px 24px rgba(225,6,0,.3)}
+  .ped.p2 .block{height:78px;background:#e6e6df}
+  .ped.p3 .block{height:54px;background:#d5d5cc}
   .ptable{width:100%;border-collapse:collapse;margin-top:10px}
-  .ptable td,.ptable th{padding:8px 6px;border-bottom:1px solid #1b1b3d;text-align:left}
+  .ptable td,.ptable th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
   .ptable th{font-family:"Orbitron",sans-serif;font-size:12px;letter-spacing:1px;color:var(--cyan)}
-  .ptable td:last-child,.ptable th:last-child{text-align:right;font-family:"Orbitron",sans-serif;color:var(--amber)}
+  .ptable td:last-child,.ptable th:last-child{text-align:right;font-family:"Orbitron",sans-serif;color:var(--pink)}
   .confetti{position:fixed;top:-12px;width:9px;height:15px;z-index:50;pointer-events:none;
     animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -281,6 +288,7 @@
       <ul>
         <li><b>Drive:</b> <kbd>W A S D</kbd> or <kbd>↑ ← ↓ →</kbd> — hold <kbd>S</kbd>/<kbd>↓</kbd> while steering to handbrake-drift. <b>Boost:</b> <kbd>Space</kbd>. On touch screens use the on-screen pedals.</li>
         <li><b>Pass &amp; Play:</b> Player 1 uses <kbd>WASD</kbd> + <kbd>Space</kbd>, Player 2 uses <kbd>Arrows</kbd> + <kbd>Enter</kbd>.</li>
+        <li><b>Finding your car:</b> yours always wears a glowing white ring on the ground and a bright <b>YOU</b> tag with an arrow above it — it stays visible on top, even in a pile-up. In Pass &amp; Play, Player 2 gets a cyan <b>P2</b> tag instead.</li>
         <li><b>Knockouts:</b> ram a rival at high speed to take one of their 3 lives. Push them into barriers for bonus chaos. Oil slicks spin you out; cyan pads and orbs refill your boost.</li>
         <li><b>Scoring:</b> +3 per knockout, round places pay 12 / 8 / 6 / 5 / 4 / 3 / 2 / 1. Most points after all rounds takes the podium.</li>
       </ul>
@@ -409,6 +417,7 @@ const COLORS=[
  {c:"#22e6ff",name:"Cyan"},{c:"#ff3ea5",name:"Pink"},{c:"#a6ff3e",name:"Lime"},
  {c:"#ffc93e",name:"Amber"},{c:"#b26bff",name:"Violet"},{c:"#ff6b3e",name:"Orange"},
  {c:"#3effc8",name:"Mint"},{c:"#ff4757",name:"Red"}];
+const REDUCED=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const EMOTES=["😀","😎","🔥","💥","😱","🏆","👏","🚀"];
 const PLACE_PTS=[12,8,6,5,4,3,2,1];
 
@@ -894,9 +903,45 @@ function draw(){
  ctx.globalAlpha=1;
  // cars
  for(const c of G.cars)drawCar(c);
+ // own-car tags drawn last, so they stay on top even in a pile-up
+ for(const c of G.cars)drawYouTag(c);
+}
+/* pulsing ground ring under the local player's own car — drawn with the car,
+   so it tracks it through drifts, spins and respawn blinks */
+function drawMeRing(c,mine){
+ const pulse=REDUCED?0:Math.sin(performance.now()/1000*5)*3;
+ ctx.save();ctx.translate(c.x,c.y);
+ ctx.shadowColor=mine?"#a6ff3e":"#22e6ff";ctx.shadowBlur=16;
+ ctx.strokeStyle="#ffffff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(0,3,29+pulse,21+pulse*.7,0,0,TAU);ctx.stroke();
+ ctx.shadowBlur=0;
+ ctx.strokeStyle=mine?"rgba(166,255,62,.65)":"rgba(34,230,255,.6)";ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(0,3,37+pulse,27+pulse*.7,0,0,TAU);ctx.stroke();
+ ctx.restore();
+}
+/* bright "YOU" pill + arrow above the local player's car — drawn in a final
+   pass over every car, so it is never hidden behind a rival in a crowd */
+function drawYouTag(c){
+ const mine=c.kind==="human1"||c.kind==="me", p2c=c.kind==="human2";
+ if((!mine&&!p2c)||c.deadT>0)return;
+ const bob=REDUCED?0:Math.sin(performance.now()/1000*4)*2.5;
+ const ly=c.y-64+bob;
+ ctx.save();ctx.translate(c.x,0);
+ ctx.font="900 13px Orbitron,sans-serif";ctx.textAlign="center";
+ const txt=mine?"YOU":"P2";
+ const w=ctx.measureText(txt).width+18;
+ ctx.shadowColor=mine?"#a6ff3e":"#22e6ff";ctx.shadowBlur=14;
+ ctx.fillStyle=mine?"#a6ff3e":"#22e6ff";
+ roundRect(-w/2,ly-11,w,21,10);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-6,ly+9);ctx.lineTo(6,ly+9);ctx.lineTo(0,ly+18);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle=mine?"#0d1a06":"#06121a";
+ ctx.fillText(txt,0,ly+4.5);
+ ctx.restore();
 }
 function drawCar(c){
  if(c.deadT>0)return; // exploded, respawning
+ const mine=c.kind==="human1"||c.kind==="me", p2c=c.kind==="human2";
+ if(mine||p2c)drawMeRing(c,mine);
  // skids
  ctx.save();ctx.strokeStyle="rgba(160,170,220,.35)";ctx.lineWidth=3;ctx.beginPath();
  let started=false;for(const s of c.skid){if(!started){ctx.moveTo(s.x,s.y);started=true;}else ctx.lineTo(s.x,s.y);}
@@ -930,8 +975,9 @@ function drawCar(c){
  if(c.emoteT>0&&c.emote){
   ctx.save();ctx.font="24px sans-serif";ctx.textAlign="center";
   const bob=Math.sin(performance.now()/160)*2;
-  ctx.fillStyle="rgba(10,10,26,.85)";roundRectAt(c.x-17,c.y-78+bob,34,30,9);ctx.fill();
-  ctx.fillText(c.emote,c.x,c.y-55+bob);ctx.restore();}
+  const ey=c.y-((c.kind==="human1"||c.kind==="me"||c.kind==="human2")?100:78)+bob;
+  ctx.fillStyle="rgba(10,10,26,.85)";roundRectAt(c.x-17,ey,34,30,9);ctx.fill();
+  ctx.fillText(c.emote,c.x,ey+23);ctx.restore();}
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}

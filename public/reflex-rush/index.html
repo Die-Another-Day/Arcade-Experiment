@@ -3,27 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Reflex Rush — Arqadex</title>
     <meta name="description" content="Reflex Rush: wait for the green signal and tap as fast as you can. 5 rounds, false starts penalised, 2–10 players — solo vs bots, pass & play, or online rooms." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&family=Orbitron:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
     <style>
       :root{
-        --bg:#edf0f8; --surface:#ffffff; --surface2:#f4f6fc; --ink:#181b30; --muted:#5c6178;
-        --line:#dde2f0; --accent:#ff4757; --accent-ink:#ffffff; --amber:#ff8f1f;
+        color-scheme: light;
+        --bg:#fafaf8; --surface:#ffffff; --surface2:#f3f2ee; --ink:#111113; --muted:#5b5c61;
+        --line:#e4e2da; --accent:#e10600; --accent-ink:#ffffff; --amber:#e10600;
         --go:#0dbd68; --go-dark:#079e55; --wait:#e5484d; --gold:#f5b301; --silver:#9aa3b8; --bronze:#cd7f32;
-        --chip:#e8ecf7; --shadow:0 10px 30px rgba(24,27,48,.10);
+        --chip:#efeee9; --shadow:0 10px 30px rgba(17,17,19,.08);
         --pad-idle:#3a3f5c;
-      }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#0f1120; --surface:#1b1e33; --surface2:#232642; --ink:#f2f3fb; --muted:#a7abc6;
-          --line:#2e3257; --chip:#262a4a; --shadow:0 10px 30px rgba(0,0,0,.45); --pad-idle:#2c3054;
-        }
       }
       *{ box-sizing:border-box; }
       html{ -webkit-text-size-adjust:100%; }
@@ -37,22 +32,22 @@
       .wrap{ max-width:720px; margin:0 auto; padding:18px 16px 48px; }
       header.top{ text-align:center; padding:10px 0 4px; }
       .logo{
-        font-family:"Baloo 2", "Nunito", sans-serif; font-weight:800; font-size:clamp(2.2rem, 8vw, 3.4rem);
+        font-family:"Syne", sans-serif; font-weight:800; font-size:clamp(2.2rem, 8vw, 3.4rem);
         letter-spacing:.5px; line-height:1; margin:0;
       }
       .logo .zap{ color:var(--amber); }
       .logo .rush{ color:var(--accent); }
       .tagline{ color:var(--muted); font-weight:700; margin:6px 0 0; font-size:1rem; }
-      .arq{ display:inline-block; margin-top:8px; font-size:.72rem; font-weight:900; letter-spacing:2.5px; color:var(--muted); text-transform:uppercase; }
+      .arq{ display:inline-block; margin-top:8px; font-family:"Orbitron", sans-serif; font-size:.72rem; font-weight:700; letter-spacing:2.5px; color:var(--muted); text-transform:uppercase; }
       .card{
         background:var(--surface); border:1px solid var(--line); border-radius:20px;
         box-shadow:var(--shadow); padding:20px; margin-top:16px;
       }
       .hidden{ display:none !important; }
-      h2{ font-family:"Baloo 2", sans-serif; font-size:1.45rem; margin:0 0 6px; }
-      h3{ font-family:"Baloo 2", sans-serif; font-size:1.1rem; margin:0 0 8px; }
+      h2{ font-family:"Syne", sans-serif; font-weight:800; font-size:1.45rem; margin:0 0 6px; }
+      h3{ font-family:"Syne", sans-serif; font-weight:700; font-size:1.1rem; margin:0 0 8px; }
       p.note{ color:var(--muted); font-weight:600; margin:4px 0 0; font-size:.95rem; }
-      label.flabel{ display:block; font-weight:900; font-size:.82rem; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+      label.flabel{ display:block; font-family:"Orbitron", sans-serif; font-weight:700; font-size:.78rem; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
       input[type="text"], select{
         width:100%; padding:10px 14px; font-size:1.05rem; font-weight:800; color:var(--ink);
         background:var(--surface2); border:2px solid var(--line); border-radius:12px; outline:none;
@@ -73,37 +68,37 @@
       .modeBtn:active{ transform:scale(.97); }
       .modeBtn:hover{ border-color:var(--accent); }
       .modeBtn .micon{ font-size:1.7rem; display:block; margin-bottom:6px; }
-      .modeBtn .mtitle{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.12rem; display:block; }
+      .modeBtn .mtitle{ font-family:"Orbitron", sans-serif; font-weight:700; font-size:1.02rem; letter-spacing:.3px; display:block; }
       .modeBtn .msub{ color:var(--muted); font-weight:700; font-size:.85rem; display:block; margin-top:2px; }
       .btn{
-        border:none; border-radius:14px; padding:12px 20px; font-weight:900; font-size:1.05rem;
+        border:none; border-radius:14px; padding:12px 20px; font-family:"Orbitron", sans-serif; font-weight:700; letter-spacing:.4px; font-size:.98rem;
         background:var(--accent); color:var(--accent-ink); width:100%; transition:transform .08s ease, filter .15s ease;
       }
       .btn:active{ transform:scale(.98); }
       .btn:disabled{ opacity:.45; cursor:not-allowed; }
-      .btn.green{ background:var(--go); }
+      .btn.green{ background:var(--accent); }
       .btn.ghost{ background:var(--surface2); color:var(--ink); border:2px solid var(--line); }
-      .btn.amber{ background:var(--amber); color:#231600; }
+      .btn.amber{ background:var(--accent); color:#ffffff; }
       .btnRow{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
       .btnRow .btn{ flex:1 1 140px; }
       .howto{ display:grid; gap:8px; margin-top:10px; }
       .howto div{ display:flex; gap:10px; align-items:flex-start; font-weight:700; color:var(--ink); }
       .howto .n{
-        flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--amber); color:#231600;
-        display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.9rem; margin-top:1px;
+        flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#ffffff;
+        display:flex; align-items:center; justify-content:center; font-family:"Orbitron", sans-serif; font-weight:700; font-size:.85rem; margin-top:1px;
       }
       .howto span{ color:var(--muted); font-weight:700; }
       .howto b{ color:var(--ink); }
       /* game */
       .roundBar{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-      .roundLabel{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.25rem; }
+      .roundLabel{ font-family:"Orbitron", sans-serif; font-weight:700; font-size:1.1rem; letter-spacing:.4px; }
       .dots{ display:flex; gap:6px; }
       .dot{ width:14px; height:14px; border-radius:50%; background:var(--chip); border:2px solid var(--line); }
-      .dot.done{ background:var(--amber); border-color:var(--amber); }
+      .dot.done{ background:var(--ink); border-color:var(--ink); }
       .dot.now{ background:var(--accent); border-color:var(--accent); }
       .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
       .chip{
-        background:var(--chip); border-radius:999px; padding:6px 12px; font-weight:800; font-size:.85rem;
+        background:var(--chip); border-radius:999px; padding:6px 12px; font-family:"Orbitron", sans-serif; font-weight:600; font-size:.78rem; letter-spacing:.2px;
         display:inline-flex; gap:6px; align-items:center; border:2px solid transparent;
       }
       .chip.me{ border-color:var(--amber); }
@@ -173,7 +168,7 @@
       }
       /* tables */
       table.lb{ width:100%; border-collapse:collapse; margin-top:10px; }
-      table.lb th{ text-align:left; font-size:.75rem; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); padding:8px 8px; border-bottom:2px solid var(--line); }
+      table.lb th{ text-align:left; font-family:"Orbitron", sans-serif; font-size:.7rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); padding:8px 8px; border-bottom:2px solid var(--line); }
       table.lb td{ padding:10px 8px; font-weight:800; border-bottom:1px solid var(--line); vertical-align:middle; }
       table.lb tr.me td{ background:var(--surface2); }
       table.lb td.num, table.lb th.num{ text-align:right; font-variant-numeric:tabular-nums; }
@@ -183,26 +178,26 @@
       /* podium */
       .podium{ display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:22px 0 6px; }
       .stand{ text-align:center; flex:0 1 150px; }
-      .stand .who{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1rem; margin-bottom:6px; word-break:break-word; }
+      .stand .who{ font-family:"Syne", sans-serif; font-weight:800; font-size:1rem; margin-bottom:6px; word-break:break-word; }
       .stand .ms{ font-weight:900; color:var(--muted); font-size:.85rem; margin-bottom:8px; }
       .stand .block{ border-radius:12px 12px 0 0; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; font-size:1.6rem; }
       .stand.p1 .block{ height:110px; background:var(--gold); }
       .stand.p2 .block{ height:78px; background:var(--silver); }
       .stand.p3 .block{ height:56px; background:var(--bronze); }
       .champBanner{
-        text-align:center; font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.5rem; margin-top:4px;
+        text-align:center; font-family:"Syne", sans-serif; font-weight:800; font-size:1.5rem; margin-top:4px;
       }
       /* lobby */
       .codeBig{
-        font-family:"Baloo 2", sans-serif; font-weight:800; font-size:2.6rem; letter-spacing:8px; text-align:center;
-        background:var(--surface2); border:2px dashed var(--amber); border-radius:16px; padding:10px 6px 10px 14px; margin-top:8px;
+        font-family:"Orbitron", sans-serif; font-weight:800; font-size:2.4rem; letter-spacing:8px; text-align:center;
+        background:var(--surface2); border:2px dashed var(--accent); border-radius:16px; padding:10px 6px 10px 14px; margin-top:8px;
       }
       .playerList{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
       .playerList li{
         display:flex; align-items:center; gap:10px; background:var(--surface2); border:1px solid var(--line);
         border-radius:12px; padding:10px 14px; font-weight:800;
       }
-      .playerList .tag{ margin-left:auto; font-size:.75rem; font-weight:900; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+      .playerList .tag{ margin-left:auto; font-family:"Orbitron", sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
       .status{ margin-top:10px; font-weight:800; color:var(--muted); min-height:1.4em; text-align:center; }
       .status.err{ color:var(--wait); }
       /* emotes */
@@ -223,8 +218,8 @@
       @keyframes fall{ to{ transform:translateY(105vh) rotate(720deg); } }
       .statRow{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
       .statBox{ flex:1 1 100px; background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
-      .statBox .v{ font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1.35rem; }
-      .statBox .k{ font-size:.72rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+      .statBox .v{ font-family:"Syne", sans-serif; font-weight:800; font-size:1.35rem; }
+      .statBox .k{ font-family:"Orbitron", sans-serif; font-size:.68rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
       .passNames{ display:grid; gap:8px; margin-top:6px; }
       .footerNote{ text-align:center; color:var(--muted); font-weight:700; font-size:.85rem; margin-top:22px; }
       @media (prefers-reduced-motion: reduce){

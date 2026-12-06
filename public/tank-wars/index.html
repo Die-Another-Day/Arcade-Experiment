@@ -3,58 +3,55 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>Tank Wars</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Orbitron:wght@600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg:#eef3ee; --panel:#ffffff; --panel2:#f4f7f2; --ink:#1d2a22; --muted:#5c6f63;
-  --line:#d8e2d8; --accent:#ff7a1a; --accent-d:#e05f00; --teal:#0ea47f; --red:#e5484d; --blue:#2f7fe0;
-  --shadow:0 10px 30px rgba(29,42,34,.12);
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#121a15; --panel:#1c2620; --panel2:#232f28; --ink:#eef5ef; --muted:#a7bcb0; --line:#33443a; --shadow:0 10px 30px rgba(0,0,0,.45); }
+  --bg:#fafaf8; --panel:#ffffff; --panel2:#f3f3f0; --ink:#111113; --muted:#5b5b60;
+  --line:#e2e2dc; --accent:#e10600; --accent-d:#b00500; --teal:#2456c8; --red:#e10600; --blue:#2456c8;
+  --shadow:0 10px 30px rgba(17,17,19,.10);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
-h1,h2,h3,.disp{font-family:"Baloo 2","Nunito",sans-serif}
+h1,h2,h3,.disp{font-family:"Syne","Nunito",sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:10px 12px 28px}
 .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
-.logo{font-family:"Baloo 2";font-weight:800;font-size:26px;letter-spacing:.5px}
+.logo{font-family:"Syne";font-weight:800;font-size:26px;letter-spacing:.5px}
 .logo span{color:var(--accent)}
 .tag{color:var(--muted);font-weight:700;font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
-label.lbl{display:block;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px}
+label.lbl{display:block;font-family:"Orbitron",sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px}
 .nameRow{display:flex;gap:8px}
 .nameRow input{flex:1}
 input[type=text],select{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;color:var(--ink);width:100%}
 input[type=text]:focus,select:focus{outline:none;border-color:var(--accent)}
-.btn{border:none;border-radius:12px;padding:10px 18px;font:inherit;font-weight:900;cursor:pointer;background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+.btn{border:none;border-radius:12px;padding:10px 18px;font-family:"Orbitron",sans-serif;font-size:14px;font-weight:700;letter-spacing:.03em;cursor:pointer;background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent-d);color:#fff;font-size:17px}
-.btn.teal{background:var(--teal);border-color:#0a7d5e;color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent-d);color:#fff;font-size:16px}
+.btn.teal{background:var(--teal);border-color:#1a41a0;color:#fff}
 .btn.big{width:100%;padding:14px;font-size:19px;border-radius:14px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .dice{font-size:19px;padding:6px 12px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1;min-width:96px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font:inherit;font-weight:900;padding:9px 6px;cursor:pointer;color:var(--ink)}
+.seg button{flex:1;min-width:96px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-family:"Orbitron",sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;padding:9px 6px;cursor:pointer;color:var(--ink)}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg button.on small{color:inherit;opacity:.75}
-.seg small{display:block;font-weight:700;font-size:11px;color:var(--muted)}
+.seg small{display:block;font-family:"Nunito",sans-serif;font-weight:700;font-size:11px;letter-spacing:0;color:var(--muted);margin-top:2px}
 input[type=range]{width:100%;accent-color:var(--accent);min-height:2.25rem}
 .hint{color:var(--muted);font-weight:700;font-size:13px;line-height:1.45}
 .howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 @media(max-width:760px){.howto{grid-template-columns:1fr}}
 .howto div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700}
-.howto b{display:block;font-family:"Baloo 2";font-size:15px;margin-bottom:2px}
+.howto b{display:block;font-family:"Syne";font-size:15px;margin-bottom:2px}
 .hidden{display:none!important}
 /* game layout — full-screen arena, HUD/panels are compact overlays */
 #scrGame{position:fixed;inset:0;z-index:30;background:#1c2a1a}
@@ -64,35 +61,34 @@ body.playing{overflow:hidden}
 canvas#cv{display:block;background:#2e4028;touch-action:none}
 .arenaBox .touch{z-index:4}
 .countNum{z-index:3}
-.hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px 16px;padding-top:calc(8px + env(safe-area-inset-top));pointer-events:none;background:linear-gradient(rgba(10,16,10,.62),rgba(10,16,10,0))}
+.hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px 16px;padding-top:calc(8px + env(safe-area-inset-top));pointer-events:none;background:linear-gradient(rgba(250,250,248,.94),rgba(250,250,248,0))}
 .hud .btn{pointer-events:auto}
-.hud .chip,.hud .hpWrap{background:rgba(13,22,15,.8);color:#eef5ef;border-color:rgba(255,255,255,.18);box-shadow:none}
-.hud .chip b{color:#ffb37a}
+.hud .chip,.hud .hpWrap{background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:0 4px 14px rgba(17,17,19,.14)}
+.hud .chip b{color:var(--accent)}
 #controlsHint{display:none}
 /* side panels as overlays */
 .sideOverlay{position:absolute;inset:0;z-index:5;pointer-events:none}
-.sideOverlay .sideCard{position:absolute;background:rgba(13,22,15,.74);color:#eef5ef;border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:none;padding:8px 10px;margin:0;backdrop-filter:blur(3px)}
+.sideOverlay .sideCard{position:absolute;background:rgba(255,255,255,.93);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(17,17,19,.16);padding:8px 10px;margin:0;backdrop-filter:blur(3px)}
 .sideOverlay .sideCard h3{font-size:14px;margin:0 0 6px}
 .lbCard{top:60px;right:8px;width:198px}
 .emoCard{top:60px;left:8px}
 .emoCard .emotes{max-width:196px}
 .feedCard{left:8px;bottom:calc(10px + env(safe-area-inset-bottom));width:252px}
 .sideOverlay .lbRow{font-size:13px;padding:4px 5px}
-.sideOverlay .lbRow.me{background:rgba(255,255,255,.14)}
-.sideOverlay .lbRow .st{color:#ffb37a}
-.sideOverlay .feed{color:#cfe0d2;font-size:12px;max-height:104px}
-.sideOverlay .feed div b{color:#fff}
-.sideOverlay .emotes button{width:34px;height:34px;font-size:17px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);pointer-events:auto}
+.sideOverlay .lbRow.me{background:var(--panel2)}
+.sideOverlay .lbRow .st{color:var(--accent-d)}
+.sideOverlay .feed{color:var(--muted);font-size:12px;max-height:104px}
+.sideOverlay .feed div b{color:var(--ink)}
+.sideOverlay .emotes button{width:34px;height:34px;font-size:17px;background:var(--panel2);border-color:var(--line);pointer-events:auto}
 @media(max-width:700px){.lbCard,.emoCard{top:106px}.lbCard{width:158px}.sideOverlay .lbRow{font-size:12px}}
 @media(pointer:coarse){.feedCard{bottom:150px;width:210px}}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;box-shadow:var(--shadow)}
+.chip{font-family:"Orbitron",sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:var(--shadow)}
 .chip b{color:var(--accent-d)}
 .hpWrap{flex:1;min-width:140px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
 .hpBar{flex:1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
 .hpFill{height:100%;background:linear-gradient(90deg,#37c978,#8be04e);border-radius:99px;transition:width .15s}
 .buffs{display:flex;gap:6px}
-.buff{background:#fff3e6;border:1.5px solid var(--accent);color:#9a4a00;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900}
-@media (prefers-color-scheme: dark){.buff{background:#3a2a18;color:#ffb37a}}
+.buff{background:#fdeceb;border:1.5px solid var(--accent);color:#8f0400;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900}
 .sideCard{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
 .sideCard h3{margin:0 0 8px;font-size:17px}
 .lbRow{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px;font-weight:800;font-size:14px}
@@ -109,20 +105,20 @@ canvas#cv{display:block;background:#2e4028;touch-action:none}
 body.playing.touchOn .touch{display:flex}
 .stick{pointer-events:auto;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);position:relative;flex:none}
 .knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.75);left:33px;top:33px}
-.fireBtn{pointer-events:auto;width:86px;height:86px;border-radius:50%;background:var(--accent);border:3px solid #fff;color:#fff;font-family:"Baloo 2";font-weight:800;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.fireBtn{pointer-events:auto;width:86px;height:86px;border-radius:50%;background:var(--accent);border:3px solid #fff;color:#fff;font-family:"Orbitron";font-weight:800;font-size:15px;letter-spacing:.04em;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .fireBtn:active{background:var(--accent-d)}
 /* overlays */
-.overlay{position:fixed;inset:0;background:rgba(10,18,12,.62);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
+.overlay{position:fixed;inset:0;background:rgba(17,17,19,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
 .sheet{background:var(--panel);border-radius:20px;max-width:520px;width:100%;padding:22px;box-shadow:var(--shadow);max-height:92vh;overflow:auto;text-align:center}
 .sheet h2{margin:0 0 4px;font-size:30px}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 6px}
 .pod{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900}
-.pod .col{width:86px;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;color:#fff;font-family:"Baloo 2";font-size:22px}
+.pod .col{width:86px;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;color:#fff;font-family:"Syne";font-weight:800;font-size:22px}
 .pod .tankSw{width:44px;height:34px;border-radius:8px;border:3px solid rgba(0,0,0,.2)}
-.codeBig{font-family:"Baloo 2";font-size:42px;letter-spacing:.35em;font-weight:800;color:var(--accent-d);text-align:center;padding-left:.35em}
+.codeBig{font-family:"Orbitron";font-size:42px;letter-spacing:.35em;font-weight:800;color:var(--accent);text-align:center;padding-left:.35em}
 .lobbyRow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:var(--panel2);margin-bottom:6px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:900;z-index:60;box-shadow:var(--shadow);max-width:92vw;text-align:center}
-.countNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2";font-size:110px;font-weight:800;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6);pointer-events:none}
+.countNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Syne";font-size:110px;font-weight:800;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6);pointer-events:none}
 .kbd{background:var(--panel2);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 7px;font-weight:900;font-size:12px}
 </style>
 </head>
@@ -609,11 +605,21 @@ function tankHit(t,s){return Math.hypot(t.x-s.x,t.y-s.y)<16+s.r;}
 /* ================= render ================= */
 function drawTank(t,col,name,isMe,emote){
   ctx.save();ctx.translate(t.x,t.y);
+  if(isMe){
+    // pulsing highlight ring — your tank is always findable, even in a crowd
+    const pulse=1+Math.sin(performance.now()/280)*0.07;
+    ctx.save();ctx.scale(pulse,pulse);
+    ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);
+    ctx.strokeStyle="#ffd23a";ctx.lineWidth=3.5;ctx.shadowColor="rgba(255,210,58,.95)";ctx.shadowBlur=9;ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(0,0,31.5,0,Math.PI*2);ctx.strokeStyle="rgba(255,210,58,.4)";ctx.lineWidth=2;ctx.stroke();
+    ctx.restore();
+  }
   if(t.shield){ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.strokeStyle="rgba(80,170,255,.9)";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="rgba(80,170,255,.12)";ctx.fill();}
   // body
   ctx.save();ctx.rotate(t.bodyA);
   ctx.fillStyle="rgba(0,0,0,.25)";rr(-15,-12,32,26,7);ctx.fill();
   ctx.fillStyle=col;rr(-16,-13,34,26,7);ctx.fill();
+  if(isMe){ctx.strokeStyle="#ffffff";ctx.lineWidth=2.5;ctx.stroke();}
   ctx.fillStyle="rgba(0,0,0,.28)";rr(-16,-13,34,7,4);ctx.fill();rr(-16,6,34,7,4);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.35)";rr(-12,-9,10,18,4);ctx.fill();
   ctx.restore();
@@ -631,6 +637,19 @@ function drawTank(t,col,name,isMe,emote){
   ctx.fillStyle=t.hp>50?"#57d95e":t.hp>25?"#f2b705":"#e5484d";rr(t.x-19,t.y-33,38*Math.max(0,t.hp)/100,4,2);ctx.fill();
   ctx.font="800 11px Nunito";ctx.textAlign="center";ctx.fillStyle=isMe?"#ffd23a":"#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=3;
   ctx.fillText(name,t.x,t.y-40);ctx.shadowBlur=0;
+  if(isMe){
+    // bright "YOU" tag with a bobbing arrow, floating above the name — never hidden by the crowd
+    const bobY=Math.sin(performance.now()/300)*3,ly=t.y-66+bobY;
+    ctx.font="900 12px Nunito";ctx.textAlign="center";
+    const tw=ctx.measureText("YOU").width;
+    ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=5;
+    ctx.fillStyle="#ffd23a";rr(t.x-tw/2-10,ly-11,tw+20,18,9);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle="#ffffff";ctx.lineWidth=2;rr(t.x-tw/2-10,ly-11,tw+20,18,9);ctx.stroke();
+    ctx.fillStyle="#3a2a00";ctx.fillText("YOU",t.x,ly+3);
+    ctx.beginPath();ctx.moveTo(t.x-6,ly+8);ctx.lineTo(t.x+6,ly+8);ctx.lineTo(t.x,ly+15);ctx.closePath();
+    ctx.fillStyle="#ffd23a";ctx.fill();ctx.strokeStyle="#ffffff";ctx.lineWidth=1.5;ctx.stroke();
+  }
   if(emote){ctx.font="20px serif";ctx.fillText(emote,t.x+20,t.y-46);}
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -660,9 +679,8 @@ function render(){
   // shells
   G.shells.forEach(s=>{ctx.fillStyle=s.big?"#ff5a3c":"#ffd23a";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1.5;ctx.stroke();});
   // tanks
-  const me=localPlayers()[0];
   G.players.forEach(p=>{const t=p.tank;if(!t.alive){if(setup.rules==="respawn"&&G.phase==="play"){ctx.font="800 12px Nunito";ctx.textAlign="center";ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillText("💥 "+Math.ceil(t.respawnT)+"s",t.x,t.y);}return;}
-    drawTank(t,setup.battle==="team"?TEAMCOL[p.team]:p.color,p.name,me&&p.id===me.id,p.emoteT>0?p.emote:"");});
+    drawTank(t,setup.battle==="team"?TEAMCOL[p.team]:p.color,p.name,!!p.isLocal,p.emoteT>0?p.emote:"");});
   // particles
   G.parts.forEach(q=>{ctx.globalAlpha=1-q.t/q.life;ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill();});
   ctx.globalAlpha=1;

@@ -970,7 +970,20 @@ function render(){
     ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Baloo 2'"; ctx.textAlign = "center";
     ctx.save(); ctx.translate(wx-2, 120); ctx.rotate(-Math.PI/2); ctx.fillText("MAYHEM WALL", 0, 0); ctx.restore();
   }
-  // players
+  // players — stagger name tags so bunched racers' tags never overlap:
+  // each tag is lifted to the lowest level where its actual on-screen
+  // position clears every tag already placed near it.
+  ctx.font = "700 12px Nunito, sans-serif";
+  const placedTags = [];
+  for(const p of [...G.players].filter(q=>q.alive).sort((a,b)=>a.x-b.x)){
+    const tag = (p.kind==="me"||p.kind==="local" ? "⭐ " : "") + p.name;
+    const tw = ctx.measureText(tag).width + 12;
+    const pcx = p.x + p.w/2;
+    let lift = 0;
+    while(placedTags.some(q => Math.abs(q.cx - pcx) < (q.tw + tw)/2 + 4 && Math.abs((p.y - lift) - (q.y - q.lift)) < 20)) lift += 20;
+    p.tagLift = lift;
+    placedTags.push({cx: pcx, tw, y: p.y, lift});
+  }
   const sorted = [...G.players].sort((a,b)=>a.y-b.y);
   for(const p of sorted) drawPlayer(p, t);
   ctx.restore();
@@ -1016,13 +1029,14 @@ function drawPlayer(p, t){
   ctx.beginPath(); ctx.arc(cx + p.face*6 - 6, top + 18 - bob, 2.3, 0, 7); ctx.arc(cx + p.face*6 + 6, top + 18 - bob, 2.3, 0, 7); ctx.fill();
   ctx.strokeStyle = "#14273d"; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.arc(cx + p.face*3, top + 24 - bob, 4, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
-  // name tag
+  // name tag (lifted when nearby racers' tags would overlap)
+  const lift = p.tagLift || 0;
   ctx.font = "700 12px Nunito, sans-serif"; ctx.textAlign = "center";
   const label = (p.kind==="me"||p.kind==="local" ? "⭐ " : "") + p.name;
   const wdt = ctx.measureText(label).width + 12;
   ctx.fillStyle = "rgba(10,30,55,.55)";
-  roundRect(cx - wdt/2, top - 22 - bob, wdt, 16, 8); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.fillText(label, cx, top - 10 - bob);
+  roundRect(cx - wdt/2, top - 22 - bob - lift, wdt, 16, 8); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillText(label, cx, top - 10 - bob - lift);
   // emote bubble
   if(p.emote && t < p.emoteT){
     ctx.font = "24px serif";
@@ -1031,7 +1045,7 @@ function drawPlayer(p, t){
     ctx.fillText(p.emote, cx + 31, top - 29 - bob);
   }
   if(p.finished){
-    ctx.font = "20px serif"; ctx.fillText("🏁", cx, top - 30 - bob);
+    ctx.font = "20px serif"; ctx.fillText("🏁", cx, top - 30 - bob - lift);
   }
 }
 

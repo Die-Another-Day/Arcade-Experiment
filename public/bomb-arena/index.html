@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Bomb Arena — Play Free Online with Friends | Arqadex</title>
+    <meta name="description" content="Play Bomb Arena online free on Arqadex — place bombs, blast crates, grab power-ups and outlast up to 7 rivals. Solo vs bots, pass & play, or online rooms with a 6-letter code. No download." />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#fdf3e3; --bg2:#ffe8c7; --panel:#fffaf1; --panel2:#fff3dd;
+        --ink:#2b2118; --ink-soft:#6f5b45; --line:#ecd9b8;
+        --accent:#e8490f; --accent2:#f59e0b; --teal:#0e9594; --good:#1d9e62;
+        --danger:#d92b2b; --shadow:0 10px 30px rgba(120,72,10,.16);
+        --chip:#fff; --field:#fff;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#141021; --bg2:#1d1430; --panel:#221839; --panel2:#2a1f45;
+          --ink:#f6eedd; --ink-soft:#c9b894;
+          --line:#3d2f5e; --accent:#ff7a1a; --accent2:#ffb020; --teal:#2dd4bf;
+          --good:#34d399; --danger:#ff5a5a; --shadow:0 10px 30px rgba(0,0,0,.45);
+          --chip:#2a1f45; --field:#1a1230;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+        background:
+          radial-gradient(900px 500px at 85% -10%, rgba(245,158,11,.20), transparent 60%),
+          radial-gradient(700px 420px at -10% 110%, rgba(14,149,148,.16), transparent 60%),
+          linear-gradient(180deg,var(--bg),var(--bg2));
+        color:var(--ink); min-height:100vh;
+      }
+      h1,h2,h3,.display{ font-family:"Baloo 2","Nunito",system-ui,sans-serif; }
+      .wrap{ max-width:1060px; margin:0 auto; padding:14px 14px 40px; }
+      .hidden{ display:none !important; }
+
+      .hero{ text-align:center; padding:10px 6px 2px; }
+      .hero .bomb-badge{
+        width:74px;height:74px;margin:0 auto 6px;border-radius:22px;
+        background:linear-gradient(145deg,#2b2118,#4a3826);
+        display:flex;align-items:center;justify-content:center;
+        box-shadow:var(--shadow); transform:rotate(-4deg);
+      }
+      .hero h1{ font-size:clamp(2rem,6vw,3.1rem); margin:2px 0 0; letter-spacing:.5px; line-height:1.05; }
+      .hero h1 .boom{ color:var(--accent); }
+      .hero p{ color:var(--ink-soft); margin:6px auto 0; max-width:560px; font-size:1rem; }
+      .card{
+        background:var(--panel); border:1px solid var(--line); border-radius:18px;
+        box-shadow:var(--shadow); padding:16px; margin-top:14px;
+      }
+      .name-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+      .name-row .grow{ flex:1 1 200px; }
+      label.lbl{ display:block; font-weight:800; font-size:.85rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+      input[type="text"], select{
+        width:100%; padding:10px 12px; border-radius:12px; border:2px solid var(--line);
+        background:var(--field); color:var(--ink); font:inherit; font-weight:700; font-size:1rem;
+      }
+      input[type="text"]:focus, select:focus{ outline:none; border-color:var(--accent2); }
+      .btn{
+        font-family:"Baloo 2",sans-serif; font-weight:700; border:none; cursor:pointer;
+        border-radius:12px; padding:10px 18px; font-size:1rem; color:#fff;
+        background:linear-gradient(180deg,var(--accent2),var(--accent));
+        box-shadow:0 4px 0 #a33408, 0 8px 16px rgba(232,73,15,.25);
+        transition:transform .08s ease, box-shadow .08s ease; min-height:44px;
+      }
+      .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #a33408; }
+      .btn.secondary{ background:var(--panel2); color:var(--ink); box-shadow:0 4px 0 var(--line); border:1px solid var(--line); }
+      .btn.secondary:active{ box-shadow:0 1px 0 var(--line); }
+      .btn.teal{ background:linear-gradient(180deg,#14b8a6,#0e9594); box-shadow:0 4px 0 #0b6e6d, 0 8px 16px rgba(14,149,148,.25); }
+      .btn.teal:active{ box-shadow:0 1px 0 #0b6e6d; }
+      .btn:disabled{ opacity:.5; cursor:not-allowed; }
+      .btn.small{ padding:7px 12px; font-size:.9rem; min-height:38px; }
+      .icon-btn{ display:inline-flex; align-items:center; gap:7px; }
+      .modes{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+      @media (max-width:640px){ .modes{ grid-template-columns:1fr; } }
+      .mode{
+        text-align:left; cursor:pointer; border:2px solid var(--line); background:var(--panel);
+        border-radius:18px; padding:16px; box-shadow:var(--shadow); color:var(--ink);
+        font:inherit; transition:border-color .15s, transform .15s;
+      }
+      .mode:hover{ transform:translateY(-2px); }
+      .mode.sel{ border-color:var(--accent); }
+      .mode .m-ico{ font-size:1.7rem; line-height:1; }
+      .mode h3{ margin:8px 0 4px; font-size:1.15rem; }
+      .mode p{ margin:0; color:var(--ink-soft); font-size:.92rem; }
+      .opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:14px; }
+      .seg{ display:flex; gap:6px; flex-wrap:wrap; }
+      .seg button{
+        flex:1 1 auto; padding:9px 6px; border-radius:10px; border:2px solid var(--line);
+        background:var(--field); color:var(--ink); font:inherit; font-weight:800; cursor:pointer; min-height:42px;
+      }
+      .seg button.sel{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .start-row{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+      .start-row .btn.big{ flex:1 1 220px; font-size:1.2rem; padding:14px; }
+      .howto{ margin-top:14px; }
+      .howto h3{ margin:0 0 8px; }
+      .howto ul{ margin:0; padding-left:20px; color:var(--ink-soft); }
+      .howto li{ margin:4px 0; }
+      .keys{ display:inline-block; background:var(--panel2); border:1px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 7px; font-weight:800; color:var(--ink); font-size:.85em; }
+      .join-row{ display:flex; gap:10px; flex-wrap:wrap; }
+      .join-row input{ text-transform:uppercase; letter-spacing:.25em; text-align:center; font-size:1.15rem; }
+      .room-code{
+        font-family:"Baloo 2",sans-serif; font-size:2rem; letter-spacing:.3em; text-align:center;
+        background:var(--panel2); border:2px dashed var(--accent2); border-radius:14px; padding:8px 4px 8px 14px;
+      }
+      .plist{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+      .plist li{ display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-weight:700; }
+      .dot{ width:16px; height:16px; border-radius:50%; flex:0 0 auto; box-shadow:inset 0 -3px 5px rgba(0,0,0,.25); }
+      .tag{ margin-left:auto; font-size:.75rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); }
+      .note{ color:var(--ink-soft); font-size:.92rem; }
+      .err{ color:var(--danger); font-weight:700; min-height:1.2em; }
+
+      .game-layout{ display:grid; grid-template-columns:1fr 250px; gap:14px; align-items:start; }
+      @media (max-width:820px){ .game-layout{ grid-template-columns:1fr; } }
+      .stage{
+        background:#1c1428; border-radius:18px; padding:10px; box-shadow:var(--shadow);
+        border:1px solid var(--line); position:relative;
+      }
+      canvas#cv{ display:block; width:100%; height:auto; border-radius:10px; background:#274435; touch-action:none; }
+      .hud-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+      .timer{
+        font-family:"Baloo 2",sans-serif; font-size:1.5rem; font-weight:800; min-width:86px; text-align:center;
+        background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:4px 10px;
+      }
+      .timer.low{ color:var(--danger); animation:pulse 1s infinite; }
+      @keyframes pulse{ 50%{ transform:scale(1.06); } }
+      .round-label{ font-weight:800; color:var(--ink-soft); }
+      .side{ display:flex; flex-direction:column; gap:12px; }
+      .side .card{ margin-top:0; }
+      .side h3{ margin:0 0 8px; font-size:1rem; }
+      .chips{ display:grid; gap:8px; }
+      .chip{
+        display:flex; align-items:center; gap:8px; background:var(--chip); border:1px solid var(--line);
+        border-radius:12px; padding:7px 10px; font-weight:700; font-size:.92rem;
+      }
+      .chip.dead{ opacity:.45; filter:grayscale(.7); }
+      .chip .hearts{ margin-left:auto; letter-spacing:1px; font-size:.8rem; white-space:nowrap; }
+      .chip .score{ font-weight:800; color:var(--ink-soft); font-size:.85rem; }
+      .emotes{ display:flex; gap:6px; flex-wrap:wrap; }
+      .emotes button{
+        font-size:1.25rem; width:44px; height:44px; border-radius:12px; border:1px solid var(--line);
+        background:var(--panel2); cursor:pointer; line-height:1;
+      }
+      .emotes button:active{ transform:scale(.92); }
+
+      .touchbar{ display:none; margin-top:12px; gap:12px; align-items:center; justify-content:space-between; }
+      body.touch .touchbar{ display:flex; }
+      .dpad{ display:grid; grid-template-columns:repeat(3,52px); grid-template-rows:repeat(3,52px); gap:4px; }
+      .dpad button{
+        border-radius:12px; border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+        font-size:1.2rem; font-weight:900; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      .dpad button.on{ background:var(--accent); color:#fff; }
+      .dpad .sp{ visibility:hidden; }
+      .bomb-btn{
+        width:96px; height:96px; border-radius:50%; border:none; cursor:pointer; color:#fff;
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1rem;
+        background:radial-gradient(circle at 35% 30%, #ffb020, #e8490f 70%);
+        box-shadow:0 6px 0 #a33408, 0 10px 20px rgba(232,73,15,.3); touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      .bomb-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #a33408; }
+
+      .overlay{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        background:rgba(16,10,26,.72); border-radius:18px; padding:16px; z-index:5;
+      }
+      .overlay .box{
+        background:var(--panel); color:var(--ink); border-radius:18px; padding:20px; max-width:440px; width:100%;
+        text-align:center; box-shadow:var(--shadow); max-height:92%; overflow:auto;
+      }
+      .overlay h2{ margin:0 0 4px; font-size:1.7rem; }
+      .overlay .sub{ color:var(--ink-soft); margin:0 0 12px; }
+      .standings{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:7px; text-align:left; }
+      .standings li{ display:flex; align-items:center; gap:9px; background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:7px 11px; font-weight:700; }
+      .standings .pts{ margin-left:auto; font-weight:800; }
+      .podium{ display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:14px 0 6px; }
+      .podium .col{ text-align:center; width:30%; }
+      .podium .face{
+        width:56px; height:56px; border-radius:50%; margin:0 auto 6px; display:flex; align-items:center; justify-content:center;
+        font-size:1.5rem; box-shadow:inset 0 -5px 8px rgba(0,0,0,.25); border:3px solid rgba(255,255,255,.2);
+      }
+      .podium .bar{ border-radius:10px 10px 0 0; color:#2b2118; font-family:"Baloo 2",sans-serif; font-weight:800; padding-top:6px; }
+      .podium .p1 .bar{ height:74px; background:linear-gradient(180deg,#ffd94d,#f5a623); }
+      .podium .p2 .bar{ height:52px; background:linear-gradient(180deg,#e8e8ec,#b9bcc4); }
+      .podium .p3 .bar{ height:38px; background:linear-gradient(180deg,#f0a868,#c97b3f); }
+      .podium .nm{ font-weight:800; font-size:.9rem; margin-bottom:5px; word-break:break-word; }
+      .btn-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+      .toast{
+        position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); opacity:0;
+        background:#2b2118; color:#fff8ec; padding:10px 18px; border-radius:999px; font-weight:800;
+        pointer-events:none; transition:all .25s ease; z-index:50; max-width:92vw; text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      footer.about{ margin-top:26px; color:var(--ink-soft); font-size:.92rem; }
+      footer.about h2{ color:var(--ink); font-size:1.15rem; margin-bottom:6px; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ LOBBY ============ -->
+      <section id="screen-lobby">
+        <div class="hero">
+          <div class="bomb-badge" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 48 48"><circle cx="21" cy="27" r="14" fill="#17120e"/><circle cx="16" cy="22" r="4.5" fill="#5a4a38"/><rect x="27" y="8" width="7" height="8" rx="2" fill="#8a6d4a" transform="rotate(24 30 12)"/><path d="M36 6c2 3 5 3 7 1M40 2l1 3M44 6l-3 1" stroke="#ffb020" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <h1>Bomb <span class="boom">Arena</span></h1>
+          <p>Drop bombs, blast the crates, grab power-ups and be the last one standing. 2–8 players, rounds of about 3 minutes — no download, just play.</p>
+        </div>
+
+        <div class="card">
+          <div class="name-row">
+            <div class="grow">
+              <label class="lbl" for="nameInput">Your name</label>
+              <input type="text" id="nameInput" maxlength="16" autocomplete="off" />
+            </div>
+            <button class="btn secondary icon-btn" id="shuffleBtn" type="button" title="Random name">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+              Shuffle name
+            </button>
+          </div>
+
+          <div class="modes" role="radiogroup" aria-label="Game mode">
+            <button class="mode sel" type="button" data-mode="solo">
+              <div class="m-ico">🤖</div>
+              <h3>Solo vs Bots</h3>
+              <p>Just you against crafty bot bombers. Pick how many rivals join the arena.</p>
+            </button>
+            <button class="mode" type="button" data-mode="pass">
+              <div class="m-ico">🎮</div>
+              <h3>Pass &amp; Play</h3>
+              <p>Two players, one keyboard. Player 1 uses WASD, Player 2 uses the arrow keys. Bots fill the rest.</p>
+            </button>
+            <button class="mode" type="button" data-mode="online">
+              <div class="m-ico">🌐</div>
+              <h3>Online Rooms</h3>
+              <p>Create a room, share the 6-letter code, and friends join from their own devices.</p>
+            </button>
+          </div>
+
+          <div class="opts" id="localOpts">
+            <div>
+              <label class="lbl">Players in arena</label>
+              <div class="seg" id="countSeg"></div>
+            </div>
+            <div>
+              <label class="lbl">Bot skill</label>
+              <div class="seg" id="skillSeg">
+                <button type="button" data-v="0">Chill</button>
+                <button type="button" data-v="1" class="sel">Normal</button>
+                <button type="button" data-v="2">Spicy</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl">Round wins to be champion</label>
+              <div class="seg" id="winsSeg">
+                <button type="button" data-v="2">2</button>
+                <button type="button" data-v="3" class="sel">3</button>
+                <button type="button" data-v="4">4</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="onlineOpts" class="hidden">
+            <div class="start-row">
+              <button class="btn teal big" id="createRoomBtn" type="button">Create a room</button>
+            </div>
+            <p class="note" style="margin:12px 0 6px;">…or join a friend's room with their code:</p>
+            <div class="join-row">
+              <div class="grow" style="flex:1 1 180px;">
+                <input type="text" id="joinCode" maxlength="6" placeholder="ABCDEF" autocomplete="off" />
+              </div>
+              <button class="btn" id="joinRoomBtn" type="button">Join room</button>
+            </div>
+            <p class="err" id="onlineErr"></p>
+          </div>
+
+          <div class="start-row" id="localStartRow">
+            <button class="btn big" id="startLocalBtn" type="button">Start blasting →</button>
+          </div>
+        </div>
+
+        <div class="card howto">
+          <h3>How to play</h3>
+          <ul>
+            <li><strong>Move</strong> with <span class="keys">W A S D</span> or the <span class="keys">← ↑ ↓ →</span> arrow keys — on touch screens use the on-screen pad.</li>
+            <li><strong>Drop a bomb</strong> with <span class="keys">Space</span> (Player 1) or <span class="keys">Enter</span> (Player 2). Bombs explode in a cross — don't stand in the blast!</li>
+            <li>Blasts smash wooden crates, set off other bombs in chain reactions, and cost rivals a heart. You have <strong>3 hearts</strong> per round.</li>
+            <li>Crates hide <strong>power-ups</strong>: +Bomb, +Blast range, +Speed and Shield (blocks one hit).</li>
+            <li>Last bomber standing wins the round — or have the most hearts left when the timer ends. First to the target round-wins takes the podium.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ ROOM LOBBY (online) ============ -->
+      <section id="screen-room" class="hidden">
+        <div class="card">
+          <h2 style="margin:0 0 2px;">Your room</h2>
+          <p class="note" style="margin:0;">Share this code with your friends — they open Bomb Arena, pick Online Rooms, and type it in to join from any device.</p>
+          <div class="room-code" id="roomCodeBig" style="margin-top:12px;">------</div>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn secondary" id="copyLinkBtn" type="button">Copy room code</button>
+            <button class="btn secondary" id="leaveRoomBtn" type="button">Leave room</button>
+          </div>
+          <h3 style="margin:16px 0 0;">Players</h3>
+          <ul class="plist" id="roomPlayers"></ul>
+          <div id="hostRoomOpts">
+            <div class="opts">
+              <div>
+                <label class="lbl">Bots filling empty seats</label>
+                <div class="seg" id="botFillSeg">
+                  <button type="button" data-v="0">None</button>
+                  <button type="button" data-v="2">2 bots</button>
+                  <button type="button" data-v="4" class="sel">4 bots</button>
+                  <button type="button" data-v="6">6 bots</button>
+                </div>
+              </div>
+              <div>
+                <label class="lbl">Round wins to be champion</label>
+                <div class="seg" id="winsSegOnline">
+                  <button type="button" data-v="2">2</button>
+                  <button type="button" data-v="3" class="sel">3</button>
+                  <button type="button" data-v="4">4</button>
+                </div>
+              </div>
+            </div>
+            <div class="start-row">
+              <button class="btn big" id="startOnlineBtn" type="button">Start game</button>
+            </div>
+            <p class="note">You need at least 2 bombers in total (friends + bots).</p>
+          </div>
+          <p class="note hidden" id="guestWait">Waiting for the host to start the game…</p>
+          <p class="err" id="roomErr"></p>
+        </div>
+      </section>
+
+      <!-- ============ INVITE LANDING ============ -->
+      <section id="screen-invite" class="hidden">
+        <div class="hero">
+          <h1>You're <span class="boom">invited!</span></h1>
+          <p>A friend wants you in their Bomb Arena room. Pick a name and jump in.</p>
+        </div>
+        <div class="card">
+          <div class="name-row">
+            <div class="grow">
+              <label class="lbl" for="inviteName">Your name</label>
+              <input type="text" id="inviteName" maxlength="16" autocomplete="off" />
+            </div>
+            <button class="btn secondary icon-btn" id="inviteShuffleBtn" type="button">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+              Shuffle name
+            </button>
+          </div>
+          <p class="note">Room code: <strong id="inviteCodeLabel"></strong></p>
+          <div class="start-row">
+            <button class="btn big" id="inviteJoinBtn" type="button">Join the arena →</button>
+          </div>
+          <p class="err" id="inviteErr"></p>
+        </div>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="screen-game" class="hidden">
+        <div class="game-layout">
+          <div>
+            <div class="stage" id="stage">
+              <canvas id="cv" width="720" height="624"></canvas>
+              <div class="overlay hidden" id="overlay"></div>
+            </div>
+            <div class="touchbar" id="touchControls">
+              <div class="dpad">
+                <span class="sp"></span>
+                <button type="button" data-dir="u" aria-label="Up">▲</button>
+                <span class="sp"></span>
+                <button type="button" data-dir="l" aria-label="Left">◀</button>
+                <button type="button" data-dir="d" aria-label="Down">▼</button>
+                <button type="button" data-dir="r" aria-label="Right">▶</button>
+              </div>
+              <button class="bomb-btn" id="bombBtn" type="button">BOMB</button>
+            </div>
+          </div>
+          <div class="side">
+            <div class="card">
+              <div class="hud-top">
+                <div class="timer" id="timerEl">3:00</div>
+                <div>
+                  <div class="round-label" id="roundLabel">Round 1</div>
+                  <div class="note" id="phaseLabel">Blast away!</div>
+                </div>
+              </div>
+              <div class="chips" id="chips"></div>
+            </div>
+            <div class="card">
+              <h3>Emotes</h3>
+              <div class="emotes" id="emoteBar"></div>
+            </div>
+            <div class="card">
+              <div class="btn-row" style="justify-content:flex-start; margin-top:0;">
+                <button class="btn secondary small" id="muteBtn" type="button">Sound: on</button>
+                <button class="btn secondary small" id="quitBtn" type="button">Quit to lobby</button>
+              </div>
+              <p class="note" style="margin:10px 0 0;" id="controlsHint">Move: WASD / arrows · Bomb: Space</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="about">
+        <h2>About Bomb Arena</h2>
+        <p>Bomb Arena is a free multiplayer arcade game on Arqadex, inspired by classic grid-arena bombers. Trap rivals between crates, chain your explosions, and snatch power-ups before they do. Play solo against bots, pass-and-play on one keyboard, or open an online room and battle friends on their own phones and computers — no downloads, no installs.</p>
+      </footer>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+    "use strict";
+    /* ================= helpers ================= */
+    const $ = id => document.getElementById(id);
+    const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+    const rand = (a,b)=>a+Math.random()*(b-a);
+    const randi = (a,b)=>Math.floor(rand(a,b+1));
+    const choice = arr => arr[Math.floor(Math.random()*arr.length)];
+    function toast(msg, ms){
+      const t=$("toast"); t.textContent=msg; t.classList.add("show");
+      clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"), ms||2400);
+    }
+
+    /* ================= constants ================= */
+    const COLS=15, ROWS=13, CELL=48;
+    const ROUND_TIME=180, START_LIVES=3;
+    const PLAYER_COLORS=["#ef476f","#118ab2","#06d6a0","#ffb703","#fb8500","#9b5de5","#00b4d8","#80b918"];
+    const PLAYER_FACES=["🐼","🦊","🐸","🐵","🦁","🐙","🦄","🐯"];
+    const CUTE_NAMES=["Fluffy Panda","Bubble Bear","Momo","Pudding","Waffles","Mochi","Biscuit","Peaches","Noodle","Cupcake","Pickles","Sunny","Taco","Muffin","Pebbles","Ziggy","Bubbles","Cookie","Mango","Tofu","Pretzel","Dumpling","Sprout","Marshmallow"];
+    const EMOTES=["😀","😂","😮","😡","👍","💣","❤️","🎉"];
+    const SPAWNS=[[1,1],[13,1],[1,11],[13,11],[7,1],[7,11],[1,6],[13,6]];
+    const PEER_PREFIX="arqadex-bombarena-";
+
+    function randomName(taken){
+      let n, guard=0;
+      do { n=choice(CUTE_NAMES); guard++; } while(taken && taken.indexOf(n)>=0 && guard<40);
+      return n;
+    }
+    function roomCode(){
+      const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s="";
+      for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+      return s;
+    }
+
+    /* ================= audio ================= */
+    let audioCtx=null, muted=false;
+    function beep(freq, dur, type, vol, slideTo){
+      if(muted) return;
+      try{
+        if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+        if(audioCtx.state==="suspended") audioCtx.resume();
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type=type||"square"; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime+dur);
+        g.gain.setValueAtTime(vol||0.06, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime+dur);
+      }catch(e){}
+    }
+    const sfx={
+      place(){ beep(180,.09,"square",.05,120); },
+      boom(){ beep(90,.35,"sawtooth",.10,40); beep(60,.4,"triangle",.12,30); },
+      power(){ beep(660,.09,"square",.05); setTimeout(()=>beep(880,.12,"square",.05),80); },
+      hit(){ beep(300,.18,"sawtooth",.08,90); },
+      die(){ beep(420,.4,"triangle",.09,60); },
+      win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"square",.06),i*110)); },
+      tick(){ beep(1000,.05,"square",.03); }
+    };
+
+    /* ================= global app state ================= */
+    const app={
+      screen:"lobby",
+      mode:"solo",            // solo | pass | online
+      myName: randomName(),
+      totalPlayers:4,
+      botSkill:1,
+      winsNeeded:3,
+      // online
+      role:null,              // host | guest
+      peer:null, code:null, conns:{}, mySlot:-1,
+      roomPlayers:[],         // lobby roster (host authoritative)
+      botFill:4, winsNeededOnline:3,
+      inviteCode:null
+    };
+
+    /* ================= engine state ================= */
+    let G=null; // game state (authority) — guests keep a mirror in RG
+    let RG=null; // render state actually drawn (== G locally, snapshot for guests)
+    let rafId=null, lastTs=0;
+
+    function newPlayer(slot, name, kind){
+      return {
+        slot, name, kind, // kind: human | bot
+        color: PLAYER_COLORS[slot%8], face: PLAYER_FACES[slot%8],
+        x:0,y:0, px:0,py:0, dir:"d", moving:false,
+        alive:true, lives:START_LIVES, shield:false, invulnUntil:0, stunUntil:0,
+        maxBombs:1, blast:2, speedLvl:0,
+        kills:0, score:0, wins:0, crates:0,
+        input:{u:false,d:false,l:false,r:false,bomb:false},
+        emote:null, emoteUntil:0,
+        ai:{ nextThink:0, path:[], target:null, fleeUntil:0, bombCooldown:0 }
+      };
+    }
+
+    function buildGrid(){
+      const grid=[];
+      for(let y=0;y<ROWS;y++){
+        const row=[];
+        for(let x=0;x<COLS;x++){
+          if(x===0||y===0||x===COLS-1||y===ROWS-1) row.push("#");
+          else if(x%2===0&&y%2===0) row.push("#");
+          else row.push(".");
+        }
+        grid.push(row);
+      }
+      // clear spawn pockets
+      const clear=new Set();
+      SPAWNS.forEach(([sx,sy])=>{
+        [[sx,sy],[sx+1,sy],[sx-1,sy],[sx,sy+1],[sx,sy-1]].forEach(([x,y])=>{
+          if(x>0&&y>0&&x<COLS-1&&y<ROWS-1) clear.add(x+","+y);
+        });
+      });
+      for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++){
+        if(grid[y][x]==="." && !clear.has(x+","+y) && Math.random()<0.62) grid[y][x]="c";
+      }
+      return grid;
+    }
+
+    function startMatch(players, opts){
+      // players: [{name, kind}] length 2..8
+      G={
+        phase:"countdown", // countdown | playing | roundEnd | matchEnd
+        round:0, winsNeeded:opts.winsNeeded, botSkill:opts.botSkill,
+        players: players.map((p,i)=>newPlayer(i,p.name,p.kind)),
+        grid:[], bombs:[], blasts:[], powerups:[],
+        timeLeft:ROUND_TIME, phaseUntil:Date.now()+2600,
+        roundWinner:-1, lastTickSec:-1, over:false
+      };
+      startRound();
+    }
+
+    function startRound(){
+      G.round++;
+      G.grid=buildGrid();
+      G.bombs=[]; G.blasts=[]; G.powerups=[];
+      G.timeLeft=ROUND_TIME; G.lastTickSec=-1;
+      G.roundWinner=-1;
+      G.players.forEach((p,i)=>{
+        const [sx,sy]=SPAWNS[i%SPAWNS.length];
+        p.x=sx; p.y=sy; p.px=sx*CELL+CELL/2; p.py=sy*CELL+CELL/2;
+        p.alive=true; p.lives=START_LIVES; p.shield=false;
+        p.maxBombs=1; p.blast=2; p.speedLvl=0;
+        p.invulnUntil=Date.now()+1200; p.stunUntil=0;
+        p.input={u:false,d:false,l:false,r:false,bomb:false};
+        p.ai={ nextThink:0, path:[], target:null, fleeUntil:0, bombCooldown:0 };
+      });
+      G.phase="countdown"; G.phaseUntil=Date.now()+2600;
+      syncRender();
+    }
+
+    function cellSolid(x,y){
+      if(x<0||y<0||x>=COLS||y>=ROWS) return true;
+      const c=G.grid[y][x];
+      return c==="#"||c==="c";
+    }
+    function bombAt(x,y){ return G.bombs.find(b=>b.x===x&&b.y===y); }
+
+    function playerSpeed(p){ return (3.1 + p.speedLvl*0.45) * CELL; } // px per second
+
+    function tryMove(p, dt, now){
+      if(!p.alive || now<p.stunUntil) { p.moving=false; return; }
+      const inp=p.input;
+      let dx=0, dy=0;
+      if(inp.l) dx-=1; if(inp.r) dx+=1;
+      if(inp.u) dy-=1; if(inp.d) dy+=1;
+      if(dx&&dy){ /* prefer last axis: keep both zeroed to axis movement */ if(Math.abs(p.px%CELL-CELL/2)<Math.abs(p.py%CELL-CELL/2)) dy=0; else dx=0; }
+      p.moving=!!(dx||dy);
+      if(!p.moving) return;
+      if(dx<0) p.dir="l"; else if(dx>0) p.dir="r"; else if(dy<0) p.dir="u"; else p.dir="d";
+      const sp=playerSpeed(p)*dt, R=CELL*0.30;
+      // axis-separated collision with corner assist
+      function hits(nx,ny){
+        const pts=[[nx-R,ny-R],[nx+R,ny-R],[nx-R,ny+R],[nx+R,ny+R]];
+        return pts.some(([qx,qy])=>cellSolid(Math.floor(qx/CELL),Math.floor(qy/CELL)));
+      }
+      if(dx){
+        const nx=p.px+dx*sp;
+        if(!hits(nx,p.py)) p.px=nx;
+        else { // slide toward row centre
+          const cy=Math.floor(p.py/CELL)*CELL+CELL/2, diff=cy-p.py;
+          if(Math.abs(diff)>1){ const ny=p.py+Math.sign(diff)*Math.min(sp,Math.abs(diff)); if(!hits(p.px,ny)) p.py=ny; }
+        }
+      }
+      if(dy){
+        const ny=p.py+dy*sp;
+        if(!hits(p.px,ny)) p.py=ny;
+        else {
+          const cx=Math.floor(p.px/CELL)*CELL+CELL/2, diff=cx-p.px;
+          if(Math.abs(diff)>1){ const nx=p.px+Math.sign(diff)*Math.min(sp,Math.abs(diff)); if(!hits(nx,p.py)) p.px=nx; }
+        }
+      }
+      p.px=clamp(p.px, CELL+R, (COLS-1)*CELL-R);
+      p.py=clamp(p.py, CELL+R, (ROWS-1)*CELL-R);
+      p.x=Math.floor(p.px/CELL); p.y=Math.floor(p.py/CELL);
+    }
+
+    function placeBomb(p, now){
+      if(!p.alive || G.phase!=="playing") return;
+      const cx=Math.floor(p.px/CELL), cy=Math.floor(p.py/CELL);
+      if(bombAt(cx,cy)) return;
+      const mine=G.bombs.filter(b=>b.owner===p.slot).length;
+      if(mine>=p.maxBombs) return;
+      G.bombs.push({ x:cx, y:cy, owner:p.slot, blast:p.blast, fuseUntil:now+2200, born:now });
+      sfx.place();
+      broadcastEvent({ev:"place"});
+    }
+
+    function blastCells(b){
+      const cells=[[b.x,b.y]];
+      const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(const [dx,dy] of dirs){
+        for(let s=1;s<=b.blast;s++){
+          const x=b.x+dx*s, y=b.y+dy*s;
+          if(x<0||y<0||x>=COLS||y>=ROWS) break;
+          const c=G.grid[y][x];
+          if(c==="#") break;
+          cells.push([x,y]);
+          if(c==="c") break;
+        }
+      }
+      return cells;
+    }
+
+    function explodeBomb(b, now){
+      const idx=G.bombs.indexOf(b); if(idx<0) return;
+      G.bombs.splice(idx,1);
+      const cells=blastCells(b);
+      G.blasts.push({ cells, until:now+450, owner:b.owner });
+      sfx.boom(); broadcastEvent({ev:"boom"});
+      const owner=G.players[b.owner];
+      // destroy crates + drop power-ups
+      cells.forEach(([x,y])=>{
+        if(G.grid[y][x]==="c"){
+          G.grid[y][x]=".";
+          if(owner) owner.score+=10, owner.crates++;
+          if(Math.random()<0.34){
+            const type=choice(["bomb","fire","speed","shield"]);
+            if(!G.powerups.some(u=>u.x===x&&u.y===y)) G.powerups.push({x,y,type});
+          }
+        }
+      });
+      // chain reactions
+      cells.forEach(([x,y])=>{
+        const other=bombAt(x,y);
+        if(other && other.fuseUntil>now+90) other.fuseUntil=now+90;
+      });
+      // damage players
+      const cellSet=new Set(cells.map(([x,y])=>x+","+y));
+      G.players.forEach(p=>{
+        if(!p.alive) return;
+        const pcx=Math.floor(p.px/CELL), pcy=Math.floor(p.py/CELL);
+        // check centre + near-centre cells
+        const near=[[pcx,pcy]];
+        if(cellSet.has(pcx+","+pcy)) near.length=1;
+        if(near.some(([x,y])=>cellSet.has(x+","+y))) hurtPlayer(p, b.owner, now);
+      });
+    }
+
+    function hurtPlayer(p, attackerSlot, now){
+      if(now<p.invulnUntil || !p.alive) return;
+      if(p.shield){
+        p.shield=false; p.invulnUntil=now+1500;
+        sfx.hit(); toast(p.name+"'s shield blocked a blast!");
+        return;
+      }
+      p.lives--;
+      const atk=G.players[attackerSlot];
+      if(atk && atk!==p) atk.score+=50;
+      sfx.hit(); broadcastEvent({ev:"hit"});
+      if(p.lives<=0){
+        p.alive=false;
+        if(atk && atk!==p){ atk.kills++; atk.score+=100; }
+        sfx.die(); broadcastEvent({ev:"die"});
+      } else {
+        // respawn at spawn point with brief protection
+        const [sx,sy]=SPAWNS[p.slot%SPAWNS.length];
+        p.px=sx*CELL+CELL/2; p.py=sy*CELL+CELL/2; p.x=sx; p.y=sy;
+        p.invulnUntil=now+2000; p.stunUntil=now+350;
+      }
+    }
+
+    function pickupCheck(p){
+      const cx=Math.floor(p.px/CELL), cy=Math.floor(p.py/CELL);
+      const i=G.powerups.findIndex(u=>u.x===cx&&u.y===cy);
+      if(i<0) return;
+      const u=G.powerups[i]; G.powerups.splice(i,1);
+      if(u.type==="bomb") p.maxBombs=Math.min(6,p.maxBombs+1);
+      else if(u.type==="fire") p.blast=Math.min(8,p.blast+1);
+      else if(u.type==="speed") p.speedLvl=Math.min(4,p.speedLvl+1);
+      else if(u.type==="shield") p.shield=true;
+      p.score+=25;
+      sfx.power(); broadcastEvent({ev:"power"});
+    }
+
+    function alivePlayers(){ return G.players.filter(p=>p.alive); }
+
+    function endRound(reason){
+      const alive=alivePlayers();
+      let winner=null;
+      if(alive.length===1) winner=alive[0];
+      else if(alive.length>1){
+        winner=alive.slice().sort((a,b)=> (b.lives-a.lives) || (b.kills-a.kills) || (b.score-a.score))[0];
+      }
+      G.roundWinner=winner?winner.slot:-1;
+      if(winner){ winner.wins++; winner.score+=300; }
+      const champ=G.players.find(p=>p.wins>=G.winsNeeded);
+      if(champ || G.round>=8){
+        G.phase="matchEnd";
+        G.champion = champ ? champ.slot : G.players.slice().sort((a,b)=>(b.wins-a.wins)||(b.score-a.score))[0].slot;
+        sfx.win();
+      } else {
+        G.phase="roundEnd";
+      }
+      G.phaseUntil=Date.now()+4500;
+      syncRender();
+    }
+
+    function engineUpdate(now, dt){
+      if(!G) return;
+      if(G.phase==="countdown"){
+        if(now>=G.phaseUntil){ G.phase="playing"; }
+        syncRender(); return;
+      }
+      if(G.phase==="roundEnd"){
+        if(now>=G.phaseUntil) startRound();
+        syncRender(); return;
+      }
+      if(G.phase!=="playing"){ syncRender(); return; }
+
+      G.timeLeft-=dt;
+      const sec=Math.ceil(G.timeLeft);
+      if(sec!==G.lastTickSec){ G.lastTickSec=sec; if(sec<=5&&sec>0) sfx.tick(); }
+      if(G.timeLeft<=0){ G.timeLeft=0; endRound("time"); return; }
+
+      // bombs
+      for(let i=G.bombs.length-1;i>=0;i--){
+        if(now>=G.bombs[i].fuseUntil) explodeBomb(G.bombs[i], now);
+      }
+      // players
+      G.players.forEach(p=>{
+        if(p.kind==="bot") botThink(p, now);
+        tryMove(p, dt, now);
+        if(p.input.bomb) placeBomb(p, now);
+        if(p.alive) pickupCheck(p);
+      });
+      // blast deaths handled in explode; also standing in lingering blast
+      G.blasts=G.blasts.filter(b=>now<b.until);
+      if(alivePlayers().length<=1 && G.players.length>1){ endRound("last"); return; }
+      syncRender();
+    }
+
+    /* ================= bot AI ================= */
+    function dangerMap(){
+      const danger=new Set();
+      G.bombs.forEach(b=>{ blastCells(b).forEach(([x,y])=>danger.add(x+","+y)); });
+      G.blasts.forEach(bl=>{ bl.cells.forEach(([x,y])=>danger.add(x+","+y)); });
+      return danger;
+    }
+    function bfsPath(sx,sy, isGoal, avoid){
+      // returns array of [x,y] steps (excluding start), or null
+      const key=(x,y)=>x+","+y;
+      const q=[[sx,sy]], prev=new Map(), seen=new Set([key(sx,sy)]);
+      prev.set(key(sx,sy), null);
+      while(q.length){
+        const [x,y]=q.shift();
+        if((x!==sx||y!==sy) && isGoal(x,y)){
+          const path=[]; let cur=[x,y];
+          while(cur){ path.unshift(cur); cur=prev.get(key(cur[0],cur[1])); }
+          path.shift();
+          return path;
+        }
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx=x+dx, ny=y+dy, k=key(nx,ny);
+          if(seen.has(k)) continue;
+          if(cellSolid(nx,ny)||bombAt(nx,ny)) continue;
+          if(avoid && avoid.has(k) && !isGoal(nx,ny)) continue;
+          seen.add(k); prev.set(k,[x,y]); q.push([nx,ny]);
+        }
+      }
+      return null;
+    }
+    function botThink(p, now){
+      const ai=p.ai, inp=p.input;
+      inp.u=inp.d=inp.l=inp.r=false; inp.bomb=false;
+      if(!p.alive) return;
+      const danger=dangerMap();
+      const cx=Math.floor(p.px/CELL), cy=Math.floor(p.py/CELL);
+      const inDanger=danger.has(cx+","+cy);
+      const skill=G.botSkill; // 0 chill, 1 normal, 2 spicy
+      const thinkEvery= skill===0?260 : skill===1?170 : 110;
+      const nearCentre = Math.abs(p.px%CELL-CELL/2)<10 && Math.abs(p.py%CELL-CELL/2)<10;
+
+      if(inDanger || now>=ai.nextThink){
+        ai.nextThink=now+thinkEvery;
+        if(inDanger){
+          // flee to nearest safe cell
+          const path=bfsPath(cx,cy,(x,y)=>!danger.has(x+","+y), null);
+          ai.path=path||[];
+          ai.fleeUntil=now+900;
+        } else if(ai.path.length===0){
+          // pick a goal: enemy-adjacent cell or crate-adjacent cell
+          const enemies=G.players.filter(o=>o!==p&&o.alive);
+          let goalFn=null;
+          const nearEnemy=enemies.some(e=>Math.abs(e.x-cx)+Math.abs(e.y-cy)<=3);
+          if(nearEnemy && Math.random()<0.75){
+            goalFn=(x,y)=>enemies.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1);
+          } else {
+            goalFn=(x,y)=>{
+              for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                const nx=x+dx, ny=y+dy;
+                if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS&&G.grid[ny][nx]==="c") return true;
+              }
+              return false;
+            };
+          }
+          const path=bfsPath(cx,cy,goalFn,danger);
+          ai.path=path||[];
+          // power-up detour
+          if(G.powerups.length && Math.random()<0.5){
+            const pu=G.powerups[0];
+            const pp=bfsPath(cx,cy,(x,y)=>x===pu.x&&y===pu.y,danger);
+            if(pp && pp.length<=(ai.path.length||99)) ai.path=pp;
+          }
+        }
+      }
+      // follow path
+      if(ai.path.length){
+        const [tx,ty]=ai.path[0];
+        const tcx=tx*CELL+CELL/2, tcy=ty*CELL+CELL/2;
+        if(Math.abs(p.px-tcx)<7 && Math.abs(p.py-tcy)<7){ ai.path.shift(); }
+        else {
+          if(p.px<tcx-4) inp.r=true; else if(p.px>tcx+4) inp.l=true;
+          else if(p.py<tcy-4) inp.d=true; else if(p.py>tcy+4) inp.u=true;
+        }
+      }
+      // place bomb when next to crate/enemy and an escape exists
+      if(now>ai.bombCooldown && nearCentre && !inDanger){
+        const adjCrate=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{
+          const nx=cx+dx, ny=cy+dy;
+          return nx>=0&&ny>=0&&nx<COLS&&ny<ROWS&&G.grid[ny][nx]==="c";
+        });
+        const adjEnemy=G.players.some(o=>o!==p&&o.alive&&Math.abs(o.x-cx)+Math.abs(o.y-cy)<=1);
+        if(adjCrate||adjEnemy){
+          // simulate blast, check escape to a safe cell within reach
+          const fake={x:cx,y:cy,blast:p.blast};
+          const simDanger=new Set(danger);
+          blastCells(fake).forEach(([x,y])=>simDanger.add(x+","+y));
+          // escape route: may cross the future blast zone, must END on a safe cell
+          const esc=bfsPath(cx,cy,(x,y)=>!simDanger.has(x+","+y), null);
+          const reach = skill===0?3 : skill===1?5 : 7;
+          if(esc && esc.length<=reach+2){
+            inp.bomb=true;
+            ai.bombCooldown=now+ (skill===0?1600: skill===1?1100:800);
+            ai.path=esc; ai.fleeUntil=now+1200; ai.nextThink=now+60;
+          }
+        }
+      }
+    }
+</script>
+<script>
+"use strict";
+/* ================= snapshot / sync ================= */
+function makeSnapshot(){
+  const now=Date.now();
+  return {
+    phase:G.phase, round:G.round, winsNeeded:G.winsNeeded,
+    timeLeft:Math.max(0,Math.round(G.timeLeft*10)/10),
+    roundWinner:G.roundWinner, champion:(G.champion!=null?G.champion:-1),
+    countdownLeft:Math.max(0,G.phaseUntil-now),
+    grid:G.grid.map(r=>r.join("")).join("/"),
+    bombs:G.bombs.map(b=>({x:b.x,y:b.y,left:Math.max(0,(b.fuseUntil-now)/2200)})),
+    blasts:G.blasts.map(b=>({cells:b.cells,left:Math.max(0,(b.until-now)/450)})),
+    powerups:G.powerups.map(u=>({x:u.x,y:u.y,type:u.type})),
+    players:G.players.map(p=>({
+      slot:p.slot,name:p.name,kind:p.kind,color:p.color,face:p.face,
+      px:Math.round(p.px),py:Math.round(p.py),dir:p.dir,moving:p.moving,
+      alive:p.alive,lives:p.lives,shield:p.shield,invuln:now<p.invulnUntil,
+      maxBombs:p.maxBombs,blast:p.blast,speedLvl:p.speedLvl,
+      kills:p.kills,score:p.score,wins:p.wins,
+      emote:(p.emote&&now<p.emoteUntil)?p.emote:null
+    }))
+  };
+}
+function syncRender(){
+  if(app.role==="guest") return;
+  if(G) RG=makeSnapshot();
+}
+let lastHostSnap=0;
+function broadcastEvent(ev){
+  if(app.role==="host") sendAll({t:"ev",ev:ev.ev});
+}
+function sendAll(obj){
+  Object.keys(app.conns).forEach(k=>{
+    const rec=app.conns[k]; const c=rec&&rec.conn?rec.conn:rec;
+    if(c&&c.open){ try{c.send(obj);}catch(e){} }
+  });
+}
+
+/* ================= rendering ================= */
+const cv=$("cv"), ctx=cv.getContext("2d");
+function gridRows(){ return RG.grid.split("/"); }
+function draw(){
+  if(!RG||!RG.grid) { ctx.fillStyle="#274435"; ctx.fillRect(0,0,cv.width,cv.height); return; }
+  const rows=gridRows(), now=Date.now();
+  // floor + grid
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    ctx.fillStyle=(x+y)%2? "#2e5c40":"#33714d";
+    ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+  }
+  // power-ups (under everything else)
+  RG.powerups.forEach(u=>{
+    const cx=u.x*CELL+CELL/2, cy=u.y*CELL+CELL/2, bob=Math.sin(now/280+u.x+u.y)*2;
+    const bg={bomb:"#374151",fire:"#e8490f",speed:"#f59e0b",shield:"#0e9594"}[u.type];
+    ctx.fillStyle=bg;
+    roundRect(cx-15,cy-15+bob,30,30,9); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.65)"; ctx.lineWidth=2; roundRect(cx-15,cy-15+bob,30,30,9); ctx.stroke();
+    ctx.font="17px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText({bomb:"💣",fire:"🔥",speed:"⚡",shield:"🛡️"}[u.type], cx, cy+1+bob);
+  });
+  // crates & walls
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    const c=rows[y][x], px=x*CELL, py=y*CELL;
+    if(c==="#"){
+      ctx.fillStyle="#3d3350"; ctx.fillRect(px,py,CELL,CELL);
+      ctx.fillStyle="#52456b"; ctx.fillRect(px+3,py+3,CELL-6,CELL-14);
+      ctx.fillStyle="#2a2138"; ctx.fillRect(px,py+CELL-6,CELL,6);
+    } else if(c==="c"){
+      ctx.fillStyle="#b07a3f"; roundRect(px+2,py+2,CELL-4,CELL-4,5); ctx.fill();
+      ctx.strokeStyle="#7c5225"; ctx.lineWidth=3; roundRect(px+5,py+5,CELL-10,CELL-10,4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px+4,py+4); ctx.lineTo(px+CELL-4,py+CELL-4);
+      ctx.moveTo(px+CELL-4,py+4); ctx.lineTo(px+4,py+CELL-4); ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.14)"; ctx.fillRect(px+2,py+2,CELL-4,7);
+    }
+  }
+  // bombs
+  RG.bombs.forEach(b=>{
+    const cx=b.x*CELL+CELL/2, cy=b.y*CELL+CELL/2;
+    const pulse=1+Math.sin(now/90)*0.06*(1.6-b.left);
+    ctx.save(); ctx.translate(cx,cy+2); ctx.scale(pulse,pulse);
+    ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(0,13,13,4.5,0,0,7); ctx.fill();
+    ctx.fillStyle="#191410"; ctx.beginPath(); ctx.arc(0,0,15,0,7); ctx.fill();
+    ctx.fillStyle="#5a4a38"; ctx.beginPath(); ctx.arc(-5,-5,5,0,7); ctx.fill();
+    ctx.strokeStyle="#8a6d4a"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(6,-12); ctx.quadraticCurveTo(12,-18,16,-16); ctx.stroke();
+    ctx.fillStyle= (now%300<150)? "#ffb020":"#ff7a1a";
+    ctx.beginPath(); ctx.arc(17,-16,3.4,0,7); ctx.fill();
+    ctx.restore();
+  });
+  // blasts
+  RG.blasts.forEach(bl=>{
+    const a=0.55+0.45*bl.left;
+    bl.cells.forEach(([x,y])=>{
+      const px=x*CELL, py=y*CELL;
+      const grd=ctx.createRadialGradient(px+CELL/2,py+CELL/2,4,px+CELL/2,py+CELL/2,CELL*0.72);
+      grd.addColorStop(0,"rgba(255,236,160,"+a+")");
+      grd.addColorStop(0.55,"rgba(255,150,40,"+(a*0.92)+")");
+      grd.addColorStop(1,"rgba(232,73,15,"+(a*0.55)+")");
+      ctx.fillStyle=grd;
+      roundRect(px+1,py+1,CELL-2,CELL-2,10); ctx.fill();
+    });
+  });
+  // players
+  const sorted=RG.players.slice().sort((a,b)=>a.py-b.py);
+  sorted.forEach(p=>{
+    if(!p.alive) return;
+    if(p.invuln && Math.floor(now/140)%2===0 && RG.phase==="playing"){ /* blink */ }
+    ctx.save();
+    if(p.invuln && RG.phase==="playing") ctx.globalAlpha=(Math.floor(now/140)%2===0)?0.45:0.85;
+    ctx.fillStyle="rgba(0,0,0,.28)";
+    ctx.beginPath(); ctx.ellipse(p.px,p.py+15,14,5,0,0,7); ctx.fill();
+    // body
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.px,p.py,16.5,0,7); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.ellipse(p.px,p.py+6,9.5,7,0,0,7); ctx.fill();
+    ctx.font="17px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(p.face,p.px,p.py-3);
+    if(p.shield){
+      ctx.strokeStyle="#37e0d8"; ctx.lineWidth=2.6;
+      ctx.beginPath(); ctx.arc(p.px,p.py,20.5,0,7); ctx.stroke();
+    }
+    ctx.restore();
+    // name tag
+    ctx.font="700 10.5px Nunito, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    const label=(app.role==="guest"&&p.slot===app.mySlot)? p.name+" (you)" : p.name;
+    const w=ctx.measureText(label).width+10;
+    ctx.fillStyle="rgba(15,10,20,.62)";
+    roundRect(p.px-w/2,p.py-34,w,14,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.fillText(label,p.px,p.py-26.5);
+    // emote bubble
+    if(p.emote){
+      ctx.fillStyle="#fff";
+      roundRect(p.px-15,p.py-66,30,26,9); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(p.px-4,p.py-41); ctx.lineTo(p.px+4,p.py-41); ctx.lineTo(p.px,p.py-35); ctx.closePath(); ctx.fill();
+      ctx.font="16px serif"; ctx.fillText(p.emote,p.px,p.py-52);
+    }
+  });
+  // countdown
+  if(RG.phase==="countdown"){
+    ctx.fillStyle="rgba(12,8,20,.45)"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="800 30px 'Baloo 2', sans-serif";
+    ctx.fillText("Round "+RG.round, cv.width/2, cv.height/2-52);
+    ctx.font="800 74px 'Baloo 2', sans-serif";
+    const n=Math.ceil(RG.countdownLeft/1000);
+    ctx.fillStyle="#ffb020";
+    ctx.fillText(RG.countdownLeft>400? String(n):"GO!", cv.width/2, cv.height/2+22);
+  }
+  if(RG.phase==="roundEnd"||RG.phase==="matchEnd"){
+    ctx.fillStyle="rgba(12,8,20,.25)"; ctx.fillRect(0,0,cv.width,cv.height);
+  }
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+/* ================= HUD & overlays ================= */
+let hudSig="", overlayPhase="";
+function fmtTime(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function heartsStr(p){
+  if(!p.alive) return "💀 out";
+  let s=""; for(let i=0;i<3;i++) s+= i<p.lives? "❤️":"🖤";
+  if(p.shield) s+=" 🛡️";
+  return s;
+}
+function updateHUD(){
+  if(!RG) return;
+  const t=$("timerEl");
+  t.textContent=fmtTime(RG.timeLeft);
+  t.classList.toggle("low", RG.timeLeft<=30&&RG.phase==="playing");
+  $("roundLabel").textContent="Round "+RG.round+" · first to "+RG.winsNeeded+" wins";
+  $("phaseLabel").textContent=
+    RG.phase==="countdown"?"Get ready…":
+    RG.phase==="playing"?"Blast away!":
+    RG.phase==="roundEnd"?"Round over":
+    RG.phase==="matchEnd"?"Match over":"";
+  const sig=RG.players.map(p=>[p.slot,p.lives,p.alive,p.score,p.wins,p.shield].join(":")).join("|")+RG.phase;
+  if(sig===hudSig) return; hudSig=sig;
+  $("chips").innerHTML=RG.players.map(p=>
+    '<div class="chip'+(p.alive?"":" dead")+'">'+
+    '<span class="dot" style="background:'+p.color+'"></span>'+
+    '<span>'+escapeHtml(p.name)+(p.wins?' <span class="crown">👑×'+p.wins+'</span>':"")+'</span>'+
+    '<span class="score">'+p.score+' pts</span>'+
+    '<span class="hearts">'+heartsStr(p)+'</span></div>'
+  ).join("");
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function standingsHtml(){
+  const sorted=RG.players.slice().sort((a,b)=>(b.wins-a.wins)||(b.score-a.score)||(b.kills-a.kills));
+  return '<ol class="standings">'+sorted.map((p,i)=>
+    '<li><span>'+(i+1)+'.</span><span class="dot" style="background:'+p.color+'"></span>'+
+    '<span>'+escapeHtml(p.name)+'</span>'+
+    '<span class="pts">'+p.wins+' 👑 · '+p.score+' pts · '+p.kills+' KO</span></li>').join("")+'</ol>';
+}
+function updateOverlay(){
+  if(!RG) return;
+  const ov=$("overlay");
+  if(RG.phase!=="roundEnd"&&RG.phase!=="matchEnd"){
+    if(overlayPhase){ ov.classList.add("hidden"); ov.innerHTML=""; overlayPhase=""; }
+    return;
+  }
+  if(overlayPhase===RG.phase+":"+RG.round) return;
+  overlayPhase=RG.phase+":"+RG.round;
+  const sorted=RG.players.slice().sort((a,b)=>(b.wins-a.wins)||(b.score-a.score)||(b.kills-a.kills));
+  if(RG.phase==="roundEnd"){
+    const w=RG.players[RG.roundWinner];
+    ov.innerHTML='<div class="box"><h2>'+(w? escapeHtml(w.name)+" wins the round! 🏆":"It's a draw!")+'</h2>'+
+      '<p class="sub">Round '+RG.round+' standings — next round starting…</p>'+
+      standingsHtml()+'</div>';
+  } else {
+    const champ=RG.players[RG.champion]||sorted[0];
+    const top=[sorted[1],sorted[0],sorted[2]].filter(Boolean);
+    const cls=["p2","p1","p3"];
+    const podium='<div class="podium">'+top.map((p,i)=>
+      '<div class="col '+cls[i]+'"><div class="face" style="background:'+p.color+'">'+p.face+'</div>'+
+      '<div class="nm">'+escapeHtml(p.name)+'</div><div class="bar">'+(cls[i]==="p1"?"1st":cls[i]==="p2"?"2nd":"3rd")+'</div></div>').join("")+'</div>';
+    let buttons="";
+    if(app.role!=="guest"){
+      buttons='<div class="btn-row"><button class="btn" id="rematchBtn" type="button">↻ Rematch</button>'+
+        '<button class="btn secondary" id="ovQuitBtn" type="button">Back to lobby</button></div>';
+    } else {
+      buttons='<p class="note">The host can start a rematch.</p>'+
+        '<div class="btn-row"><button class="btn" id="askRematchBtn" type="button">Ask for rematch</button>'+
+        '<button class="btn secondary" id="ovQuitBtn" type="button">Leave</button></div>';
+    }
+    ov.innerHTML='<div class="box"><h2>👑 '+escapeHtml(champ.name)+' is the Bomb Champion!</h2>'+
+      '<p class="sub">Final leaderboard</p>'+podium+standingsHtml()+buttons+'</div>';
+    const rb=$("rematchBtn"); if(rb) rb.onclick=()=>{ doRematch(); };
+    const ab=$("askRematchBtn"); if(ab) ab.onclick=()=>{ if(app.hostConn&&app.hostConn.open){ app.hostConn.send({t:"rematch"}); toast("Rematch requested!"); } };
+    const qb=$("ovQuitBtn"); if(qb) qb.onclick=()=>{ quitToLobby(); };
+  }
+  ov.classList.remove("hidden");
+}
+function doRematch(){
+  if(app.role==="guest"||!G) return;
+  G.players.forEach(p=>{ p.score=0; p.wins=0; p.kills=0; p.crates=0; });
+  G.round=0; G.champion=-1;
+  if(app.role==="host") sendAll({t:"start"});
+  startRound();
+  overlayPhase=""; $("overlay").classList.add("hidden");
+  toast("Rematch! Round 1 — go!");
+}
+
+/* ================= input ================= */
+const keys=new Set();
+const touchIn={u:false,d:false,l:false,r:false,bomb:false};
+let localSlots=[0];
+window.addEventListener("keydown",e=>{
+  if(app.screen!=="game") return;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+  keys.add(e.code);
+});
+window.addEventListener("keyup",e=>{ keys.delete(e.code); });
+window.addEventListener("blur",()=>keys.clear());
+
+function mergedInput(p1Style){
+  return {
+    u: keys.has("KeyW")||keys.has("ArrowUp")||touchIn.u,
+    d: keys.has("KeyS")||keys.has("ArrowDown")||touchIn.d,
+    l: keys.has("KeyA")||keys.has("ArrowLeft")||touchIn.l,
+    r: keys.has("KeyD")||keys.has("ArrowRight")||touchIn.r,
+    bomb: keys.has("Space")||keys.has("Enter")||touchIn.bomb
+  };
+}
+function applyLocalInputs(){
+  if(!G) return;
+  if(app.mode==="pass"&&localSlots.length>1){
+    const p1=G.players[localSlots[0]], p2=G.players[localSlots[1]];
+    if(p1) p1.input={ u:keys.has("KeyW")||touchIn.u, d:keys.has("KeyS")||touchIn.d, l:keys.has("KeyA")||touchIn.l, r:keys.has("KeyD")||touchIn.r, bomb:keys.has("Space")||keys.has("KeyF")||touchIn.bomb };
+    if(p2) p2.input={ u:keys.has("ArrowUp"), d:keys.has("ArrowDown"), l:keys.has("ArrowLeft"), r:keys.has("ArrowRight"), bomb:keys.has("Enter")||keys.has("Numpad0") };
+  } else {
+    const p=G.players[localSlots[0]];
+    if(p) p.input=mergedInput();
+  }
+}
+let lastGuestInput="";
+function sendGuestInputIfChanged(){
+  if(app.role!=="guest"||!app.hostConn||!app.hostConn.open) return;
+  const inp=mergedInput();
+  const s=JSON.stringify(inp);
+  if(s!==lastGuestInput){ lastGuestInput=s; try{ app.hostConn.send({t:"input",input:inp}); }catch(e){} }
+}
+function setEmote(e){
+  if(app.role==="guest"){
+    if(app.hostConn&&app.hostConn.open) app.hostConn.send({t:"emote",emote:e});
+    if(RG&&RG.players[app.mySlot]){ RG.players[app.mySlot].emote=e; }
+    return;
+  }
+  if(!G) return;
+  const slot=localSlots[0];
+  const p=G.players[slot];
+  if(p){ p.emote=e; p.emoteUntil=Date.now()+1800; }
+}
+
+/* touch controls */
+if(("ontouchstart" in window)||navigator.maxTouchPoints>0) document.body.classList.add("touch");
+document.querySelectorAll(".dpad button[data-dir]").forEach(btn=>{
+  const dir=btn.dataset.dir;
+  const on=e=>{ e.preventDefault(); touchIn[dir]=true; btn.classList.add("on"); };
+  const off=e=>{ e.preventDefault(); touchIn[dir]=false; btn.classList.remove("on"); };
+  btn.addEventListener("pointerdown",on);
+  btn.addEventListener("pointerup",off);
+  btn.addEventListener("pointerleave",off);
+  btn.addEventListener("pointercancel",off);
+});
+const bombBtn=$("bombBtn");
+bombBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); touchIn.bomb=true; });
+["pointerup","pointerleave","pointercancel"].forEach(ev=>bombBtn.addEventListener(ev,e=>{ e.preventDefault(); touchIn.bomb=false; }));
+
+/* ================= main loop ================= */
+function loop(ts){
+  rafId=requestAnimationFrame(loop);
+  const now=Date.now();
+  const dt=Math.min(0.05, lastTs? (ts-lastTs)/1000 : 0.016); lastTs=ts;
+  if(app.screen!=="game") return;
+  if(app.role==="guest"){
+    sendGuestInputIfChanged();
+  } else if(G){
+    applyLocalInputs();
+    engineUpdate(now, dt);
+    if(app.role==="host"&&now-lastHostSnap>90){ lastHostSnap=now; if(RG) sendAll({t:"snap",s:RG}); }
+  }
+  draw(); updateHUD(); updateOverlay();
+}
+requestAnimationFrame(loop);
+
+/* ================= screens ================= */
+function showScreen(name){
+  app.screen=name;
+  ["lobby","room","invite","game"].forEach(s=>$("screen-"+s).classList.toggle("hidden", s!==name));
+  window.scrollTo(0,0);
+}
+function enterGameScreen(){
+  hudSig=""; overlayPhase="";
+  $("overlay").classList.add("hidden");
+  showScreen("game");
+}
+function quitToLobby(){
+  if(app.peer){ try{app.peer.destroy();}catch(e){} app.peer=null; }
+  app.role=null; app.conns={}; app.hostConn=null; app.mySlot=-1; app.roomPlayers=[];
+  G=null; RG=null;
+  showScreen("lobby");
+}
+
+/* ================= lobby wiring ================= */
+function segWire(id, fn){
+  const seg=$(id);
+  seg.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    seg.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));
+    fn(parseInt(b.dataset.v,10));
+  });
+}
+(function buildCountSeg(){
+  const seg=$("countSeg");
+  for(let n=2;n<=8;n++){
+    const b=document.createElement("button");
+    b.type="button"; b.dataset.v=n; b.textContent=n;
+    if(n===app.totalPlayers) b.classList.add("sel");
+    seg.appendChild(b);
+  }
+})();
+segWire("countSeg", v=>{ app.totalPlayers=v; });
+segWire("skillSeg", v=>{ app.botSkill=v; });
+segWire("winsSeg", v=>{ app.winsNeeded=v; });
+segWire("botFillSeg", v=>{ app.botFill=v; });
+segWire("winsSegOnline", v=>{ app.winsNeededOnline=v; });
+
+$("nameInput").value=app.myName;
+$("nameInput").addEventListener("input",e=>{ app.myName=e.target.value.trim()||app.myName; });
+$("shuffleBtn").addEventListener("click",()=>{
+  app.myName=randomName(); $("nameInput").value=app.myName;
+});
+document.querySelectorAll(".mode").forEach(card=>{
+  card.addEventListener("click",()=>{
+    document.querySelectorAll(".mode").forEach(c=>c.classList.toggle("sel",c===card));
+    app.mode=card.dataset.mode;
+    const online=app.mode==="online";
+    $("onlineOpts").classList.toggle("hidden",!online);
+    $("localOpts").classList.toggle("hidden",online);
+    $("localStartRow").classList.toggle("hidden",online);
+  });
+});
+function myDisplayName(){ return ($("nameInput").value||"").trim()||app.myName; }
+
+$("startLocalBtn").addEventListener("click",()=>{
+  const total=app.totalPlayers;
+  const roster=[{name:myDisplayName(),kind:"human"}];
+  const taken=[roster[0].name];
+  if(app.mode==="pass"){
+    const n2=randomName(taken); taken.push(n2);
+    roster.push({name:n2+" (P2)",kind:"human"});
+  }
+  while(roster.length<total){
+    const n=randomName(taken); taken.push(n);
+    roster.push({name:n,kind:"bot"});
+  }
+  localSlots= app.mode==="pass"? [0,1]:[0];
+  app.role=null;
+  $("controlsHint").textContent= app.mode==="pass"
+    ? "P1: WASD + Space · P2: Arrow keys + Enter"
+    : "Move: WASD / arrows · Bomb: Space";
+  startMatch(roster,{winsNeeded:app.winsNeeded,botSkill:app.botSkill});
+  enterGameScreen();
+});
+
+/* emotes */
+EMOTES.forEach(e=>{
+  const b=document.createElement("button");
+  b.type="button"; b.textContent=e; b.title="Send emote";
+  b.addEventListener("click",()=>setEmote(e));
+  $("emoteBar").appendChild(b);
+});
+$("muteBtn").addEventListener("click",()=>{
+  muted=!muted;
+  $("muteBtn").textContent="Sound: "+(muted?"off":"on");
+  if(!muted) sfx.power();
+});
+$("quitBtn").addEventListener("click",quitToLobby);
+
+/* ================= online: host ================= */
+function hostCreateRoom(){
+  if(typeof Peer==="undefined"){ $("onlineErr").textContent="Online play failed to load. Check your connection and reload."; return; }
+  $("onlineErr").textContent="";
+  app.code=roomCode();
+  app.role="host"; app.mySlot=0;
+  app.roomPlayers=[{name:myDisplayName(),slot:0}];
+  app.conns={};
+  app.peer=new Peer(PEER_PREFIX+app.code.toLowerCase());
+  app.peer.on("open",()=>{
+    $("roomCodeBig").textContent=app.code;
+    $("hostRoomOpts").classList.remove("hidden");
+    $("guestWait").classList.add("hidden");
+    renderRoomPlayers();
+    showScreen("room");
+  });
+  app.peer.on("connection",conn=>{
+    conn.on("data",data=>hostOnData(conn,data));
+    conn.on("close",()=>hostOnDisconnect(conn));
+    conn.on("error",()=>hostOnDisconnect(conn));
+  });
+  app.peer.on("error",err=>{
+    if(err.type==="unavailable-id"){
+      app.code=roomCode();
+      try{app.peer.destroy();}catch(e){}
+      hostCreateRoom();
+    } else {
+      $("onlineErr").textContent="Connection error: "+err.type+". Try again.";
+    }
+  });
+}
+function hostOnData(conn,data){
+  if(!data||!data.t) return;
+  if(data.t==="join"){
+    if(G){ conn.send({t:"err",msg:"That game has already started."}); return; }
+    if(app.roomPlayers.length>=8){ conn.send({t:"full"}); return; }
+    const slot=app.roomPlayers.length;
+    const name=String(data.name||"Player").slice(0,16)||"Player";
+    app.roomPlayers.push({name,slot});
+    app.conns[conn.peer]={conn,slot};
+    conn.send({t:"welcome",slot,code:app.code});
+    broadcastLobby();
+  }
+  else if(data.t==="input"){
+    const rec=app.conns[conn.peer]; if(!rec||!G) return;
+    const p=G.players[rec.slot]; if(!p||p.kind!=="human") return;
+    const i=data.input||{};
+    p.input={u:!!i.u,d:!!i.d,l:!!i.l,r:!!i.r,bomb:!!i.bomb};
+  }
+  else if(data.t==="emote"){
+    const rec=app.conns[conn.peer]; if(!rec||!G) return;
+    const p=G.players[rec.slot];
+    if(p&&EMOTES.includes(data.emote)){ p.emote=data.emote; p.emoteUntil=Date.now()+1800; }
+  }
+  else if(data.t==="rematch"){
+    const rec=app.conns[conn.peer];
+    if(rec){ const rp=app.roomPlayers.find(r=>r.slot===rec.slot); toast((rp?rp.name:"A player")+" wants a rematch!"); }
+  }
+}
+function hostOnDisconnect(conn){
+  const rec=app.conns[conn.peer];
+  delete app.conns[conn.peer];
+  if(!rec) return;
+  if(G&&G.players[rec.slot]){
+    G.players[rec.slot].kind="bot"; // bot takes over their bomber
+    toast(G.players[rec.slot].name+" left — a bot took over.");
+  } else {
+    app.roomPlayers=app.roomPlayers.filter(r=>r.slot!==rec.slot);
+    broadcastLobby();
+  }
+}
+function broadcastLobby(){
+  renderRoomPlayers();
+  sendAll({t:"lobby",players:app.roomPlayers.map(r=>({name:r.name,slot:r.slot}))});
+}
+function renderRoomPlayers(){
+  $("roomPlayers").innerHTML=app.roomPlayers.map(r=>
+    '<li><span class="dot" style="background:'+PLAYER_COLORS[r.slot%8]+'"></span>'+escapeHtml(r.name)+
+    '<span class="tag">'+(r.slot===0?"Host":"Player")+'</span></li>').join("");
+}
+$("createRoomBtn").addEventListener("click",hostCreateRoom);
+$("startOnlineBtn").addEventListener("click",()=>{
+  const humans=app.roomPlayers.slice();
+  const total=Math.min(8, humans.length+app.botFill);
+  if(total<2){ $("roomErr").textContent="Add at least one bot or wait for a friend to join."; return; }
+  $("roomErr").textContent="";
+  const roster=humans.map(r=>({name:r.name,kind:"human"}));
+  const taken=roster.map(r=>r.name);
+  while(roster.length<total){
+    const n=randomName(taken); taken.push(n);
+    roster.push({name:n,kind:"bot"});
+  }
+  localSlots=[0];
+  $("controlsHint").textContent="Move: WASD / arrows · Bomb: Space";
+  startMatch(roster,{winsNeeded:app.winsNeededOnline,botSkill:1});
+  // tell each guest their in-game slot (index in the roster)
+  Object.keys(app.conns).forEach(k=>{
+    const rec=app.conns[k]; if(!rec||!rec.conn) return;
+    const idx=app.roomPlayers.findIndex(r=>r.slot===rec.slot);
+    if(idx>=0&&rec.conn.open){ try{rec.conn.send({t:"start",slot:idx});}catch(e){} }
+  });
+  enterGameScreen();
+});
+$("copyLinkBtn").addEventListener("click",()=>{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(app.code).then(()=>toast("Room code copied: "+app.code),()=>toast("Room code: "+app.code));
+  } else toast("Room code: "+app.code);
+});
+$("leaveRoomBtn").addEventListener("click",quitToLobby);
+
+/* ================= online: guest ================= */
+function guestJoin(code, name, errEl){
+  if(typeof Peer==="undefined"){ errEl.textContent="Online play failed to load. Check your connection and reload."; return; }
+  errEl.textContent="";
+  code=(code||"").trim().toUpperCase();
+  if(code.length!==6){ errEl.textContent="Enter the 6-letter room code."; return; }
+  app.role="guest"; app.code=code; app.mySlot=-1;
+  app.peer=new Peer();
+  let settled=false;
+  const failTimer=setTimeout(()=>{
+    if(!settled){ errEl.textContent="Couldn't reach that room. Check the code and try again."; }
+  },9000);
+  app.peer.on("open",()=>{
+    const conn=app.peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
+    app.hostConn=conn;
+    conn.on("open",()=>{ conn.send({t:"join",name:name}); });
+    conn.on("data",data=>{
+      if(!data||!data.t) return;
+      if(data.t==="welcome"){
+        settled=true; clearTimeout(failTimer);
+        app.mySlot=data.slot;
+        app.roomPlayers=[{name:name,slot:data.slot}];
+        $("roomCodeBig").textContent=app.code;
+        $("hostRoomOpts").classList.add("hidden");
+        $("guestWait").classList.remove("hidden");
+        renderRoomPlayers();
+        showScreen("room");
+        toast("Joined room "+app.code+"!");
+      }
+      else if(data.t==="full"){ errEl.textContent="That room is full (8 players)."; }
+      else if(data.t==="err"){ errEl.textContent=data.msg||"Could not join."; toast(data.msg||"Could not join."); }
+      else if(data.t==="lobby"){
+        app.roomPlayers=data.players;
+        if(app.screen==="room") renderRoomPlayers();
+      }
+      else if(data.t==="start"){ if(typeof data.slot==="number") app.mySlot=data.slot; enterGameScreen(); }
+      else if(data.t==="snap"){ RG=data.s; if(app.screen!=="game") enterGameScreen(); }
+      else if(data.t==="ev"){ const f=sfx[data.ev]; if(f) f(); }
+      else if(data.t==="hostLeft"){ toast("The host left the game."); quitToLobby(); }
+    });
+    conn.on("close",()=>{ if(app.screen==="game"||app.screen==="room"){ toast("Disconnected from the host."); quitToLobby(); } });
+  });
+  app.peer.on("error",err=>{
+    if(err.type==="peer-unavailable") errEl.textContent="Room not found. Check the code and try again.";
+    else errEl.textContent="Connection error: "+err.type;
+  });
+}
+$("joinRoomBtn").addEventListener("click",()=>{
+  guestJoin($("joinCode").value, myDisplayName(), $("onlineErr"));
+});
+
+/* ================= invite link landing ================= */
+(function boot(){
+  const params=new URLSearchParams(location.search);
+  const room=(params.get("room")||"").toUpperCase();
+  if(room&&room.length===6){
+    app.inviteCode=room;
+    $("inviteCodeLabel").textContent=room;
+    $("inviteName").value=randomName();
+    showScreen("invite");
+  }
+})();
+$("inviteShuffleBtn").addEventListener("click",()=>{ $("inviteName").value=randomName(); });
+$("inviteJoinBtn").addEventListener("click",()=>{
+  const name=($("inviteName").value||"").trim()||randomName();
+  guestJoin(app.inviteCode, name, $("inviteErr"));
+});
+window.addEventListener("beforeunload",()=>{
+  if(app.role==="host") sendAll({t:"hostLeft"});
+});
+</script>
+</body>
+</html>

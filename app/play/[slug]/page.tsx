@@ -50,6 +50,7 @@ const STATIC_GAMES: Record<string, { title: string; src: string }> = {
   'ludo': { title: 'LUDO', src: '/ludo/' },
   'snake-and-ladders': { title: 'SNAKE AND LADDERS', src: '/snake-and-ladders/' },
   'draw-guess': { title: 'DRAW & GUESS', src: '/draw-guess/' },
+  'bomb-arena': { title: 'BOMB ARENA', src: '/bomb-arena/' },
 }
 
 export function generateStaticParams() {

@@ -728,7 +728,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Down to one card? Call UNO, or pick up 2 cards if someone catches you.',
       'First to empty your hand wins the round. Points are scored from the cards left in everyone else\'s hands.',
     ],
-    screenshots: [],
+    screenshots: ['/games/uno/shot-1.png', '/games/uno/shot-2.png'],
     rules: [
       'The deck has 108 cards: four colours (red, yellow, green, blue), each with numbers 0–9 plus Skip, Reverse and Draw Two, plus 4 Wild and 4 Wild Draw Four cards.',
       'Every player starts with 7 cards. On your turn, play a card that matches the top of the discard pile by colour, number or symbol — or play a Wild card at any time.',
@@ -769,7 +769,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Cut rival trails to knock them out and take their land.',
       'First to 50% of the map wins.',
     ],
-    screenshots: [],
+    screenshots: ['/games/terra-claim/shot-1.png', '/games/terra-claim/shot-2.png'],
     rules: [
       'You start with a small patch of land in your colour. Leave it to draw a trail behind you — loop back to your own land to claim everything inside the loop.',
       'Crossing a rival\'s exposed trail wipes them out, and the same happens to you: if anyone touches your trail while you are outside your land, you are out.',
@@ -807,7 +807,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Get all four tokens home first to win.',
       'Switch to the Snakes & Ladders tab for a second classic board.',
     ],
-    screenshots: [],
+    screenshots: ['/games/ludo/shot-1.png', '/games/ludo/shot-2.png'],
     rules: [
       'Each player has 4 tokens in their base. Roll a 6 to bring a token out onto the board.',
       'On your turn, roll the dice and tap one of your tokens to move it forward by the rolled number.',
@@ -846,7 +846,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Land on a snake head and you slide all the way down its tail.',
       'First player to reach square 100 exactly wins.',
     ],
-    screenshots: [],
+    screenshots: ['/games/snake-and-ladders/shot-1.png', '/games/snake-and-ladders/shot-2.png'],
     rules: [
       'The board has 100 squares, numbered from 1 at the bottom to 100 at the top, winding back and forth row by row.',
       'On your turn, roll the dice and move your token forward that many squares.',
@@ -1555,6 +1555,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Reconnect the broken links before the collapse spreads.',
       'Finish before the timer runs out.',
     ],
+    screenshots: ['/games/signal-collapse/shot-1.png', '/games/signal-collapse/shot-2.png'],
   },
   'vi-battle': {
     description:
@@ -1564,6 +1565,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Speak the commands shown on screen to attack and defend.',
       'Louder and clearer commands hit harder.',
     ],
+    screenshots: ['/games/vi-battle/shot-1.png', '/games/vi-battle/shot-2.png'],
   },
   'multiplayer-psych': {
     description:
@@ -1573,6 +1575,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Follow the prompts and make your choices.',
       'Watch how the group\'s behaviour shapes the story.',
     ],
+    screenshots: ['/games/multiplayer-psych/shot-1.png', '/games/multiplayer-psych/shot-2.png'],
   },
   'reflex-test': {
     description:
@@ -1582,6 +1585,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Tap the instant it changes.',
       'Your reaction time is scored. Beat your best.',
     ],
+    screenshots: ['/games/reflex-test/shot-1.png', '/games/reflex-test/shot-2.png'],
   },
   'aim-trainer': {
     description:
@@ -1591,6 +1595,7 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'You have 30 seconds. Each hit scores.',
       'Misses cost you. Chase the high score.',
     ],
+    screenshots: ['/games/aim-trainer/shot-1.png', '/games/aim-trainer/shot-2.png'],
   },
 }
 

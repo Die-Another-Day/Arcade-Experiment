@@ -55,6 +55,24 @@ function ShapePreview({ game }: { game: Game }) {
   )
 }
 
+function CardVisual({ game }: { game: Game }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <ShapePreview game={game} />
+  return (
+    <div className="relative w-full aspect-video rounded-lg overflow-hidden" style={{ background: '#0a0a12' }}>
+      <img
+        src={`/games/${game.id}/shot-1.png`}
+        alt={`${game.title} gameplay`}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/40 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: game.color }} />
+    </div>
+  )
+}
+
 export default function GameGrid() {
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState<string>('ALL')
@@ -190,7 +208,7 @@ export default function GameGrid() {
                     <motion.div className="h-full" style={{ background: game.color, boxShadow: `0 0 8px ${game.color}` }} initial={{ width: 0 }} whileInView={{ width: `${game.progress}%` }} viewport={{ once: true }} transition={{ duration: 1.2, delay: 0.3 }} />
                   </div>
                   <div className="p-5">
-                    <ShapePreview game={game} />
+                    <CardVisual game={game} />
                     <div className="flex items-center justify-between mt-4 mb-3">
                       <span className="flex items-center gap-1.5 px-2 py-1 rounded text-xs" style={{ background: `${game.color}14`, border: `1px solid ${game.color}44`, color: game.color, fontFamily: 'var(--font-orbitron)' }}>
                         {game.status === 'LIVE' ? <><span className="w-1.5 h-1.5 rounded-full status-live" style={{ background: game.color }} /> LIVE</> : 'IN THE LAB'}

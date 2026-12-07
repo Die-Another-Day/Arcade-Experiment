@@ -663,6 +663,7 @@ export type GameDetail = {
   description: string
   howTo: string[]
   screenshots: string[]
+  videos: string[]
   rules?: string[]
   modes?: string[]
   tips?: string[]
@@ -701,6 +702,7 @@ const DETAIL_DEFAULTS: GameDetail = {
   description: '',
   howTo: ['Open the game.', 'Follow the on-screen instructions.', 'Have fun.'],
   screenshots: [],
+  videos: [],
 }
 
 export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
@@ -883,7 +885,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Everyone else types guesses in the chat. The first correct guesses score the most points.',
       'Turns rotate until everyone has drawn. The highest score on the leaderboard wins — then hit Rematch.',
     ],
-    screenshots: [],
+    screenshots: ['/games/draw-guess/shot-1.png', '/games/draw-guess/shot-2.png'],
+    videos: ['/games/draw-guess/clip-1.mp4'],
     rules: [
       'One player is the drawer each round. The drawer picks 1 of 3 secret words, then draws it on the canvas. The word is hidden from the guessers — only its length shows as blanks.',
       'Guessers type their guesses in the chat. A correct guess scores 150 points plus a speed bonus of up to 200 points for guessing early, plus an order bonus of 50 for the first correct guess, 30 for the second and 10 for the third — up to 400 points per round.',
@@ -923,7 +926,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Drop a bomb with Space (or the bomb button), then run — it explodes after a short fuse in a cross shape.',
       'Blast wooden crates to reveal power-ups, dodge enemy blasts, and be the last one standing.',
     ],
-    screenshots: [],
+    screenshots: ['/games/bomb-arena/shot-1.png', '/games/bomb-arena/shot-2.png'],
+    videos: ['/games/bomb-arena/clip-1.mp4'],
     rules: [
       'The arena is a 15×13 grid of open floor, solid walls and wooden crates. You can walk on open floor; walls and crates block you.',
       'A bomb explodes after a short timed fuse, blasting in a cross shape — up, down, left and right from where it was dropped. Do not stand in the blast.',
@@ -964,7 +968,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'All answers get shuffled together with the real one. Vote for the answer you think is the truth — you cannot vote for your own fake.',
       'Score +100 for spotting the truth, and +50 for every player your fake answer fools. Most points after the final round takes the crown.',
     ],
-    screenshots: [],
+    screenshots: ['/games/bluff-master/shot-1.png', '/games/bluff-master/shot-2.png'],
+    videos: ['/games/bluff-master/clip-1.mp4'],
     rules: [
       'Each round shows a funny question with one real answer. Every player secretly writes a fake answer that sounds believable.',
       'If you actually know the real answer, type it in — it counts as a correct pick.',
@@ -1004,7 +1009,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Stay ahead of the Mayhem Wall: it keeps advancing, and anyone it catches is out of the race.',
       'Finish as high as you can — 60 points for first place down to 10 for sixth, plus a finish bonus. Most points wins.',
     ],
-    screenshots: [],
+    screenshots: ['/games/mini-mayhem/shot-1.png', '/games/mini-mayhem/shot-2.png'],
+    videos: ['/games/mini-mayhem/clip-1.mp4'],
     rules: [
       'The course is a side-scrolling obstacle run: moving platforms, spike pits, swinging hammers and falling rocks.',
       'The Mayhem Wall advances from behind. If it catches you, you are out of that race.',
@@ -1042,7 +1048,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Correct answers score 500 points plus up to 500 speed points. Chain correct answers for a streak bonus.',
       'Ten questions, highest score at the end takes the crown.',
     ],
-    screenshots: [],
+    screenshots: ['/games/quiz-royale/shot-1.png', '/games/quiz-royale/shot-2.png'],
+    videos: ['/games/quiz-royale/clip-1.mp4'],
     rules: [
       'Every game has 10 questions, each with 15 seconds on the clock and four possible answers.',
       'A correct answer scores 500 points plus a speed bonus of up to 500 points — the faster you answer, the more you score.',
@@ -1081,7 +1088,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'If another player types the same word, you both clash out. If your word is unrelated or time runs out, you are eliminated.',
       'Last one standing wins the round. Most rounds won takes the game.',
     ],
-    screenshots: [],
+    screenshots: ['/games/word-clash/shot-1.png', '/games/word-clash/shot-2.png'],
+    videos: ['/games/word-clash/clip-1.mp4'],
     rules: [
       'Each round shows one prompt word from 162 across 6 categories. Every player has 12 seconds to type a related word.',
       'If two or more players type the same word, they clash — both are out of that round.',
@@ -1119,7 +1127,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Do not tap early: a false start costs an 800ms penalty on that round.',
       'Five rounds, lowest total time wins.',
     ],
-    screenshots: [],
+    screenshots: ['/games/reflex-rush/shot-1.png', '/games/reflex-rush/shot-2.png'],
+    videos: ['/games/reflex-rush/clip-1.mp4'],
     rules: [
       'Each round starts on red. After a random wait of 2 to 5 seconds the pad turns green.',
       'Your reaction time is measured in milliseconds from green to your tap.',
@@ -1157,7 +1166,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Castle, capture en passant, and promote pawns — all the real rules apply.',
       'Checkmate your opponent, or flag them when their clock hits zero. Offer a draw or resign anytime.',
     ],
-    screenshots: [],
+    screenshots: ['/games/chess-blitz/shot-1.png', '/games/chess-blitz/shot-2.png'],
+    videos: ['/games/chess-blitz/clip-1.mp4'],
     rules: [
       'Full chess rules apply: legal moves only, checkmate, stalemate, castling, en passant and promotion, including underpromotion.',
       'Draws are recognised: stalemate, fifty-move rule, threefold repetition and insufficient material.',
@@ -1196,7 +1206,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Build four in a row: across, down, or diagonal. Block your rival from doing the same.',
       'First to four wins. A full board with no line is a draw.',
     ],
-    screenshots: [],
+    screenshots: ['/games/connect-4-battle/shot-1.png', '/games/connect-4-battle/shot-2.png'],
+    videos: ['/games/connect-4-battle/clip-1.mp4'],
     rules: [
       'The board is 7 columns by 6 rows. Discs fall to the lowest free row in the column you pick.',
       'Win by getting four of your discs in a row — horizontally, vertically, or diagonally.',
@@ -1234,7 +1245,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Tap an enemy square to fire. A hit marks red, a miss marks white — sink a whole ship to remove it.',
       'Sink all 5 enemy ships before yours are sunk. Most accurate captain wins the honours.',
     ],
-    screenshots: [],
+    screenshots: ['/games/sea-battle/shot-1.png', '/games/sea-battle/shot-2.png'],
+    videos: ['/games/sea-battle/clip-1.mp4'],
     rules: [
       'Each side places 5 ships on a 10×10 grid: carrier (5 squares), battleship (4), cruiser (3), submarine (3), destroyer (2). Ships cannot overlap or touch the grid edge.',
       'Players take turns firing one shot at one enemy square per turn.',
@@ -1272,7 +1284,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Win a mini-board by getting three in a row in it. A claimed board locks and counts toward the big win.',
       'Win three claimed boards in a row — across, down, or diagonal — to take the game.',
     ],
-    screenshots: [],
+    screenshots: ['/games/ultimate-tic-tac-toe/shot-1.png', '/games/ultimate-tic-tac-toe/shot-2.png'],
+    videos: ['/games/ultimate-tic-tac-toe/clip-1.mp4'],
     rules: [
       'The game is a 3×3 grid of mini tic-tac-toe boards, each 3×3.',
       'Your move sends your opponent to the mini-board that matches the cell you played: the top-left cell of a board sends them to the top-left board.',
@@ -1310,7 +1323,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Ram rivals at high speed to knock out one of their 3 lives. Oil slicks spin cars out — dodge them.',
       'Survive the round, score placement and KO points, and take the most points after 3 or 5 rounds.',
     ],
-    screenshots: [],
+    screenshots: ['/games/neon-drift-battle/shot-1.png', '/games/neon-drift-battle/shot-2.png'],
+    videos: ['/games/neon-drift-battle/clip-1.mp4'],
     rules: [
       'The arena holds 2 to 8 cars. Every car starts with 3 lives.',
       'A high-speed ram knocks out one life from the car you hit. Lose all 3 lives and you are out of the round.',
@@ -1348,7 +1362,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Grab special food: a crash shield that saves you once, a boost meter for bursts of speed, or a +50 gem.',
       'Do not crash into another snake or the arena edge. Survive the round and climb the leaderboard.',
     ],
-    screenshots: [],
+    screenshots: ['/games/snake-royale/shot-1.png', '/games/snake-royale/shot-2.png'],
+    videos: ['/games/snake-royale/clip-1.mp4'],
     rules: [
       'The arena holds 2 to 12 snakes at once. Eat food to grow longer and score points.',
       'Crashing into another snake or the arena edge eliminates you from the round.',
@@ -1386,7 +1401,8 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       'Blast brick walls to open new lines of fire — steel walls never break, so use them as cover.',
       'Grab upgrades from the arena, win the round, and take the match by winning 2 rounds first.',
     ],
-    screenshots: [],
+    screenshots: ['/games/tank-wars/shot-1.png', '/games/tank-wars/shot-2.png'],
+    videos: ['/games/tank-wars/clip-1.mp4'],
     rules: [
       'The arena is destructible: brick walls take 3 hits to break, steel walls are permanent cover.',
       'Five upgrades spawn in the arena: Rapid Fire, Big Shells, Shield, Speed and Repair.',
@@ -1584,6 +1600,7 @@ export function gameDetail(g: Game): GameDetail {
     description: d.description ?? g.tagline,
     howTo: d.howTo ?? DETAIL_DEFAULTS.howTo,
     screenshots: d.screenshots ?? [],
+    videos: d.videos ?? [],
     rules: d.rules,
     modes: d.modes,
     tips: d.tips,

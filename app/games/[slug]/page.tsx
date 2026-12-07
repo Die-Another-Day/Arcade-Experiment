@@ -90,6 +90,29 @@ export default async function GameDetailPage({ params }: { params: Promise<{ slu
           gameId={slug}
         />
 
+        {/* ---- gameplay video ---- */}
+        {detail.videos.length > 0 && (
+          <>
+            <h2 className="font-black tracking-widest text-sm mt-8 mb-3" style={{ fontFamily: 'var(--font-orbitron)' }}>GAMEPLAY VIDEO</h2>
+            <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4">
+              {detail.videos.map((src) => (
+                <video
+                  key={src}
+                  src={src}
+                  poster={detail.screenshots[0]}
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="rounded-xl shrink-0 w-[320px] h-[180px] object-cover"
+                  style={{ border: '1px solid var(--border)' }}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
         {/* ---- screenshots ---- */}
         <h2 className="font-black tracking-widest text-sm mt-8 mb-3" style={{ fontFamily: 'var(--font-orbitron)' }}>SCREENSHOTS</h2>
         {detail.screenshots.length > 0 ? (

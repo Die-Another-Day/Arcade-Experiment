@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Play, Users, Zap } from 'lucide-react'
+import { Play, Users } from 'lucide-react'
 import { GAMES, type Game } from '@/lib/games'
 
 // The 14 new multiplayer games, in launch order.
@@ -26,24 +26,18 @@ const SPOTLIGHT_GAMES: Game[] = SPOTLIGHT_IDS
   .map((id) => GAMES.find((g) => g.id === id))
   .filter((g): g is Game => Boolean(g))
 
-function ShapeVisual({ game }: { game: Game }) {
+function ScreenshotVisual({ game }: { game: Game }) {
   const c = game.color
   return (
-    <div className="relative w-full aspect-video overflow-hidden" style={{ background: `radial-gradient(ellipse at center, ${c}22, transparent 70%)` }}>
-      <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(${c}14 1px, transparent 1px), linear-gradient(90deg, ${c}14 1px, transparent 1px)`, backgroundSize: '20px 20px' }} />
-      <div className="absolute inset-0 flex items-center justify-center">
-        {game.shape === 'hex' && (
-          <div className="w-16 h-14 float" style={{ background: `${c}44`, clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)', filter: `drop-shadow(0 0 20px ${c}88)` }} />
-        )}
-        {game.shape === 'circle' && (
-          <div className="w-16 h-16 rounded-full float" style={{ border: `2px solid ${c}99`, boxShadow: `0 0 30px ${c}66, inset 0 0 20px ${c}33` }} />
-        )}
-        {game.shape === 'bolt' && (
-          <Zap className="w-16 h-16 float" style={{ color: c, filter: `drop-shadow(0 0 20px ${c})` }} fill={c} />
-        )}
-      </div>
-      <div className="absolute top-2 left-2 w-4 h-4" style={{ borderLeft: `1px solid ${c}44`, borderTop: `1px solid ${c}44` }} />
-      <div className="absolute bottom-2 right-2 w-4 h-4" style={{ borderRight: `1px solid ${c}44`, borderBottom: `1px solid ${c}44` }} />
+    <div className="relative w-full aspect-video overflow-hidden" style={{ background: '#0a0a12' }}>
+      <img
+        src={`/games/${game.id}/shot-1.png`}
+        alt={`${game.title} gameplay`}
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/40 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: c }} />
       <span className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold tracking-widest" style={{ background: `${c}18`, border: `1px solid ${c}55`, color: c, fontFamily: 'var(--font-orbitron)' }}>
         <span className="w-1.5 h-1.5 rounded-full status-live" style={{ background: c }} /> NEW
       </span>
@@ -79,7 +73,7 @@ export default function MultiplayerSpotlight() {
               className="relative rounded-xl overflow-hidden group flex flex-col"
               style={{ background: 'var(--panel)', border: '1px solid var(--border)' }}
             >
-              <ShapeVisual game={game} />
+              <ScreenshotVisual game={game} />
               <div className="p-5 flex flex-col flex-1">
                 <h3 className="font-orbitron text-lg font-black mb-1" style={{ color: 'var(--text)', fontFamily: 'var(--font-orbitron)' }}>
                   {game.title}

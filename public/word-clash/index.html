@@ -64,7 +64,7 @@ input[type="text"],select{
   background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;outline:none;width:100%;
 }
 input[type="text"]:focus,select:focus{border-color:var(--teal)}
-.shufflebtn{background:var(--sun);border:none;border-radius:12px;padding:0 16px;font-size:1.15rem;cursor:pointer;min-width:52px}
+.shufflebtn{background:var(--sun);border:none;border-radius:12px;padding:0 16px;font-size:1.15rem;cursor:pointer;min-width:52px;min-height:44px}
 .shufflebtn:active{transform:scale(.94)}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
 .modecard{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 16px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,border-color .15s}
@@ -88,7 +88,7 @@ input[type="text"]:focus,select:focus{border-color:var(--teal)}
 .field{margin-bottom:16px}
 .field label{font-weight:900;font-size:.82rem;letter-spacing:.05em;color:var(--ink2);display:block;margin-bottom:8px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{flex:1;min-width:64px;background:var(--card2);border:2px solid var(--line);border-radius:12px;font-family:inherit;font-weight:900;font-size:1rem;color:var(--ink);cursor:pointer;padding:8px 6px}
+.seg button{flex:1;min-width:64px;min-height:44px;background:var(--card2);border:2px solid var(--line);border-radius:12px;font-family:inherit;font-weight:900;font-size:1rem;color:var(--ink);cursor:pointer;padding:8px 6px}
 .seg button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
 .seg button.sel.coral{background:var(--coral);border-color:var(--coral)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.1rem;padding:12px 22px;cursor:pointer;color:#fff;width:100%}
@@ -120,7 +120,8 @@ input[type="text"]:focus,select:focus{border-color:var(--teal)}
   background:var(--bg);}
 #screen-game.active{display:flex}
 .stage{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:0;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-left,0px);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),56px)}
 .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px 2px;font-weight:900;color:var(--ink2);font-size:.9rem}
 .hud .spacer{flex:1}
 .hudbtn{background:var(--card);border:2px solid var(--line);border-radius:999px;min-height:44px;padding:5px 16px;font-family:inherit;font-weight:900;font-size:.85rem;color:var(--ink);cursor:pointer}
@@ -160,8 +161,8 @@ input[type="text"]:focus,select:focus{border-color:var(--teal)}
 .lbrow.out{opacity:.45}
 .feed{max-height:118px;overflow:auto;display:grid;gap:5px;font-weight:700;font-size:.82rem;color:var(--ink2)}
 .feed div b{color:var(--ink)}
-.emotes{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
-.emotes button{flex:none;width:44px;height:44px;min-height:44px;font-size:1.15rem;background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer;padding:2px}
+.emotes{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;min-width:0;max-width:100%}
+.emotes button{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;font-size:1.15rem;background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer;padding:2px}
 .emotes button:active{transform:scale(1.15)}
 @media (max-width:900px){.side-overlay{display:none}}
 .floatemote{position:absolute;font-size:2rem;pointer-events:none;animation:floatup 1.6s ease forwards;z-index:5}
@@ -256,7 +257,7 @@ input[type="text"]:focus,select:focus{border-color:var(--coral)}
   .stage-main{padding:10px}
   .stage-foot{padding:8px 10px 10px;justify-content:center}
   .players-strip{justify-content:center}
-  .emotes{justify-content:center}
+  .emotes{justify-content:center;flex:1 1 100%}
   .answerrow{flex-direction:column}
   #submitBtn{width:100%}
   .reveal-list{max-height:52vh;overflow-y:auto}

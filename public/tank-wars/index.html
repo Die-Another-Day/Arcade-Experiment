@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
 h1,h2,h3,.disp{font-family:"Syne","Nunito",sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:10px 12px 28px}
 .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
@@ -46,7 +46,7 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--accent)}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg button.on small{color:inherit;opacity:.75}
 .seg small{display:block;font-family:"Nunito",sans-serif;font-weight:700;font-size:11px;letter-spacing:0;color:var(--muted);margin-top:2px}
-input[type=range]{width:100%;accent-color:var(--accent);min-height:2.25rem}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
 .hint{color:var(--muted);font-weight:700;font-size:13px;line-height:1.45}
 .howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 @media(max-width:760px){.howto{grid-template-columns:1fr}}
@@ -79,9 +79,10 @@ canvas#cv{display:block;background:#2e4028;touch-action:none}
 .sideOverlay .lbRow .st{color:var(--accent-d)}
 .sideOverlay .feed{color:var(--muted);font-size:12px;max-height:104px}
 .sideOverlay .feed div b{color:var(--ink)}
-.sideOverlay .emotes button{width:34px;height:34px;font-size:17px;background:var(--panel2);border-color:var(--line);pointer-events:auto}
+.sideOverlay .emotes button{width:44px;height:44px;font-size:20px;background:var(--panel2);border-color:var(--line);pointer-events:auto}
+.sideOverlay .sideCard.closed{display:none}
 @media(max-width:700px){.lbCard,.emoCard{top:106px}.lbCard{width:158px}.sideOverlay .lbRow{font-size:12px}}
-@media(pointer:coarse){.feedCard{bottom:150px;width:210px}}
+@media(pointer:coarse){.feedCard{bottom:196px;width:210px}}
 .chip{font-family:"Orbitron",sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:var(--shadow)}
 .chip b{color:var(--accent-d)}
 .hpWrap{flex:1;min-width:140px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
@@ -101,7 +102,7 @@ canvas#cv{display:block;background:#2e4028;touch-action:none}
 .emotes{display:flex;gap:6px;flex-wrap:wrap}
 .emotes button{font-size:20px;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;width:44px;height:44px;cursor:pointer}
 /* touch controls */
-.touch{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none;justify-content:space-between;align-items:flex-end;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.touch{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none;justify-content:space-between;align-items:flex-end;padding:10px 14px calc(64px + env(safe-area-inset-bottom,0px))}
 body.playing.touchOn .touch{display:flex}
 .stick{pointer-events:auto;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);position:relative;flex:none}
 .knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.75);left:33px;top:33px}
@@ -239,6 +240,8 @@ body.playing.touchOn .touch{display:flex}
       <div class="chip" id="hudMode">Free-for-All</div>
       <div class="hpWrap"><span id="hudHpName">You</span><div class="hpBar"><div class="hpFill" id="hudHp" style="width:100%"></div></div><span id="hudHpNum">100</span></div>
       <div class="buffs" id="hudBuffs"></div>
+      <button class="btn" id="lbToggle" aria-label="Show or hide leaderboard">🏆</button>
+      <button class="btn" id="emoToggle" aria-label="Show or hide emotes">😀</button>
       <button class="btn" id="pauseBtn" style="margin-left:auto">⏸ Pause</button>
       <button class="btn" id="quitBtn">✕ Quit</button>
     </div>
@@ -252,11 +255,11 @@ body.playing.touchOn .touch{display:flex}
         </div>
       </div>
       <div class="sideOverlay">
-        <div class="sideCard lbCard">
+        <div class="sideCard lbCard" id="lbCard">
           <h3>🏆 Leaderboard</h3>
           <div id="leaderboard"></div>
         </div>
-        <div class="sideCard emoCard">
+        <div class="sideCard emoCard" id="emoCard">
           <h3>😀 Emotes</h3>
           <div class="emotes" id="emoteRow"></div>
         </div>
@@ -334,12 +337,38 @@ $("lobbyBots").oninput=e=>$("lobbyBotLbl").textContent=e.target.value;
 /* ================= arena ================= */
 const W=960,H=640,TILE=40,COLS=24,ROWS=16;
 const cv=$("cv"),ctx=cv.getContext("2d");
-/* size the canvas to fill the full-screen arena, keeping the 3:2 playfield aspect */
+/* size the canvas to fill the full-screen arena, keeping the 3:2 playfield aspect.
+   On portrait phones a plain fit-by-width leaves a short ~260px strip, so the
+   arena instead grows into the vertical space (sides crop) and a camera
+   shift keeps the local player's tank on screen. */
+let camScale=1,camTX=0;
 function fitCanvas(){
   const box=$("arenaBox");if(!box||!box.clientWidth||!box.clientHeight)return;
-  const s=Math.min(box.clientWidth/W,box.clientHeight/H);
+  const bw=box.clientWidth,bh=box.clientHeight;
+  let s=Math.min(bw/W,bh/H);
+  if(bw<bh)s=Math.min(bh/H,Math.max(s,(bh*0.66)/H));
+  camScale=s;
   cv.style.width=Math.max(1,Math.floor(W*s))+"px";
   cv.style.height=Math.max(1,Math.floor(H*s))+"px";
+  updateCam();
+}
+/* shift the (possibly wider-than-screen) canvas so the local tank stays visible */
+function updateCam(){
+  if(!cv)return;
+  const box=$("arenaBox");if(!box){return;}
+  const dispW=W*camScale,bw=box.clientWidth;
+  let tx=0;
+  if(dispW>bw+1){
+    const maxShift=(dispW-bw)/2;
+    const me=(typeof myPlayer==="function")?myPlayer():null;
+    if(me&&me.tank){
+      const px=(me.tank.x-W/2)*camScale; // player offset from arena centre, in px
+      tx=clamp(-px,-maxShift,maxShift);
+    }
+    camTX+=(tx-camTX)*0.2; // ease toward the target so the view glides
+    if(Math.abs(camTX)<0.5&&tx===0)camTX=0;
+  }else camTX=0;
+  cv.style.transform=camTX?"translateX("+camTX.toFixed(1)+"px)":"";
 }
 addEventListener("resize",fitCanvas);
 addEventListener("orientationchange",()=>setTimeout(fitCanvas,80));
@@ -787,8 +816,21 @@ EMOTES.forEach(em=>{
   $("emoteRow").appendChild(b);
 });
 
+/* ================= side panels (leaderboard / emotes) ================= */
+/* On phones both panels start CLOSED so they never cover the arena or the
+   Pause button; the 🏆 / 😀 HUD buttons open them on demand. */
+const mqMobile=matchMedia("(max-width:700px)");
+function applyPanelDefaults(){
+  const closed=mqMobile.matches;
+  $("lbCard").classList.toggle("closed",closed);
+  $("emoCard").classList.toggle("closed",closed);
+}
+$("lbToggle").onclick=()=>$("lbCard").classList.toggle("closed");
+$("emoToggle").onclick=()=>$("emoCard").classList.toggle("closed");
+applyPanelDefaults();
+
 /* ================= screens / flow ================= */
-function show(id){["scrHome","scrLobby","scrGame"].forEach(s=>$(s).classList.toggle("hidden",s!==id));document.body.classList.toggle("playing",id==="scrGame");window.scrollTo(0,0);if(id==="scrGame"){requestAnimationFrame(fitCanvas);setTimeout(fitCanvas,120);}}
+function show(id){["scrHome","scrLobby","scrGame"].forEach(s=>$(s).classList.toggle("hidden",s!==id));document.body.classList.toggle("playing",id==="scrGame");window.scrollTo(0,0);if(id==="scrGame"){applyPanelDefaults();requestAnimationFrame(fitCanvas);setTimeout(fitCanvas,120);}}
 function assignTeams(roster){if(setup.battle==="team"){roster.forEach((p,i)=>p.team=i%2);}else roster.forEach(p=>p.team=null);}
 function startLocalGame(){
   const used=[];const roster=[];
@@ -859,6 +901,7 @@ function loop(now){
       guestFx(dt);
     }
     render();
+    updateCam();
     if(lbTick++%20===0&&G)updateHUD();
   }
 }

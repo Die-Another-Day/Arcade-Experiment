@@ -38,7 +38,7 @@ body{
     var(--bg);
   color:var(--ink); min-height:100vh;
 }
-button,[role="button"],select,input{min-height:2.25rem}
+button,[role="button"],select,input{min-height:2.75rem}
 button{font-family:"Orbitron","Manrope",sans-serif;cursor:pointer;letter-spacing:.02em}
 h1,h2,h3,.display{font-family:"Syne","Manrope",sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 48px}
@@ -108,7 +108,7 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
 .btn-primary:disabled{opacity:.45;cursor:not-allowed}
 .btn-amber{background:var(--accent);color:#fff;width:100%}
 .btn-ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
-.btn-small{min-height:40px;padding:8px 13px;font-size:.88rem;border-radius:10px;width:auto}
+.btn-small{min-height:44px;padding:8px 13px;font-size:.88rem;border-radius:10px;width:auto}
 .status-line{font-weight:700;font-size:.9rem;color:var(--muted);min-height:1.3em;margin-top:8px}
 .status-line.ok{color:var(--good)} .status-line.err{color:var(--danger)}
 .room-code-big{
@@ -132,12 +132,12 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
 .turn-pill.live{background:var(--accent);border-color:var(--accent);color:#fff}
 .grid-wrap{display:flex;gap:6px}
 .axis-col,.axis-row{display:flex}
-.axis-col{flex-direction:column;justify-content:space-around;padding-top:2px}
-.axis-row{justify-content:space-around;padding-left:26px;margin-bottom:2px}
+.axis-col{flex-direction:column;justify-content:space-around;padding-top:2px;flex:none;width:14px}
+.axis-row{justify-content:space-around;padding-left:20px;margin-bottom:2px}
 .axis-row span,.axis-col span{font-size:.68rem;font-weight:800;color:var(--muted);text-align:center;flex:1}
 .board{
-  flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;
-  background:var(--water);border:1.5px solid var(--cell-line);border-radius:12px;padding:6px;
+  flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;
+  background:var(--water);border:1.5px solid var(--cell-line);border-radius:12px;padding:5px;
   touch-action:manipulation;user-select:none;-webkit-user-select:none;
 }
 .cell{
@@ -155,13 +155,19 @@ input[type="text"]:focus{outline:2px solid var(--sea);outline-offset:1px;border-
 .cell.miss::after{content:"•";color:var(--muted);font-weight:900;font-size:1.1em}
 .cell.sunk{background:var(--danger);border-color:#8f1d1d}
 .cell.sunk::after{content:"✕";color:#fff;font-weight:900}
+/* Tap-to-confirm aim: the first tap on the enemy grid only arms the square;
+   it pulses with a target marker until the same square is tapped again. */
+.cell.armed{background:var(--cell-hover);outline:3px solid var(--sea);outline-offset:-3px;animation:aimpulse 1.1s ease-in-out infinite}
+.cell.armed::after{content:"◎";color:var(--sea-dark);font-weight:900}
+@keyframes aimpulse{0%,100%{outline-color:var(--sea)}50%{outline-color:rgba(225,6,0,.3)}}
+@media (prefers-reduced-motion: reduce){.cell.armed{animation:none}}
 .cell.shake{animation:shake .3s}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion: reduce){.cell.shake{animation:none}}
 
 /* Ship dock / status */
 .dock-ship{
-  display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;min-height:44px;
   background:var(--surface2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);
 }
 .dock-ship .nm{font-weight:800;font-size:.95rem}
@@ -269,19 +275,19 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
 #screen-battle .status-ship .st{font-size:.64rem}
 #screen-battle .status-ship .st.afloat{display:none}
 .battle-tools{
-  position:absolute;right:10px;bottom:10px;z-index:26;display:flex;align-items:center;gap:8px;
+  position:absolute;right:10px;bottom:max(env(safe-area-inset-bottom,0px),10px);z-index:26;display:flex;align-items:center;gap:8px;
   background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(6px);
   border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:var(--shadow);
   max-width:calc(100vw - 20px);
 }
 .battle-tools .emote-bar{margin:0;flex-wrap:nowrap;gap:5px}
-.battle-tools .emote-btn{width:36px;height:36px;font-size:1.05rem;border-radius:9px}
-.battle-tools .btn-small{min-height:36px;white-space:nowrap}
+.battle-tools .emote-btn{width:44px;height:44px;font-size:1.15rem;border-radius:10px}
+.battle-tools .btn-small{min-height:44px;white-space:nowrap}
 @media (max-aspect-ratio:1/1){
   .battle-stage{
-    --board:min(calc(100vw - 42px), calc(50vh - 88px));
-    --board:min(calc(100vw - 42px), calc(50dvh - 88px));
-    padding-bottom:54px;
+    --board:min(calc(100vw - 36px), calc(50vh - 98px));
+    --board:min(calc(100vw - 36px), calc(50dvh - 98px));
+    padding-bottom:104px;
   }
   .boards-area{flex-direction:column;padding-top:40px}
   .log-pill{display:none}
@@ -291,10 +297,10 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
   .board-panel:last-child .panel-hud{bottom:6px}
   .status-strip{flex-wrap:nowrap;gap:2px 6px}
   #screen-battle .status-ship .pips i{width:8px;height:8px;border-radius:2px}
-  .battle-tools{right:auto;left:50%;transform:translateX(-50%);bottom:6px;flex-wrap:nowrap}
-  .battle-stage .battle-tools .emote-btn{width:30px;height:30px;font-size:.95rem}
-  .battle-tools .emote-bar .emote-btn:nth-child(n+6){display:none}
-  .battle-tools .btn-small{min-height:34px;font-size:.8rem;padding:6px 10px}
+  .battle-tools{right:auto;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom,0px),54px);flex-wrap:nowrap}
+  .battle-stage .battle-tools .emote-btn{width:44px;height:44px;font-size:1.1rem}
+  .battle-tools .emote-bar .emote-btn:nth-child(n+5){display:none}
+  .battle-tools .btn-small{min-height:44px;font-size:.85rem;padding:8px 12px}
 }
 @media (max-height:540px){
   .log-pill{display:none}
@@ -303,7 +309,7 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
 @media (max-width:560px){
   .turn-banner{font-size:.86rem;padding:7px 13px}
   .turn-banner .sub{display:none}
-  .battle-tools .emote-btn{width:32px;height:32px;font-size:.95rem}
+  .battle-tools .emote-btn{width:44px;height:44px;font-size:1.1rem}
 }
 
 /* Overlays */
@@ -324,6 +330,24 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
 @keyframes cfall{to{transform:translateY(105vh) rotate(720deg)}}
 @media (prefers-reduced-motion: reduce){.confetti-bit{display:none}}
 .footer-note{text-align:center;color:var(--muted);font-weight:600;font-size:.82rem;margin-top:22px}
+.cta-wrap{margin-top:16px}
+/* Mobile: the "Place Your Fleet" CTA is pinned fixed above the shell's
+   floating pill zone (bottom edge at viewport y=780 on an 844px-tall phone)
+   at EVERY scroll position, including scroll 0 — sticky left it at its
+   natural spot near the page end, under the pill. The page bottom gets
+   enough padding that the fixed bar never covers content when scrolled
+   to the end, and the placement card loosens its padding so the fleet
+   grid runs as wide as the phone allows. */
+@media (max-width:860px){
+  .wrap{padding:10px 8px calc(184px + env(safe-area-inset-bottom,0px))}
+  #screen-place .card{padding:12px}
+  .cta-wrap{
+    position:fixed;left:8px;right:8px;margin-top:0;
+    bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:25;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:10px;box-shadow:var(--shadow);
+  }
+}
 </style>
 </head>
 <body>
@@ -356,7 +380,7 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
           <h3>How to play</h3>
           <ol>
             <li>Place your 5 ships on your grid — tap a ship, tap the sea, rotate any time.</li>
-            <li>Take turns firing one shot at the enemy grid. 💥 is a hit, ✕ means that ship is sunk.</li>
+            <li>Take turns firing one shot at the enemy grid — tap a square to aim, tap it again to fire. 💥 is a hit, ✕ means that ship is sunk.</li>
             <li>Sink all 5 enemy ships before yours go down.</li>
           </ol>
         </div>
@@ -422,9 +446,10 @@ body.in-battle .icon-btn{box-shadow:var(--shadow)}
           <div class="status-line" id="onlineStatus"></div>
         </div>
 
-        <div style="height:16px"></div>
-        <button class="btn btn-primary" id="startBtn">Place Your Fleet →</button>
-        <div class="status-line" id="homeStatus"></div>
+        <div class="cta-wrap">
+          <button class="btn btn-primary" id="startBtn">Place Your Fleet →</button>
+          <div class="status-line" id="homeStatus"></div>
+        </div>
       </div>
     </div>
     <p class="footer-note">Sea Battle · an Arqadex game · plays right in your browser, no download</p>
@@ -627,6 +652,7 @@ let difficulty = "medium";
 let myIdx = 0;                   // online: 0 host, 1 guest
 let placement = null;            // placement session
 let G = null;                    // battle state
+let armedKey = null;             // tap-to-confirm aim: first tap arms a square, second tap on it fires
 let online = { peer:null, conn:null, code:null, isHost:false, connected:false, remoteReady:false, remoteName:null, started:false };
 
 function showScreen(id){
@@ -894,6 +920,7 @@ function makePlayerState(p){
   };
 }
 function startBattle(players, firstTurn){
+  armedKey = null;
   G = { players: players.map(makePlayerState), turn:firstTurn, over:false, log:[], startedAt:Date.now(), awaitingResult:false };
   hideOverlay("#waitOverlay"); hideOverlay("#overOverlay");
   showScreen("#screen-battle");
@@ -923,15 +950,15 @@ function renderBattle(){
   else if(mode==="solo"){
     banner.className = "turn-banner" + (G.turn===0 ? " mine" : "");
     banner.innerHTML = G.turn===0
-      ? `🎯 Your turn, ${esc(G.players[0].name)} <span class="sub">Tap a square in enemy waters to fire.</span>`
+      ? `🎯 Your turn, ${esc(G.players[0].name)} <span class="sub">Tap a square to aim — tap it again to fire.</span>`
       : `🤖 ${esc(G.players[1].name)} is aiming… <span class="sub">Hold your nerve, captain.</span>`;
   } else if(mode==="pass"){
     banner.className = "turn-banner mine";
-    banner.innerHTML = `🎯 ${esc(G.players[G.turn].name)}'s turn <span class="sub">Tap a square in enemy waters to fire. The other fleet stays hidden.</span>`;
+    banner.innerHTML = `🎯 ${esc(G.players[G.turn].name)}'s turn <span class="sub">Tap a square to aim, tap it again to fire. The other fleet stays hidden.</span>`;
   } else {
     banner.className = "turn-banner" + (G.turn===myIdx ? " mine" : "");
     banner.innerHTML = G.turn===myIdx
-      ? `🎯 Your turn <span class="sub">Tap a square in ${esc(G.players[foe].name)}'s waters to fire.</span>`
+      ? `🎯 Your turn <span class="sub">Tap a square to aim — tap it again to fire.</span>`
       : `⏳ ${esc(G.players[foe].name)} is aiming… <span class="sub">Watch your fleet, captain.</span>`;
   }
   $("#enemyTitle").textContent = G.players[foe].name + "'s waters";
@@ -957,6 +984,18 @@ function renderBattle(){
     else canFire = G.turn===myIdx && !G.awaitingResult;
   }
   atk.style.pointerEvents = canFire ? "auto" : "none";
+  // Show the armed (aimed) square for the tap-to-confirm guard.
+  if(armedKey){
+    const armedEl = canFire ? cellEl(atk, armedKey) : null;
+    if(armedEl && !myShots.has(armedKey)){
+      armedEl.classList.add("armed");
+      const sub = banner.querySelector(".sub");
+      if(sub){
+        const [ar, ac] = parseKey(armedKey);
+        sub.textContent = "Aiming at " + LETTERS[ac] + (ar+1) + " — tap that square again to fire, or tap another square to re-aim.";
+      }
+    } else armedKey = null;
+  }
 
   // own board: my ships + foe's shots
   const own = $("#ownBoard");
@@ -994,15 +1033,20 @@ function onAttackCell(r,c){
   const me = viewerIdx(), foe = 1-me;
   const k = key(r,c);
   if(G.players[me].shotsFired.has(k)) return;
+  if(mode==="online" && (G.turn!==myIdx || G.awaitingResult)) return;
+  if(mode==="solo" && G.turn!==0) return;
+  /* Mis-tap guard: the first tap only aims — the square lights up and the
+     banner names it. A second tap on the same square fires; tapping a
+     different square just moves the aim, so a stray tap never wastes a turn. */
+  if(armedKey !== k){ armedKey = k; sfx("click"); renderBattle(); return; }
+  armedKey = null;
   if(mode==="online"){
-    if(G.turn!==myIdx || G.awaitingResult) return;
     G.awaitingResult = true;
     sfx("shot");
     onlineSend({ type:"shot", k });
     renderBattle();
     return;
   }
-  if(mode==="solo" && G.turn!==0) return;
   fireShot(me, k);
   renderBattle();
   if(!G.over) nextTurn();
@@ -1357,6 +1401,7 @@ function beginOnlineBattle(first){
   const players = [];
   players[myIdx] = { name:getName(0), isBot:false, fleet:fleets[myIdx] };
   players[1-myIdx] = { name:foeName, isBot:false, fleet:fleets[1-myIdx] };
+  armedKey = null;
   G = { players: players.map(makePlayerState), turn:first, over:false, log:[], startedAt:Date.now(), awaitingResult:false };
   showScreen("#screen-battle");
   buildAxes($("#atkAxisTop"), $("#atkAxisLeft"));

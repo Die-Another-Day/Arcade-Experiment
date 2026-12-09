@@ -33,7 +33,7 @@
     background:var(--bg);
     color:var(--ink); min-height:100vh;
   }
-  button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
   button{font-family:inherit; cursor:pointer}
   .wrap{max-width:680px; margin:0 auto; padding:20px 16px 40px}
 
@@ -98,7 +98,7 @@
   .lobby .big-code{font-family:"Orbitron",sans-serif; font-size:34px; font-weight:800; letter-spacing:.3em; margin:4px 0 2px; padding-left:.3em; color:var(--accent)}
   .lobby p{margin:4px 0 12px; color:var(--muted); font-size:14px; line-height:1.45}
   .lobby .row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
-  .mini-btn{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:11px; padding:9px 15px; font-family:"Orbitron",sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.03em; min-height:40px}
+  .mini-btn{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:11px; padding:9px 15px; font-family:"Orbitron",sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.03em; min-height:44px}
   .pulse{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--amber); margin-right:7px; animation:pulse 1.1s ease-in-out infinite; vertical-align:1px}
   @keyframes pulse{0%,100%{transform:scale(1); opacity:1}50%{transform:scale(1.5); opacity:.5}}
   .invite-banner{display:none; background:var(--accent-soft); border:1.5px solid var(--accent); color:var(--ink); border-radius:14px; padding:13px 15px; font-size:14.5px; font-weight:600; margin-bottom:16px; line-height:1.45}
@@ -141,9 +141,9 @@
     display:flex; align-items:center; column-gap:7px; flex-wrap:wrap;
     box-shadow:var(--shadow-sm);
   }
-  .pcard .who{display:flex; align-items:center; gap:6px; min-width:0}
+  .pcard .who{display:flex; align-items:center; gap:6px; min-width:0; flex:1 1 auto; flex-wrap:wrap}
   .pcard .avatar{font-size:18px; line-height:1; flex:0 0 auto}
-  .pcard .nm{font-family:"Orbitron",sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pcard .nm{font-family:"Orbitron",sans-serif; font-weight:700; font-size:12px; letter-spacing:.01em; line-height:1.2; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:break-word; word-break:break-word; flex:1 1 auto; min-width:0}
   .you-badge{
     flex:0 0 auto; background:var(--accent); color:#ffffff; font-family:"Orbitron",sans-serif; font-weight:700; font-size:11px;
     letter-spacing:.07em; line-height:1.3; padding:2px 8px; border-radius:999px;
@@ -166,8 +166,9 @@
   .meta-row{
     position:absolute; z-index:6; margin:0; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;
     left:50%; transform:translateX(-50%); width:max-content; max-width:96vw;
-    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 106px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 174px);
   }
+  #gameScreen.confirming .meta-row{display:none}
   .vs .vs-t{font-family:"Orbitron",sans-serif; font-size:14px; font-weight:800; letter-spacing:.06em; color:var(--accent); line-height:1}
   .moves-chip{
     background:color-mix(in srgb, var(--surface) 88%, transparent);
@@ -178,7 +179,7 @@
   .moves-chip b{color:var(--ink)}
   .status{
     position:absolute; z-index:6; margin:0;
-    top:calc(max(8px, env(safe-area-inset-top)) + 66px);
+    top:calc(max(8px, env(safe-area-inset-top)) + 78px);
     left:50%; transform:translateX(-50%); width:max-content; max-width:min(94vw,560px);
     background:color-mix(in srgb, var(--surface) 90%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
@@ -190,21 +191,21 @@
 
   /* ---------- The big board — fills the whole screen ---------- */
   .board-zone{
-    position:absolute; inset:0; margin:0; padding:6px;
+    position:absolute; inset:0; margin:0; padding:0;
     background:transparent; border:0; border-radius:0; box-shadow:none;
     display:flex; align-items:center; justify-content:center;
   }
   .meta{
     display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
-    width:min(calc(100vw - 12px), calc(100vh - 12px));
-    width:min(calc(100vw - 12px), calc(100dvh - 12px));
-    height:min(calc(100vw - 12px), calc(100vh - 12px));
-    height:min(calc(100vw - 12px), calc(100dvh - 12px));
-    gap:clamp(6px,1.2vmin,12px);
+    width:min(100vw, 100vh);
+    width:min(100vw, 100dvh);
+    height:min(100vw, 100vh);
+    height:min(100vw, 100dvh);
+    gap:clamp(3px,.7vmin,8px);
   }
   .small{
     position:relative; background:var(--surface2); border:2px solid var(--line); border-radius:clamp(10px,2vmin,18px);
-    padding:clamp(4px,1vmin,9px); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:clamp(3px,.8vmin,6px);
+    padding:clamp(2px,.5vmin,6px); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:clamp(2px,.5vmin,5px);
     transition:border-color .2s, box-shadow .2s, opacity .2s; min-width:0; min-height:0;
     box-shadow:var(--shadow-sm);
   }
@@ -236,38 +237,54 @@
   .cell.playable:active{transform:scale(.9)}
   .cell.last{box-shadow:inset 0 0 0 2px var(--amber)}
   .cell.win-line{background:var(--amber-soft)}
+  .cell.pending{background:var(--amber-soft); color:color-mix(in srgb, var(--ink) 45%, transparent); box-shadow:inset 0 0 0 3px var(--amber); animation:pendingPulse 1s ease-in-out infinite}
+  @keyframes pendingPulse{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}
   .cell.placed{animation:placed .25s ease}
   @keyframes placed{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 
   /* ---------- Game controls — bottom overlays ---------- */
   .emotes{
-    position:absolute; z-index:6; margin:0; display:flex; gap:4px; justify-content:center; flex-wrap:nowrap;
+    position:absolute; z-index:6; margin:0; display:flex; gap:2px; justify-content:center; flex-wrap:nowrap;
     left:50%; transform:translateX(-50%);
-    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 54px);
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 112px);
     background:color-mix(in srgb, var(--surface) 88%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    border:1px solid var(--line); border-radius:999px; padding:5px 8px; box-shadow:var(--shadow-sm);
-    max-width:96vw;
+    border:1px solid var(--line); border-radius:999px; padding:5px 6px; box-shadow:var(--shadow-sm);
+    max-width:98vw;
   }
   .emotes button{
-    width:38px; height:38px; min-height:38px; border-radius:50%; border:0; background:transparent;
+    width:44px; height:44px; min-height:44px; border-radius:50%; border:0; background:transparent;
     font-size:19px; line-height:1; padding:0; flex:0 0 auto;
   }
   .emotes button:active{transform:scale(1.2)}
   .game-actions{
     position:absolute; z-index:6; margin:0; display:flex; gap:8px; justify-content:center;
     left:50%; transform:translateX(-50%);
-    bottom:max(10px, env(safe-area-inset-bottom));
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 52px);
   }
   .game-actions .cta{
-    margin-top:0; width:auto; padding:9px 20px; font-size:14.5px; font-weight:800;
-    border-radius:999px; min-height:42px; white-space:nowrap;
+    margin-top:0; width:auto; padding:11px 20px; font-size:14.5px; font-weight:800;
+    border-radius:999px; min-height:48px; white-space:nowrap;
     background:color-mix(in srgb, var(--btn) 92%, transparent);
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   }
   .game-actions .cta.secondary{
     background:color-mix(in srgb, var(--surface) 88%, transparent); color:var(--ink);
   }
+  /* ---------- Tap-to-confirm bar (mis-tap guard) ---------- */
+  .confirm-bar{
+    position:absolute; z-index:7; margin:0; display:none; align-items:center; gap:8px;
+    left:50%; transform:translateX(-50%); max-width:96vw; white-space:nowrap;
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 174px);
+    background:color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border:1.5px solid var(--amber); border-radius:999px; padding:6px 6px 6px 16px; box-shadow:var(--shadow-sm);
+  }
+  .confirm-bar.show{display:flex}
+  .confirm-bar .cb-label{font-weight:700; font-size:14px; color:var(--ink)}
+  .confirm-bar button{min-height:44px; border-radius:999px; padding:10px 18px; font-family:"Orbitron",sans-serif; font-weight:700; font-size:13.5px; letter-spacing:.03em}
+  .confirm-bar .cb-confirm{border:0; background:var(--btn); color:var(--btn-ink)}
+  .confirm-bar .cb-cancel{border:1.5px solid var(--line); background:var(--surface2); color:var(--ink)}
   #gameScreen .hint{display:none}
   .fly{position:fixed; font-size:34px; pointer-events:none; z-index:60; animation:fly 1.15s ease-out forwards}
   @keyframes fly{0%{transform:translateY(0) scale(.6); opacity:0}15%{opacity:1; transform:translateY(-14px) scale(1.15)}100%{transform:translateY(-130px) scale(1); opacity:0}}
@@ -289,7 +306,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 
   .toast{
-    position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+    position:fixed; left:50%; bottom:calc(max(10px, env(safe-area-inset-bottom)) + 56px); transform:translateX(-50%) translateY(20px);
     background:var(--ink); color:var(--bg); font-weight:700; font-size:14.5px; padding:11px 18px;
     border-radius:999px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.25s; z-index:70;
     max-width:92vw; text-align:center;
@@ -300,18 +317,21 @@
   @media (max-width:480px){
     .wrap{padding:16px 10px 36px}
     .wrap:has(#gameScreen.show){padding:0}
-    .board-zone{padding:5px}
-    .meta{gap:6px}
-    .small{padding:4px; gap:3px; border-radius:12px}
+    .board-zone{padding:0}
+    .meta{gap:2px}
+    .small{padding:2px; gap:2px; border-radius:12px; border-width:1px}
     .cell{border-radius:7px}
     .pcard{padding:6px 9px; border-radius:13px}
-    .pcard .nm{font-size:12.5px}
+    .pcard .nm{font-size:11.5px}
     .pcard .boards-won{font-size:10.5px}
     .vs .vs-t{font-size:18px}
     .status{font-size:13.5px; padding:7px 13px}
     .status small{font-size:12px}
-    .emotes button{width:34px; height:34px; min-height:34px; font-size:17px}
-    .game-actions .cta{padding:8px 16px; font-size:13.5px}
+    .emotes button{width:44px; height:44px; min-height:44px; font-size:18px}
+    .emotes{max-width:98vw; padding:5px 6px}
+    .game-actions .cta{padding:11px 16px; font-size:13.5px; min-height:48px}
+    .confirm-bar .cb-label{font-size:13px}
+    .confirm-bar button{padding:10px 14px}
   }
   @media (max-height:520px){
     /* Landscape phones: tighten the top overlays so they hug the board's top edge */
@@ -439,7 +459,7 @@
 
     <section class="card rules" aria-label="How to play">
       <h2>How to play</h2>
-      <div class="rule"><span class="n">1</span><p><b>One big board, nine mini-boards.</b> Tap any cell in the highlighted mini-board to place your mark.</p></div>
+      <div class="rule"><span class="n">1</span><p><b>One big board, nine mini-boards.</b> Tap a cell in the highlighted mini-board to preview your mark, then tap <b>Confirm</b> (or the cell again) to place it — so a mis-tap never ruins a move.</p></div>
       <div class="rule"><span class="n">2</span><p><b>Your move picks their board.</b> Play in the top-right cell, and your opponent must play in the top-right mini-board. Outsmart them — send them somewhere useless!</p></div>
       <div class="rule"><span class="n">3</span><p><b>Claim mini-boards.</b> Get three in a row inside a mini-board to claim it. It locks with your big X or O.</p></div>
       <div class="rule"><span class="n">4</span><p><b>Three claimed boards in a row wins the game.</b> Sent to a board that's already won or full? Lucky — you get a free move anywhere. If every board fills with no winner, it's a draw.</p></div>
@@ -467,6 +487,12 @@
     </div>
 
     <div class="meta-row"><span class="moves-chip">Move <b id="moveCount">0</b></span><span class="moves-chip">First to claim <b>3 boards in a row</b></span></div>
+
+    <div class="confirm-bar" id="confirmBar" role="group" aria-label="Confirm your move">
+      <span class="cb-label" id="confirmLabel">Place ✕ here?</span>
+      <button class="cb-confirm" id="confirmMoveBtn">✓ Confirm</button>
+      <button class="cb-cancel" id="cancelMoveBtn">Cancel</button>
+    </div>
 
     <div class="status" id="statusText" role="status">Your move</div>
 
@@ -730,6 +756,10 @@ function render(){
       cell.className = "cell" + (v ? " " + v.toLowerCase() : "");
       var playable = !G.over && !st && !v && isActive && isHumanTurn();
       if (playable) cell.classList.add("playable");
+      if (pendingMove && pendingMove.b === b && pendingMove.c === c && !v){
+        cell.classList.add("pending");
+        cell.textContent = G.turn === "X" ? "✕" : "○";
+      }
       if (v && mine.indexOf(v) >= 0) cell.classList.add("mine");
       if (G.lastMove === b*9+c) cell.classList.add("last");
       if (winCells.indexOf(c) >= 0) cell.classList.add("win-line");
@@ -776,6 +806,7 @@ function turnStatus(){
 /* ============================== Game flow ============================== */
 function startGame(){
   clearTimeout(botTimer);
+  clearPending();
   G = freshState(starter);
   $("homeScreen").classList.add("hide");
   $("gameScreen").classList.add("show");
@@ -787,6 +818,7 @@ function startGame(){
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function doMove(b, c, byBot){
+  clearPending();
   if (!applyMove(G, b, c)) return;
   // animate the placed cell
   render();
@@ -797,9 +829,41 @@ function doMove(b, c, byBot){
   turnStatus();
   maybeBotTurn();
 }
+/* ---------- Mis-tap guard: tap-to-confirm ---------- */
+var pendingMove = null;
+function isLegalPick(b, c){
+  if (!G || G.over) return false;
+  if (G.boards[b] || G.cells[b*9+c]) return false;
+  if (G.active >= 0 && G.active !== b && !G.boards[G.active]) return false;
+  return true;
+}
+function clearPending(){
+  pendingMove = null;
+  $("gameScreen").classList.remove("confirming");
+  $("confirmBar").classList.remove("show");
+}
+function setPending(b, c){
+  pendingMove = { b: b, c: c };
+  $("gameScreen").classList.add("confirming");
+  $("confirmBar").classList.add("show");
+  $("confirmLabel").textContent = "Place " + (G.turn === "X" ? "✕" : "○") + " here?";
+  render();
+  setStatus((G.turn === "X" ? "✕" : "○") + " selected — tap Confirm to place it", "Or tap the glowing cell again. Tap a different cell to change your pick.");
+}
+function confirmPending(){
+  if (!pendingMove) return;
+  var b = pendingMove.b, c = pendingMove.c;
+  clearPending();
+  executeMove(b, c);
+}
 function onCellTap(e){
   if (!G || G.over || !isHumanTurn()) return;
   var b = +e.currentTarget.dataset.board, c = +e.currentTarget.dataset.cell;
+  if (!isLegalPick(b, c)){ if (pendingMove){ clearPending(); render(); turnStatus(); } return; }
+  if (pendingMove && pendingMove.b === b && pendingMove.c === c){ confirmPending(); return; }
+  setPending(b, c);
+}
+function executeMove(b, c){
   if (mode === "online" && G.turn === mySymbol && !online.opponentIsBot){
     // send intent to host if we're the guest; host applies locally
     if (online.isHost){ doMove(b, c, false); syncToGuest(); }
@@ -850,6 +914,7 @@ function rematch(){
 }
 function quitToMenu(){
   clearTimeout(botTimer);
+  clearPending();
   teardownOnline(true);
   $("endOverlay").classList.remove("show");
   $("gameScreen").classList.remove("show");
@@ -944,6 +1009,11 @@ $("startPass").addEventListener("click", function(){
   players.O = { name: no, avatar: randomAvatar(), isBot: false };
   mySymbol = "X"; starter = "X";
   startGame();
+});
+$("confirmMoveBtn").addEventListener("click", confirmPending);
+$("cancelMoveBtn").addEventListener("click", function(){
+  if (!pendingMove) return;
+  clearPending(); render(); turnStatus();
 });
 $("rematchBtn").addEventListener("click", rematch);
 $("endRematch").addEventListener("click", rematch);
@@ -1052,6 +1122,7 @@ function handleOnlineData(data){
     if (!G || data.fresh){ G = data.state; $("homeScreen").classList.add("hide"); $("gameScreen").classList.add("show"); buildBoard(); }
     else G = data.state;
     if (!G.over) $("endOverlay").classList.remove("show");
+    clearPending();
     render();
     if (G.over) onGameOverGuest();
     else turnStatus();

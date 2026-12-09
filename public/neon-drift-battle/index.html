@@ -22,7 +22,7 @@
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
     font-family:"Rajdhani",system-ui,sans-serif;font-size:17px;line-height:1.4;
     -webkit-tap-highlight-color:transparent}
-  button,[role="button"],select,input{min-height:2.25rem}
+  button,[role="button"],select,input{min-height:2.75rem}
   button{font-family:"Orbitron",sans-serif;cursor:pointer}
   .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 30px}
   h1{font-family:"Syne",sans-serif;margin:0}
@@ -105,7 +105,7 @@
   .hud .pill b{color:var(--cyan)}
   .hud .sp{flex:1}
   .hud button{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;
-    box-shadow:0 2px 8px rgba(17,17,19,.12);
+    box-shadow:0 2px 8px rgba(17,17,19,.12);min-height:44px;
     color:var(--ink);font-weight:700;padding:5px 13px;pointer-events:auto;white-space:nowrap}
   .gamelayout{position:absolute;inset:0}
   .stage{position:absolute;inset:0}
@@ -120,13 +120,13 @@
     display:flex;align-items:center;gap:10px;width:min(430px,52vw);
     background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:7px 14px;
     box-shadow:0 2px 8px rgba(17,17,19,.12)}
-  body.istouch .boostrow{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body.istouch .boostrow{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
   .boostrow .blab{font-family:"Orbitron",sans-serif;font-size:12px;letter-spacing:1px;color:var(--cyan);white-space:nowrap}
   .boostbar{flex:1;height:16px;background:#e4e4dd;border:1px solid var(--line);border-radius:999px;overflow:hidden}
   .boostfill{height:100%;width:50%;background:var(--cyan);border-radius:999px;
     box-shadow:0 0 10px rgba(225,6,0,.4);transition:width .08s linear}
   .boostfill.low{background:#8f0400;box-shadow:none}
-  .side{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));right:8px;width:224px;z-index:5;
+  .side{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));right:8px;width:224px;z-index:5;
     display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 150px)}
   body.sideoff .side{display:none}
   .sidecard{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;padding:9px 11px;overflow:hidden;
@@ -150,10 +150,14 @@
     border:1px solid var(--line);border-radius:10px;padding:5px 0}
   .emotes button:active{transform:scale(.92)}
 
-  /* touch controls */
-  .touch{display:none;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  /* touch controls — bottom row is lifted with extra safe-area padding so
+     BOOST / GAS always end above the shell's floating fullscreen pill zone */
+  .touch{display:none;position:absolute;left:8px;right:8px;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,46px)));
     z-index:6;gap:10px;user-select:none;-webkit-user-select:none;touch-action:none}
   .touch .cluster{display:flex;gap:10px}
+  .touch .steer{flex:0 0 134px}
+  .touch .steer .tbtn{min-width:60px}
   .touch .grow{flex:1}
   .tbtn{flex:1;min-height:60px;border-radius:14px;border:1px solid var(--line);
     background:var(--panel2);color:var(--ink);font-family:"Orbitron",sans-serif;font-weight:700;
@@ -162,9 +166,23 @@
   .tbtn.boostb{border-color:var(--pink);color:var(--pink)}
   .tbtn.boostb.on{background:var(--pink);color:#fff}
   body.istouch .touch{display:flex}
+  /* steering-needs-speed hint */
+  .steerhint{position:absolute;left:50%;transform:translateX(-50%);bottom:88px;z-index:6;
+    background:rgba(17,17,19,.88);color:#fff;font-family:"Rajdhani",sans-serif;font-weight:700;
+    font-size:14.5px;padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  body.istouch .steerhint{bottom:calc(182px + env(safe-area-inset-bottom,0px))}
+  /* portrait phones: rotate the landscape arena 90° so it fills the tall
+     screen instead of letterboxing into a thin strip (view only — the
+     world, physics and relative steering are unchanged) */
+  @media (max-width:840px) and (orientation:portrait){
+    canvas{position:absolute;top:50%;left:50%;width:100vh;height:100vw;
+      transform:translate(-50%,-50%) rotate(90deg)}
+    .steerhint{bottom:calc(182px + env(safe-area-inset-bottom,0px))}
+  }
   @media (max-width:840px){
     .touch{display:flex}
-    .boostrow{bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(300px,46vw)}
+    .boostrow{bottom:calc(136px + env(safe-area-inset-bottom,0px));width:min(300px,46vw)}
     .side{width:178px}
     .sidecard h3{font-size:11px}
     .lb li{font-size:14px;padding:4px 2px}
@@ -176,9 +194,9 @@
     #feedCard{display:none}
     #hudAlive{display:none}
     .emotes button{min-width:36px;font-size:18px}
-    .hud{gap:5px;padding-left:6px;padding-right:6px}
-    .hud .pill{padding:3px 7px}
-    .hud button{padding:3px 8px}
+    .hud{gap:4px;padding-left:6px;padding-right:6px}
+    .hud .pill{font-size:10px;letter-spacing:0;padding:4px 6px}
+    .hud button{font-size:12px;padding:9px 7px;min-height:44px}
   }
 
   /* ---------- podium ---------- */
@@ -357,8 +375,9 @@
           <div class="boostbar"><div class="boostfill" id="boostFill"></div></div>
           <span class="blab" id="boostLab2" style="color:var(--pink)"></span>
         </div>
+        <div class="steerhint hidden" id="steerHint">🛞 Steering needs speed — hold GAS, then steer</div>
         <div class="touch" id="touchCtl">
-          <div class="cluster">
+          <div class="cluster steer">
             <button class="tbtn" data-t="left" type="button">◀</button>
             <button class="tbtn" data-t="right" type="button">▶</button>
           </div>
@@ -517,6 +536,9 @@ function startMatch(configs,netRole){
   netRole:netRole||"local",winner:null,over:false};
  paused=false;
  show("screen-game");fitCanvas();
+ /* on phones the leaderboard + emotes panels start closed — they open only
+    when the player taps the 🏆 toggle in the top bar */
+ if(window.matchMedia&&window.matchMedia("(max-width:840px)").matches)document.body.classList.add("sideoff");
  feed("🏁 <b>Round 1</b> — last car glowing wins!");
  startRound();
  if(!rafId){lastTs=performance.now();rafId=requestAnimationFrame(loop);}
@@ -806,6 +828,12 @@ function renderLB(){
  if(G.localP2){const p2=G.cars.find(c=>c.kind==="human2");if(p2)$("#boostLab2").textContent="P2 BOOST "+Math.round(p2.boost)+"%";}
  const t=Math.max(0,Math.ceil(G.timeLeft));
  $("#hudTimer").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+ /* steering does nothing at a standstill (turn rate scales with speed) —
+    say so on screen the moment the player tries it while barely moving */
+ const sh=$("#steerHint");
+ if(sh){const inp=p1Input();
+  const showHint=G.netRole!=="client"&&G.phase==="racing"&&me&&me.alive&&me.deadT<=0&&carSpeed(me)<25&&(inp.left||inp.right)&&!inp.up;
+  sh.classList.toggle("hidden",!showHint);}
 }
 function myIdx(){return net&&net.myIdx!=null?net.myIdx:0;}
 

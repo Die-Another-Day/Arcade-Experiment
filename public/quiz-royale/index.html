@@ -32,9 +32,9 @@ input,select{width:100%;border:1.5px solid var(--line);background:var(--card2);b
 .modeBtn.active{border-color:var(--accent);background:var(--accentSoft);outline:3px solid rgba(225,6,0,.14)}
 .modeBtn b{font-family:Syne,sans-serif;font-weight:700;font-size:17px;display:block}.modeBtn span{font-size:13px;color:var(--muted);font-weight:700;line-height:1.4;display:block;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{font-family:Orbitron,sans-serif;border:1.5px solid var(--line);background:var(--card);padding:9px 12px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px}
+.chip{font-family:Orbitron,sans-serif;border:1.5px solid var(--line);background:var(--card);padding:9px 12px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;min-height:44px}
 .chip.active{background:var(--accent);color:white;border-color:var(--accent)}
-.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:52px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-family:Orbitron,sans-serif;font-weight:700;font-size:13px;cursor:pointer;padding:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:52px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-family:Orbitron,sans-serif;font-weight:700;font-size:13px;cursor:pointer;padding:8px}
 .seg button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 .primary{width:100%;background:var(--accent);color:white;border:none;border-radius:14px;font-family:Orbitron,sans-serif;font-size:17px;font-weight:800;letter-spacing:.03em;padding:14px;cursor:pointer;margin-top:16px;box-shadow:0 8px 20px rgba(225,6,0,.28)}
 .primary:active{transform:scale(.99)} .secondary{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;font-family:Orbitron,sans-serif;font-weight:700;font-size:14px;letter-spacing:.02em;padding:12px;cursor:pointer;margin-top:8px}
@@ -85,8 +85,8 @@ body:has(#screen-quiz:not(.hidden)),body:has(#screen-lb:not(.hidden)),body:has(#
 #liveScores .lbRow b{font-size:13px;line-height:1;white-space:nowrap}
 #liveScores .avatar{width:26px!important;height:26px!important;font-size:13px!important}
 #liveScores .score{font-size:15px}
-.quiz-stage{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1180px;margin:0 auto;padding:132px 18px 78px;min-height:0;overflow-y:auto;width:100%}
-@media(max-height:620px){.quiz-stage{padding-top:104px;padding-bottom:62px}}
+.quiz-stage{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1180px;margin:0 auto;padding:132px 18px 118px;min-height:0;overflow-y:auto;width:100%}
+@media(max-height:620px){.quiz-stage{padding-top:104px;padding-bottom:112px}}
 #screen-quiz .progressDots{justify-content:center}
 #qTurnLabel{text-align:center;font-weight:800;color:var(--muted);font-size:13px;margin-top:6px;min-height:18px}
 #screen-quiz .qText{font-size:clamp(30px,5.2vw,56px);line-height:1.02;text-align:center;margin:10px auto 8px;max-width:980px}
@@ -95,8 +95,8 @@ body:has(#screen-quiz:not(.hidden)),body:has(#screen-lb:not(.hidden)),body:has(#
 #screen-quiz .opt{padding:20px 18px;font-size:clamp(17px,2vw,21px);border-radius:16px;min-height:76px;border-width:2.5px}
 #screen-quiz .opt .letter{width:40px;height:40px;font-size:16px}
 #qStatus{text-align:center;margin-top:14px;font-weight:800;color:var(--muted);font-size:14px;min-height:20px}
-.quiz-emotes{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 12px max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(to top,var(--bg) 55%,transparent)}
-.quiz-emotes .emotes{margin:0;display:flex;gap:6px;flex-wrap:nowrap}
+.quiz-emotes{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 8px max(52px,env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(to top,var(--bg) 55%,transparent)}
+.quiz-emotes .emotes{margin:0;display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:100%}
 .quiz-emotes .emotes button{width:44px;height:44px;min-width:44px;flex:0 0 44px;border-radius:50%;font-size:19px;padding:0;display:grid;place-items:center}
 @media(max-width:640px){
  #screen-quiz .opts{grid-template-columns:1fr;gap:10px}

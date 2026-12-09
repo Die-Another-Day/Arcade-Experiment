@@ -48,7 +48,7 @@ input[type=text]:focus{border-color:var(--accent)}
 .btn-primary:hover{background:var(--accent-dark)}
 .btn-primary:active{transform:scale(.98)}
 .btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
-.btn-small{padding:8px 12px;font-size:13px;min-height:40px;border-radius:10px}
+.btn-small{padding:10px 12px;font-size:13px;min-height:44px;border-radius:10px}
 .icon-btn{width:48px;flex:0 0 48px;padding:0;font-size:20px}
 .modes{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:520px){.modes{grid-template-columns:1fr 1fr 1fr}}
@@ -122,7 +122,7 @@ input[type=text]:focus{border-color:var(--accent)}
 /* ---------- FULLSCREEN GAME SCREEN ---------- */
 /* The game screen takes over the whole viewport; the board fills all the
    space between the compact top and bottom overlay bars. */
-#gameScreen{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+#gameScreen{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:8px 10px calc(52px + env(safe-area-inset-bottom, 0px));overflow:hidden}
 #gameScreen .players{margin-top:0;gap:8px}
 #gameScreen .pcard{padding:6px 10px;border-radius:12px}
 #gameScreen .pdisc{width:30px;height:30px;flex-basis:30px}
@@ -134,13 +134,13 @@ input[type=text]:focus{border-color:var(--accent)}
 #gameScreen .chip{padding:4px 10px;font-size:11.5px}
 #gameScreen .turn-banner{margin:8px 0 0;font-size:15px;min-height:22px}
 #gameScreen .board-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#gameScreen .preview-row,#gameScreen .board{width:min(98vw,calc((100vh - 218px)*7/6),940px);width:min(98vw,calc((100dvh - 218px)*7/6),940px)}
+#gameScreen .preview-row,#gameScreen .board{width:min(98vw,calc((100vh - 262px)*7/6),940px);width:min(98vw,calc((100dvh - 262px)*7/6),940px)}
 #gameScreen .preview-row{height:36px;flex:0 0 auto}
 #gameScreen .board{flex:0 0 auto}
 #gameScreen .emotes{margin-top:8px;gap:6px}
-#gameScreen .emote-btn{width:40px;height:40px;min-height:40px;font-size:19px}
+#gameScreen .emote-btn{width:44px;height:44px;min-height:44px;font-size:20px}
 #gameScreen .actions{margin-top:8px}
-#gameScreen .actions .btn{min-height:40px;padding:8px 12px;font-size:14px}
+#gameScreen .actions .btn{min-height:44px;padding:10px 12px;font-size:14px}
 #gameScreen .status-line{margin-top:6px;min-height:16px;font-size:12px}
 #resultBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);margin:0;z-index:26;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 @media (max-height:540px){
@@ -150,8 +150,8 @@ input[type=text]:focus{border-color:var(--accent)}
   #gameScreen .score-row{display:none}
   #gameScreen .turn-banner{margin-top:2px;font-size:13px;min-height:18px}
   #gameScreen .preview-row{height:22px}
-  #gameScreen .preview-row,#gameScreen .board{width:min(98vw,calc((100vh - 128px)*7/6),940px);width:min(98vw,calc((100dvh - 128px)*7/6),940px)}
-  #gameScreen .emote-btn{width:34px;height:34px;min-height:34px;font-size:16px}
+  #gameScreen .preview-row,#gameScreen .board{width:min(98vw,calc((100vh - 138px)*7/6),940px);width:min(98vw,calc((100dvh - 138px)*7/6),940px)}
+  #gameScreen .emote-btn{width:44px;height:44px;min-height:44px;font-size:18px}
   #gameScreen .emotes{margin-top:4px}
   #gameScreen .actions{margin-top:4px}
   #gameScreen .status-line{display:none}

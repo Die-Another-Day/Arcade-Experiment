@@ -81,7 +81,7 @@
         min-height: 100vh;
       }
       button, input, select { font-family: inherit; }
-      button, [role="button"], select, input:not([type="checkbox"]) { min-height: 2.25rem; }
+      button, [role="button"], select, input:not([type="checkbox"]) { min-height: 2.75rem; }
       .wrap { max-width: 780px; margin: 0 auto; padding: 18px 14px 48px; }
       h1, h2, h3, .display { font-family: "Syne", "Nunito", sans-serif; }
       .game-title {
@@ -123,7 +123,7 @@
       .btn.teal { background: var(--teal); color: #fff; }
       .btn.sun { background: var(--sun); color: #2b2118; }
       .btn.big { font-size: 1.12rem; padding: 14px 22px; min-height: 58px; width: 100%; }
-      .btn.small { min-height: 40px; padding: 6px 12px; font-size: 0.85rem; border-radius: 10px; box-shadow: 2px 2px 0 var(--c-btn-shadow); }
+      .btn.small { min-height: 44px; padding: 6px 12px; font-size: 0.85rem; border-radius: 10px; box-shadow: 2px 2px 0 var(--c-btn-shadow); }
       .mode-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
       @media (min-width: 620px) { .mode-grid { grid-template-columns: repeat(3, 1fr); } }
       .mode-card {
@@ -323,7 +323,7 @@
       .play {
         position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
         display: flex; flex-direction: column;
-        padding: 120px clamp(12px, 4vw, 48px) 84px;
+        padding: 120px clamp(12px, 4vw, 48px) 122px;
       }
       .play-inner {
         flex: 1 0 auto; width: 100%; max-width: 1400px; margin: 0 auto;
@@ -332,13 +332,13 @@
       .hud-bottom {
         position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
         display: flex; justify-content: center;
-        padding: 10px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+        padding: 10px 8px calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 52px);
         pointer-events: none;
         background: linear-gradient(to top, var(--c-bg) 45%, transparent);
       }
       .hud-bottom button { pointer-events: auto; }
       .hud-bottom .emote-bar { margin: 0; }
-      .hud-bottom .emote-bar button { width: 42px; height: 42px; font-size: 1.2rem; }
+      .hud-bottom .emote-bar button { width: 44px; height: 44px; font-size: 1.2rem; }
       .stage .q-card { padding: clamp(20px, 4.5vh, 42px) clamp(16px, 4vw, 38px); margin-bottom: clamp(14px, 2.5vh, 24px); }
       .stage .q-card .qtext { font-size: clamp(1.65rem, 5vw, 3rem); }
       .stage .q-card .qsub { font-size: 1.05rem; }

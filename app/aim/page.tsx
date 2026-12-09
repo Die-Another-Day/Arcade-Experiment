@@ -28,9 +28,23 @@ function AimInner() {
   const [pops, setPops] = useState<{ id: number; x: number; y: number }[]>([])
   const idRef = useRef(0)
   const arenaRef = useRef<HTMLDivElement>(null)
+  // Timer/spawning stay paused until at least half the arena is on screen,
+  // so the 30s never ticks while targets spawn below the fold (mobile).
+  const [arenaInView, setArenaInView] = useState(false)
 
   useEffect(() => {
     setBest(getBestAim())
+  }, [])
+
+  useEffect(() => {
+    const arena = arenaRef.current
+    if (!arena) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setArenaInView(entry.intersectionRatio >= 0.5),
+      { threshold: 0.5 }
+    )
+    observer.observe(arena)
+    return () => observer.disconnect()
   }, [])
 
   const spawn = useCallback(() => {
@@ -48,16 +62,16 @@ function AimInner() {
   }, [])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || !arenaInView) return
     // Pace quickens: from ~700ms down to ~380ms as the round progresses.
     const elapsed = ROUND_SECONDS - timeLeft
     const interval = Math.max(380, 700 - elapsed * 12)
     const timer = setTimeout(spawn, interval)
     return () => clearTimeout(timer)
-  }, [running, timeLeft, targets.length, spawn])
+  }, [running, arenaInView, timeLeft, targets.length, spawn])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || !arenaInView) return
     if (timeLeft <= 0) {
       setRunning(false)
       setTargets([])
@@ -68,7 +82,7 @@ function AimInner() {
     }
     const clock = setTimeout(() => setTimeLeft((t) => t - 1), 1000)
     return () => clearTimeout(clock)
-  }, [running, timeLeft, hits])
+  }, [running, arenaInView, timeLeft, hits])
 
   const start = () => {
     recordPlay('aim-trainer')
@@ -78,6 +92,8 @@ function AimInner() {
     setTargets([])
     setTimeLeft(ROUND_SECONDS)
     setRunning(true)
+    // Bring the arena on screen (mobile) so the round starts in view.
+    arenaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const hitTarget = (e: React.MouseEvent, dot: TargetDot) => {
@@ -93,10 +109,10 @@ function AimInner() {
   const current = THEMES.find((t) => t.id === theme) ?? THEMES[0]
 
   return (
-    <main className="min-h-screen px-6 py-10" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
+    <main className="min-h-screen px-4 py-4 sm:px-6 sm:py-10" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
       <CustomCursor />
       <div className="max-w-3xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-4 sm:mb-8">
           <a href="/" className="inline-flex items-center gap-2 text-sm" style={{ color: 'var(--muted)' }}>
             <ArrowLeft className="w-4 h-4" /> Back to the arcade
           </a>
@@ -112,31 +128,31 @@ function AimInner() {
           </button>
         </div>
 
-        <div className="flex items-center gap-3 mb-3">
-          <span className="px-2 py-1 rounded text-xs" style={{ background: 'color-mix(in srgb, var(--accent) 15%, transparent)', border: '1px solid var(--border)', color: 'var(--accent)', fontFamily: 'var(--font-orbitron)' }}>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+          <span className="px-2 py-1 rounded text-[10px] sm:text-xs whitespace-nowrap shrink-0" style={{ background: 'color-mix(in srgb, var(--accent) 15%, transparent)', border: '1px solid var(--border)', color: 'var(--accent)', fontFamily: 'var(--font-orbitron)' }}>
             BUILT-IN · NEW IN V2.1
           </span>
-          <span className="text-xs" style={{ color: 'var(--muted)', fontFamily: 'var(--font-orbitron)' }}>NO INSTALL · NO ACCOUNT</span>
+          <span className="text-[10px] sm:text-xs whitespace-nowrap" style={{ color: 'var(--muted)', fontFamily: 'var(--font-orbitron)' }}>NO INSTALL · NO ACCOUNT</span>
         </div>
-        <h1 className="font-syne text-5xl md:text-6xl font-black mb-3" style={{ fontFamily: 'var(--font-syne)' }}>
+        <h1 className="font-syne text-4xl sm:text-5xl md:text-6xl font-black mb-2 sm:mb-3" style={{ fontFamily: 'var(--font-syne)' }}>
           AIM <span style={{ color: 'var(--accent)' }}>TRAINER</span>
         </h1>
-        <p className="leading-relaxed mb-8" style={{ color: 'var(--muted)' }}>
+        <p className="text-sm sm:text-base leading-relaxed mb-4 sm:mb-8" style={{ color: 'var(--muted)' }}>
           Thirty seconds. Targets pop up and fade fast — click them before they vanish.
           Clicks on empty arena count as misses, and the pace quickens as the clock runs down.
         </p>
 
-        <div className="grid grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
           {[
             { icon: Timer, label: 'TIME', value: `${timeLeft}s` },
             { icon: Crosshair, label: 'HITS', value: `${hits}` },
             { icon: Target, label: 'ACCURACY', value: accuracy === null ? '—' : `${accuracy}%` },
             { icon: Trophy, label: 'BEST', value: best === null ? '—' : `${best}` },
           ].map((s) => (
-            <div key={s.label} className="rounded-xl p-4 text-center" style={{ background: 'var(--panel)', border: '1px solid var(--border)' }}>
+            <div key={s.label} className="rounded-xl p-2 sm:p-4 text-center min-w-0" style={{ background: 'var(--panel)', border: '1px solid var(--border)' }}>
               <s.icon className="w-4 h-4 mx-auto mb-2" style={{ color: 'var(--accent)' }} />
               <div className="font-orbitron font-black" style={{ fontFamily: 'var(--font-orbitron)' }}>{s.value}</div>
-              <div className="text-[10px] tracking-widest mt-1" style={{ color: 'var(--muted)', fontFamily: 'var(--font-orbitron)' }}>{s.label}</div>
+              <div className="text-[8px] sm:text-[10px] tracking-normal sm:tracking-widest leading-tight mt-1 break-words" style={{ color: 'var(--muted)', fontFamily: 'var(--font-orbitron)' }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -144,7 +160,7 @@ function AimInner() {
         {!running && timeLeft === ROUND_SECONDS && (
           <button
             onClick={start}
-            className="w-full rounded-2xl py-6 font-orbitron font-black text-xl tracking-widest transition-transform hover:scale-[1.01] mb-6"
+            className="w-full rounded-2xl py-4 sm:py-6 font-orbitron font-black text-lg sm:text-xl tracking-widest transition-transform hover:scale-[1.01] mb-4 sm:mb-6"
             style={{ background: 'var(--accent)', color: 'var(--on-accent)', fontFamily: 'var(--font-orbitron)' }}
           >
             START 30-SECOND ROUND
@@ -171,8 +187,8 @@ function AimInner() {
         <div
           ref={arenaRef}
           onClick={() => running && setMisses((m) => m + 1)}
-          className="relative w-full rounded-2xl overflow-hidden select-none"
-          style={{ height: 440, background: 'var(--panel)', border: '1px solid var(--border)', cursor: running ? 'none' : 'default' }}
+          className="relative w-full h-[300px] sm:h-[440px] rounded-2xl overflow-hidden select-none"
+          style={{ background: 'var(--panel)', border: '1px solid var(--border)', cursor: running ? 'none' : 'default' }}
         >
           <div className="absolute inset-0 grid-bg opacity-60" />
           {!running && timeLeft === ROUND_SECONDS && (

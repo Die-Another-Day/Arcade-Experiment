@@ -60,6 +60,15 @@ body::before {
   animation:pulse 2s infinite;
 }
 
+/* Small screens: shrink the tagline so it fits (and may wrap) instead of clipping */
+@media (max-width:480px) {
+  .eyebrow {
+    font-size:8px; letter-spacing:2px;
+    text-align:center; line-height:1.8;
+    max-width:92vw; padding:0 8px;
+  }
+}
+
 .game-title {
   font-family:'Orbitron',sans-serif;
   font-size:clamp(52px,9vw,100px);

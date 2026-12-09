@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Maximize, Minimize, RefreshCw, Palette, Loader2, Trophy, Info, X, Clock, Play, Share2, Check } from 'lucide-react'
+import { ArrowLeft, Maximize, Minimize, RefreshCw, Palette, Loader2, Trophy, Info, X, Clock, Play, Share2, Check, ChevronLeft } from 'lucide-react'
 import CustomCursor from '@/components/CustomCursor'
 import { ThemeProvider, useTheme } from '@/components/theme'
 import { THEMES, recordPlay, getPlays, getVault, addVaultScore, getBestVaultScore, ARCADE_EVENT, type ThemeId, type VaultEntry } from '@/lib/arcade'
@@ -119,11 +119,21 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
   const [shared, setShared] = useState(false)
   // v2.7 fullscreen shell: the header floats over the game instead of
   // shrinking it, and hides itself during play so the game owns the
-  // whole viewport. Re-show via the floating "⋯" pill or any pointer
+  // whole viewport. Re-show via the edge tab (below) or any pointer
   // activity near the top of the frame.
   const [headerVisible, setHeaderVisible] = useState(true)
   const hideTimer = useRef<number | null>(null)
-  const triedAutoFs = useRef(false)
+  // v2.9 floating-chrome safe zone (strengthened after the 14-game
+  // mobile audit): the "⋯ MENU" pill and the floating fullscreen
+  // button used to sit on top of the game — the audit measured them
+  // covering controls in 13 of 14 new games (BOMB 60%, FIRE 54%,
+  // BOOST 52-56%, chess menu 76%, LEAVE 95%...). A grace window was
+  // not enough: the pills covered controls for the first 8 seconds
+  // of every game. So there are NO floating pills any more — the
+  // moment the header hides, the only chrome left is the slim edge
+  // tab (below), a real shell element at the mid-right screen edge,
+  // where no game's controls live. Pointer events inside the iframe
+  // never reach this shell, so the tab is the only reliable way back.
   // v2.7.1 shell fixes (live-check findings): the floating header used
   // to sit ON TOP of the game's top edge, clipping the game's own
   // title/HUD. The game container is now pushed below the header by
@@ -257,16 +267,6 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
     }
   }, [])
 
-  // v2.7: first tap on the shell chrome tries true browser fullscreen.
-  // The tap is a valid user gesture; a denial is swallowed so the game
-  // never breaks. (Taps inside the game hit the iframe document, not
-  // this wrapper — the prominent fullscreen button covers those.)
-  const tryAutoFullscreen = useCallback(() => {
-    if (triedAutoFs.current || document.fullscreenElement) return
-    triedAutoFs.current = true
-    wrapRef.current?.requestFullscreen().catch(() => {})
-  }, [])
-
   const cycleTheme = useCallback(() => {
     const idx = THEMES.findIndex((t) => t.id === theme)
     setTheme(THEMES[(idx + 1) % THEMES.length].id)
@@ -334,7 +334,6 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
   return (
     <div
       ref={wrapRef}
-      onPointerDown={tryAutoFullscreen}
       className="relative w-full h-[100dvh] overflow-hidden"
       style={{ ...unoShellVars, ...terraShellVars, background: 'var(--bg)', color: 'var(--text)' }}
     >
@@ -405,33 +404,23 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
         </button>
       </header>
 
-      {/* v2.7.1: when the header auto-hides, this pill is the way back.
-          Viewport-anchored (fixed) and clearly labelled, so it can never
-          be pushed off-screen or blend into the game's own top-right
-          controls — the live check read the old tiny "⋯" pill as a
-          clipped sliver next to the game's Quit button. Hidden once the
-          player scrolls past the game, so it never floats over the SEO
-          text below. */}
+      {/* v2.9: NO floating pills any more (see the v2.9 note above).
+          The moment the header hides, this slim edge tab is the only
+          chrome left on screen — a 22px sliver at the mid-right edge,
+          where no game's controls live, instead of pills parked over
+          the game's own top-right corner (MENU) and bottom-right
+          controls (FULLSCREEN). One tap brings the full header (menu,
+          theme, fullscreen) back. Hidden once the player scrolls past
+          the game, so it never floats over the SEO text below. */}
       {!headerVisible && shellInView && (
         <button
           onClick={() => setHeaderVisible(true)}
           title="Show menu"
           aria-label="Show menu"
-          className="fixed z-50 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold tracking-widest shadow-lg"
-          style={{ top: 'max(8px, env(safe-area-inset-top))', right: 'max(8px, env(safe-area-inset-right))', background: 'color-mix(in srgb, var(--panel) 94%, transparent)', color: 'var(--muted)', border: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}
+          className="fixed z-50 flex items-center justify-center rounded-l-xl shadow-lg"
+          style={{ top: '50%', right: 0, transform: 'translateY(-50%)', width: 22, height: 48, background: 'color-mix(in srgb, var(--panel) 94%, transparent)', color: 'var(--muted)', border: '1px solid var(--border)', borderRight: 'none', backdropFilter: 'blur(12px)' }}
         >
-          ⋯ MENU
-        </button>
-      )}
-      {!isFull && shellInView && (
-        <button
-          onClick={toggleFullscreen}
-          title="Fullscreen — play edge to edge"
-          aria-label="Fullscreen"
-          className="fixed z-50 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold tracking-widest shadow-lg transition-transform hover:scale-105"
-          style={{ bottom: 'max(12px, env(safe-area-inset-bottom))', right: 'max(12px, env(safe-area-inset-right))', background: 'var(--accent)', color: 'var(--on-accent)', fontFamily: 'var(--font-orbitron)' }}
-        >
-          <Maximize className="w-4 h-4" /> FULLSCREEN
+          <ChevronLeft className="w-4 h-4" />
         </button>
       )}
 
@@ -517,8 +506,12 @@ function ShellInner({ gameId, title, src }: { gameId: string; title: string; src
           the header is visible (top = measured header height, so the
           header never clips the game's own title/HUD), and returns to
           true edge-to-edge (top 0) the moment the header auto-hides.
-          The 300ms top transition matches the header's slide. */}
-      <div className="absolute inset-x-0 bottom-0 transition-[top] duration-300 ease-in-out" style={{ top: headerVisible ? headerH : 0, background: '#000' }}>
+          The 300ms top transition matches the header's slide.
+          v2.9: bottom sits above the device safe-area inset, so the
+          game's bottom-row controls (BOMB, FIRE, BOOST, jump...) clear
+          the home-indicator strip instead of sitting flush at the
+          screen edge. 0 on desktop, so nothing changes there. */}
+      <div className="absolute inset-x-0 transition-[top] duration-300 ease-in-out" style={{ top: headerVisible ? headerH : 0, bottom: 'env(safe-area-inset-bottom, 0px)', background: '#000' }}>
         {!loaded && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3" style={{ background: 'var(--bg)', color: 'var(--muted)' }}>
             <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--accent)' }} />

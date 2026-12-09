@@ -51,6 +51,7 @@
   }
   button, select, input{ font:inherit; }
   button{ min-height:44px; }
+  .wrap, .game, .setup, .tabs, .tab, .chip, .btn, .rollbtn, .token, .stoken, button{ touch-action:manipulation; }
   .wrap{ max-width:680px; margin:0 auto; padding:14px 14px 40px; }
 
   h1,h2{ font-family:"Baloo 2","Nunito",sans-serif; margin:0; }
@@ -74,6 +75,7 @@
     margin-top:12px; background:var(--surface); border:1px solid var(--line);
     border-radius:var(--radius); padding:12px; box-shadow:var(--shadow);
   }
+  .setup-summary{ display:none; }
   .setup-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
   .field{ flex:1 1 140px; }
   .field label{ display:block; font-size:.78rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
@@ -173,6 +175,10 @@
   .token.movable{ cursor:pointer; z-index:6; animation:bob .7s ease-in-out infinite alternate; outline:3px solid #fff; }
   @keyframes bob{ from{ margin-top:0; } to{ margin-top:-6px; } }
   .token.finished{ opacity:.95; }
+  .token .hit{
+    position:absolute; left:50%; top:50%; width:44px; height:44px;
+    transform:translate(-50%,-50%); border-radius:50%; background:transparent;
+  }
 
   /* ---------- Snakes board ---------- */
   .snakes-grid{ position:absolute; inset:0; z-index:1; display:grid; grid-template-columns:repeat(10,1fr); grid-template-rows:repeat(10,1fr); }
@@ -232,6 +238,38 @@
   .rules{ margin-top:14px; color:var(--ink-soft); font-size:.88rem; font-weight:600; }
   .rules summary{ cursor:pointer; font-weight:800; color:var(--ink); min-height:36px; display:flex; align-items:center; }
   .rules li{ margin:3px 0; }
+  /* ---------- small phones: board + dice/Roll + turn banner fit one screen ---------- */
+  @media (max-width:640px){
+    .wrap{ padding:10px 10px 28px; }
+    .tab{ min-height:44px; padding:8px 4px; font-size:1rem; }
+    .setup{ margin-top:10px; padding:10px; }
+    .field label{ margin-bottom:4px; }
+    .chip{ min-height:40px; padding:6px 12px; }
+    .players-line{ margin-top:8px; }
+    .pname{ padding:4px 10px 4px 6px; font-size:.82rem; }
+    .setup-actions{ margin-top:10px; position:relative; z-index:2; }
+    .btn{ min-height:46px; padding:8px 14px; }
+    .game{ margin-top:10px; }
+    .turnbar{ padding:8px 10px; gap:8px; }
+    .turnbar .who{ font-size:.98rem; }
+    .turnbar .msg{ font-size:.86rem; flex-basis:120px; }
+    .die{ width:48px; height:48px; padding:7px; }
+    .rollbtn{ min-height:48px; padding:8px 18px; }
+    .board-shell{ margin-top:10px; padding:8px; max-width:348px; margin-left:auto; margin-right:auto; }
+    .log{ max-height:104px; }
+    /* once a game is playing, the setup card collapses to a slim one-line bar
+       so tabs + bar + turn banner + Roll + board all fit one phone screen */
+    .setup.is-playing:not(.is-expanded){ padding:8px 10px; }
+    .setup.is-playing:not(.is-expanded) > :not(.setup-summary){ display:none !important; }
+    .setup.is-playing:not(.is-expanded) .setup-summary{
+      display:flex; align-items:center; gap:8px;
+    }
+    .setup-summary .sum-text{
+      flex:1 1 auto; min-width:0; font-weight:800; font-size:.92rem;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .setup-summary .btn{ min-height:40px; padding:6px 12px; font-size:.85rem; flex:none; }
+  }
   @media (prefers-reduced-motion: reduce){
     .die.rolling, .token.movable{ animation:none; }
     .token, .stoken{ transition:none; }
@@ -246,7 +284,11 @@
     <button class="tab" id="tab-snakes" role="tab" aria-selected="false">🐍 Snakes &amp; Ladders<small>Climb to 100, dodge snakes</small></button>
   </div>
 
-  <section class="setup" aria-label="Game setup">
+  <section class="setup" id="setupCard" aria-label="Game setup">
+    <div class="setup-summary">
+      <span class="sum-text" id="setupSummaryText">🎲 Ludo · Vs Computer · 4 players</span>
+      <button class="btn" id="setupExpandBtn" type="button">⚙ Setup</button>
+    </div>
     <div class="setup-row">
       <div class="field">
         <label>Players</label>
@@ -290,6 +332,7 @@
     </div>
 
     <div class="setup-actions">
+      <button class="btn primary" id="playBtn">▶ Play</button>
       <button class="btn primary" id="newGameBtn">↻ New game</button>
       <button class="btn" id="shuffleBtn">🎲 Shuffle names</button>
       <button class="btn" id="fsBtn">⛶ Full screen</button>
@@ -571,6 +614,9 @@ function renderLudo(){
     arr.forEach(function(item, idx){
       var el = document.createElement("div");
       el.className = "token t-" + item.p.color.id + (item.prog === 56 ? " finished" : "");
+      var hit = document.createElement("span");
+      hit.className = "hit"; hit.setAttribute("aria-hidden", "true");
+      el.appendChild(hit);
       var off = arr.length > 1 ? [(idx % 2 === 0 ? -1 : 1) * 0.16, (idx < 2 ? -1 : 1) * 0.16] : [0,0];
       var row = item.co[0] + off[1], col = item.co[1] + off[0];
       el.style.left = ((col + 0.5) / 15 * 100) + "%";
@@ -979,6 +1025,7 @@ function startOnlineGame(){
   online.started = true;
   sendStart();
   renderPlayersLine(); newLudo(); newSnakes(); renderLobby();
+  collapseSetup();
   setOnlineStatus("<b>Game shuru!</b> Tum host ho — tumhari chaal aur bots ki chaal yahin se chalegi, doston ko apne aap dikhegi. Host chahe to tab badal kar dusra game bhi khila sakta hai.");
   setTimeout(broadcastState, 350);
 }
@@ -1074,6 +1121,7 @@ function guestHandle(data){
     online.started = true;
     switchGame(data.game || "ludo");
     renderPlayersLine(); newLudo(); newSnakes(); renderLobby();
+    collapseSetup();
     setOnlineStatus("<b>Game shuru!</b> Jab tumhari baari aaye to Roll dabao aur glowing token par tap karo — baaki sab host ke phone se sync hota hai.");
   } else if (data.t === "state"){
     applyOnlineState(data);
@@ -1147,8 +1195,20 @@ function leaveRoom(){
 
 /* ================= wiring ================= */
 var currentGame = "ludo";
+var setupCard = $("setupCard");
+function syncSetupSummary(){
+  var gameLabel = currentGame === "ludo" ? "🎲 Ludo" : "🐍 Snakes & Ladders";
+  var modeLabel = settings.mode === "bots" ? "Vs Computer" : settings.mode === "online" ? "Online" : "Pass & Play";
+  $("setupSummaryText").textContent = gameLabel + " · " + modeLabel + " · " + settings.count + " players";
+}
+function collapseSetup(){
+  syncSetupSummary();
+  setupCard.classList.add("is-playing");
+  setupCard.classList.remove("is-expanded");
+}
 function switchGame(g){
   currentGame = g;
+  syncSetupSummary();
   $("tab-ludo").setAttribute("aria-selected", g === "ludo" ? "true" : "false");
   $("tab-snakes").setAttribute("aria-selected", g === "snakes" ? "true" : "false");
   $("ludoSection").classList.toggle("hidden", g !== "ludo");
@@ -1181,7 +1241,19 @@ $("modeChips").addEventListener("click", function(e){
   $("onlinePanel").classList.toggle("hidden", !isOnline());
   restartAll();
 });
-$("newGameBtn").addEventListener("click", restartAll);
+$("playBtn").addEventListener("click", function(){
+  /* Read the mode from the chip that is pressed right now, so the selected
+     mode always sticks and Play starts exactly that kind of game. */
+  var pressed = document.querySelector("#modeChips .chip[aria-pressed='true']");
+  if (pressed) settings.mode = pressed.getAttribute("data-mode");
+  $("onlinePanel").classList.toggle("hidden", !isOnline());
+  restartAll();
+  collapseSetup();
+});
+$("setupExpandBtn").addEventListener("click", function(){
+  setupCard.classList.add("is-expanded");
+});
+$("newGameBtn").addEventListener("click", function(){ restartAll(); collapseSetup(); });
 $("shuffleBtn").addEventListener("click", function(){ rollNames(); restartAll(); });
 $("ludoAgain").addEventListener("click", newLudo);
 $("snakesAgain").addEventListener("click", newSnakes);

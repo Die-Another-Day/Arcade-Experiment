@@ -33,6 +33,8 @@
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
+  /* Prevent double-tap zoom on rapid taps anywhere in the game */
+  .game-wrap,.setup-wrap,button,.btn,.icon-btn,.mode-btn,.card,.draw-pile-btn,select,input,[role="button"]{ touch-action:manipulation; }
   body{
     font-family:"Nunito Sans",system-ui,sans-serif; color:var(--text);
     background:
@@ -347,6 +349,56 @@
   @media (prefers-reduced-motion: reduce){
     .just-played,.deal-anim,.uno-btn.armed,.opp .uno-tag,.catch-btn{ animation:none !important; }
     .hand .card,.btn{ transition:none; }
+  }
+
+  /* ---------- Mobile: fit table + hand on one phone screen (<=640px) ---------- */
+  @media (max-width:640px){
+    .game-wrap{
+      padding:.4rem .4rem max(env(safe-area-inset-bottom, 0px), .5rem);
+      height:100dvh; max-height:100dvh;
+      display:flex; flex-direction:column; overflow:hidden;
+    }
+    .topbar{ gap:.3rem; }
+    .topbar .title{ font-size:1.1rem; }
+    .chip{ padding:.22rem .55rem; font-size:.75rem; }
+    .icon-btn{ width:2.25rem; height:2.25rem; min-height:2.25rem; }
+    .topbar .btn{ min-height:2.25rem; padding:.3rem .55rem !important; font-size:.82rem; }
+    .score-strip{ margin-top:.4rem; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .score-strip::-webkit-scrollbar{ display:none; }
+    .score-strip .chip{ flex:0 0 auto; }
+    .table-shell{ margin-top:.4rem; padding:6px; border-radius:18px; flex:0 1 auto; }
+    .table-felt{ min-height:0; padding:.55rem .5rem .6rem; border-radius:13px; }
+    .table-felt::after{ font-size:4rem; }
+    .opponents{ gap:.3rem; }
+    .opp{ min-height:2rem; padding:.18rem .5rem .18rem .22rem; gap:.35rem; }
+    .opp .avatar{ width:1.6rem; height:1.6rem; font-size:.7rem; }
+    .opp .oname{ font-size:.75rem; max-width:72px; }
+    .opp .ocount{ font-size:.7rem; }
+    .mini-back{ width:1.05rem; height:1.5rem; font-size:.34rem; }
+    .center-row{ margin:.55rem 0 .15rem; gap:.7rem; flex-wrap:nowrap; }
+    .discard-card{ --cw:62px; }
+    .mid-info{ min-width:86px; }
+    .color-badge{ padding:.3rem .55rem; font-size:.78rem; gap:.3rem; }
+    .color-dot{ width:.85rem; height:.85rem; }
+    .dir-badge{ margin-top:.3rem; font-size:.75rem; gap:.3rem; }
+    .dir-arrow{ width:1.35rem; height:1.35rem; }
+    .dir-arrow svg{ width:13px; height:13px; }
+    .pile-label{ margin-top:.3rem; font-size:.65rem; }
+    .turn-banner{ font-size:.92rem; min-height:1.25rem; line-height:1.25; }
+    .log-line{ font-size:.78rem; min-height:1.05rem; line-height:1.2; margin-top:.1rem; }
+    .hand-zone{
+      margin-top:.45rem; padding:.5rem .5rem .55rem; border-radius:14px;
+      flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
+    }
+    .hand-head{ margin-bottom:.35rem; }
+    .hand-head h3{ font-size:.9rem; }
+    #sortBtn{ min-height:44px; height:44px; padding:.55rem .85rem !important; }
+    .hand{ gap:.35rem; min-height:80px; flex:1 1 auto; align-content:flex-start; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+    .hand .card{ --cw:56px; }
+    .action-row{ margin-top:.5rem; gap:.4rem; }
+    .action-row .btn{ min-height:44px; padding:.55rem .85rem; }
+    .uno-btn{ padding:.5rem 1.3rem; font-size:1.05rem; min-height:44px; }
+    .setup-wrap{ padding:.8rem .6rem 2rem; }
   }
 </style>
 </head>

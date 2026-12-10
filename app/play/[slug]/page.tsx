@@ -63,6 +63,7 @@ const STATIC_GAMES: Record<string, { title: string; src: string }> = {
   'neon-drift-battle': { title: 'NEON DRIFT BATTLE', src: '/neon-drift-battle/' },
   'snake-royale': { title: 'SNAKE ROYALE', src: '/snake-royale/' },
   'tank-wars': { title: 'TANK WARS', src: '/tank-wars/' },
+  'bottle-blast': { title: 'BOTTLE BLAST', src: '/bottle-blast/' },
 }
 
 export function generateStaticParams() {

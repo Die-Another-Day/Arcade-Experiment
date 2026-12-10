@@ -102,11 +102,14 @@ canvas#cv{display:block;background:#2e4028;touch-action:none}
 .emotes{display:flex;gap:6px;flex-wrap:wrap}
 .emotes button{font-size:20px;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;width:44px;height:44px;cursor:pointer}
 /* touch controls */
-.touch{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none;justify-content:space-between;align-items:flex-end;padding:10px 14px calc(64px + env(safe-area-inset-bottom,0px))}
+.touch{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none;justify-content:flex-end;align-items:flex-end;padding:10px 14px calc(64px + env(safe-area-inset-bottom,0px))}
 body.playing.touchOn .touch{display:flex}
-.stick{pointer-events:auto;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);position:relative;flex:none}
-.knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.75);left:33px;top:33px}
-.fireBtn{pointer-events:auto;width:86px;height:86px;border-radius:50%;background:var(--accent);border:3px solid #fff;color:#fff;font-family:"Orbitron";font-weight:800;font-size:15px;letter-spacing:.04em;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.joyZone{position:absolute;left:0;bottom:0;width:55%;top:15%;z-index:3;display:none;touch-action:none}
+body.playing.touchOn .joyZone{display:block}
+.stick{pointer-events:auto;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);position:absolute;left:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:5;touch-action:none;display:none}
+body.playing.touchOn .stick{display:block}
+.knob{position:absolute;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.75);left:36px;top:36px;touch-action:none}
+.fireBtn{pointer-events:auto;touch-action:none;width:86px;height:86px;border-radius:50%;background:var(--accent);border:3px solid #fff;color:#fff;font-family:"Orbitron";font-weight:800;font-size:15px;letter-spacing:.04em;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .fireBtn:active{background:var(--accent-d)}
 /* overlays */
 .overlay{position:fixed;inset:0;background:rgba(17,17,19,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
@@ -249,8 +252,9 @@ body.playing.touchOn .touch{display:flex}
       <div class="arenaBox" id="arenaBox">
         <canvas id="cv" width="960" height="640"></canvas>
         <div class="countNum hidden" id="countNum">3</div>
+        <div class="joyZone" id="joyZone"></div>
+        <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
         <div class="touch" id="touchUI">
-          <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
           <button class="fireBtn" id="fireBtn">FIRE</button>
         </div>
       </div>
@@ -365,7 +369,7 @@ function updateCam(){
       const px=(me.tank.x-W/2)*camScale; // player offset from arena centre, in px
       tx=clamp(-px,-maxShift,maxShift);
     }
-    camTX+=(tx-camTX)*0.2; // ease toward the target so the view glides
+    camTX+=(tx-camTX)*0.35; // ease toward the target so the view glides
     if(Math.abs(camTX)<0.5&&tx===0)camTX=0;
   }else camTX=0;
   cv.style.transform=camTX?"translateX("+camTX.toFixed(1)+"px)":"";
@@ -443,14 +447,14 @@ function explode(x,y,big){
 }
 function damageTank(t,amount,attacker){
   if(!t.alive)return;
-  if(t.shield){t.shield=false;t.flash=0.25;explode(t.x,t.y,false);feed("🛡 <b>"+nameOf(t.pid)+"</b>'s shield blocked a shell!");return;}
+  if(t.shield){t.shield=false;t.flash=0.25;explode(t.x,t.y,false);feed("🛡 <b>"+esc(nameOf(t.pid))+"</b>'s shield blocked a shell!");return;}
   t.hp-=amount;t.flash=0.15;
   if(t.hp<=0){
     t.alive=false;t.hp=0;explode(t.x,t.y,true);sfx.boom();
     const victim=playerOf(t.pid);
     victim.deaths++;
-    if(attacker&&attacker!==victim){attacker.kills++;attacker.roundKills++;feed("💥 <b>"+attacker.name+"</b> destroyed <b>"+victim.name+"</b>!");}
-    else feed("💥 <b>"+victim.name+"</b> was destroyed!");
+    if(attacker&&attacker!==victim){attacker.kills++;attacker.roundKills++;feed("💥 <b>"+esc(attacker.name)+"</b> destroyed <b>"+esc(victim.name)+"</b>!");}
+    else feed("💥 <b>"+esc(victim.name)+"</b> was destroyed!");
     if(setup.rules==="respawn"){t.respawnT=3;}
     checkRoundEnd();
   } else sfx.hit();
@@ -487,7 +491,7 @@ function endRound(winnerPlayer,winnerTeam){
     else feed("🤝 Round "+G.round+" is a draw!");
   }else{
     if(!winnerPlayer){let best=null;G.players.forEach(p=>{if(!best||p.roundKills>best.roundKills)best=p;});const tied=G.players.filter(p=>p.roundKills===best.roundKills).length;winnerPlayer=tied>1?null:best;}
-    if(winnerPlayer){winnerPlayer.stars++;feed("🏅 <b>"+winnerPlayer.name+"</b> wins round "+G.round+"!");}
+    if(winnerPlayer){winnerPlayer.stars++;feed("🏅 <b>"+esc(winnerPlayer.name)+"</b> wins round "+G.round+"!");}
     else feed("🤝 Round "+G.round+" is a draw!");
   }
   updateLeaderboard();
@@ -575,13 +579,14 @@ function update(dt){
     t.cool-=dt;t.flash=Math.max(0,t.flash-dt);t.fireAnim=Math.max(0,t.fireAnim-dt);
     t.buffRapid=Math.max(0,t.buffRapid-dt);t.buffBig=Math.max(0,t.buffBig-dt);t.buffSpeed=Math.max(0,t.buffSpeed-dt);
     if(p.emoteT>0)p.emoteT-=dt;
-    if(!t.alive){if(setup.rules==="respawn"){t.respawnT-=dt;if(t.respawnT<=0){const s=SPAWNS[p.id%SPAWNS.length];t.x=s.x;t.y=s.y;t.hp=100;t.alive=true;t.shield=false;explode(t.x,t.y,false);feed("🔄 <b>"+p.name+"</b> respawned!");}}return;}
-    const sp=(t.buffSpeed>0?185:135);
+    if(!t.alive){if(setup.rules==="respawn"){t.respawnT-=dt;if(t.respawnT<=0){const s=SPAWNS[p.id%SPAWNS.length];t.x=s.x;t.y=s.y;t.hp=100;t.alive=true;t.shield=false;explode(t.x,t.y,false);feed("🔄 <b>"+esc(p.name)+"</b> respawned!");}}return;}
+    const sp=(t.buffSpeed>0?245:185);
     let mx=inp.mx||0,my=inp.my||0;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;}
-    if(ml>0.1){
+    if(ml>0.05){
       const want=Math.atan2(my,mx);let diff=want-t.bodyA;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
-      t.bodyA+=clamp(diff,-7*dt,7*dt);
-      const vx=Math.cos(t.bodyA)*sp*(Math.abs(diff)>2.2?0.25:1),vy=Math.sin(t.bodyA)*sp*(Math.abs(diff)>2.2?0.25:1);
+      t.bodyA+=clamp(diff,-9.5*dt,9.5*dt);
+      const sf=0.55+0.45*Math.max(0,Math.cos(diff)); // keep at least 55% speed even mid-turn
+      const vx=Math.cos(t.bodyA)*sp*sf,vy=Math.sin(t.bodyA)*sp*sf;
       const nx=t.x+vx*dt,ny=t.y+vy*dt;
       if(!circleHitsWall(nx,t.y,15))t.x=nx;
       if(!circleHitsWall(t.x,ny,15))t.y=ny;
@@ -601,11 +606,11 @@ function update(dt){
     // pickups
     for(let i=G.pickups.length-1;i>=0;i--){const pk=G.pickups[i];if(Math.hypot(t.x-pk.x,t.y-pk.y)<30){
       G.pickups.splice(i,1);sfx.pick();
-      if(pk.k==="rapid"){t.buffRapid=12;feed("⚡ <b>"+p.name+"</b> got Rapid Fire!");}
-      if(pk.k==="big"){t.buffBig=12;feed("💣 <b>"+p.name+"</b> got Big Shells!");}
-      if(pk.k==="speed"){t.buffSpeed=12;feed("💨 <b>"+p.name+"</b> got a Speed Boost!");}
-      if(pk.k==="shield"){t.shield=true;feed("🛡 <b>"+p.name+"</b> got a Shield!");}
-      if(pk.k==="health"){t.hp=Math.min(100,t.hp+40);feed("✚ <b>"+p.name+"</b> repaired +40 HP!");}
+      if(pk.k==="rapid"){t.buffRapid=12;feed("⚡ <b>"+esc(p.name)+"</b> got Rapid Fire!");}
+      if(pk.k==="big"){t.buffBig=12;feed("💣 <b>"+esc(p.name)+"</b> got Big Shells!");}
+      if(pk.k==="speed"){t.buffSpeed=12;feed("💨 <b>"+esc(p.name)+"</b> got a Speed Boost!");}
+      if(pk.k==="shield"){t.shield=true;feed("🛡 <b>"+esc(p.name)+"</b> got a Shield!");}
+      if(pk.k==="health"){t.hp=Math.min(100,t.hp+40);feed("✚ <b>"+esc(p.name)+"</b> repaired +40 HP!");}
     }}
   });
   // shells
@@ -765,18 +770,46 @@ const stickState={active:false,mx:0,my:0,id:null};
 let touchFire=false,isTouch=false;
 addEventListener("touchstart",()=>{isTouch=true;document.body.classList.add("touchOn");},{once:true,passive:true});
 if(matchMedia("(pointer:coarse)").matches){isTouch=true;document.body.classList.add("touchOn");}
-const stick=$("stick"),knob=$("knob");
-function stickMove(e){
-  const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=38;
-  if(d>max){dx*=max/d;dy*=max/d;}
-  knob.style.left=(33+dx)+"px";knob.style.top=(33+dy)+"px";
-  stickState.mx=dx/max;stickState.my=dy/max;
+const stick=$("stick"),knob=$("knob"),joyZone=$("joyZone");
+const STICK_R=66,KNOB_HOME=36,STICK_TRAVEL=44;
+let stickCX=0,stickCY=0; // current stick-base centre, in client coords
+function setStickBase(cx,cy){
+  const box=$("arenaBox").getBoundingClientRect();
+  stick.style.left=(cx-box.left-STICK_R)+"px";
+  stick.style.top=(cy-box.top-STICK_R)+"px";
+  stick.style.bottom="auto";
+  stickCX=cx;stickCY=cy;
 }
-stick.addEventListener("pointerdown",e=>{stickState.active=true;stickState.id=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e);});
-stick.addEventListener("pointermove",e=>{if(stickState.active&&e.pointerId===stickState.id)stickMove(e);});
-function stickEnd(e){if(e.pointerId===stickState.id){stickState.active=false;stickState.mx=0;stickState.my=0;knob.style.left="33px";knob.style.top="33px";}}
-stick.addEventListener("pointerup",stickEnd);stick.addEventListener("pointercancel",stickEnd);
+function stickHome(){
+  stick.style.left="";stick.style.top="";stick.style.bottom="";
+  const r=stick.getBoundingClientRect();
+  stickCX=r.left+r.width/2;stickCY=r.top+r.height/2;
+}
+function joyMove(e){
+  let dx=e.clientX-stickCX,dy=e.clientY-stickCY;const d=Math.hypot(dx,dy);
+  if(d>STICK_TRAVEL){dx*=STICK_TRAVEL/d;dy*=STICK_TRAVEL/d;}
+  knob.style.left=(KNOB_HOME+dx)+"px";knob.style.top=(KNOB_HOME+dy)+"px";
+  stickState.mx=dx/STICK_TRAVEL;stickState.my=dy/STICK_TRAVEL;
+}
+function joyStart(e){
+  if(stickState.active)return;
+  stickState.active=true;stickState.id=e.pointerId;
+  try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+  setStickBase(e.clientX,e.clientY);
+  joyMove(e);
+}
+function joyEnd(e){
+  if(e.pointerId!==stickState.id)return;
+  stickState.active=false;stickState.mx=0;stickState.my=0;
+  knob.style.left=KNOB_HOME+"px";knob.style.top=KNOB_HOME+"px";
+  stickHome();
+}
+[joyZone,stick].forEach(el=>{
+  el.addEventListener("pointerdown",joyStart);
+  el.addEventListener("pointermove",e=>{if(stickState.active&&e.pointerId===stickState.id)joyMove(e);});
+  el.addEventListener("pointerup",joyEnd);
+  el.addEventListener("pointercancel",joyEnd);
+});
 const fireBtn=$("fireBtn");
 fireBtn.addEventListener("pointerdown",e=>{e.preventDefault();touchFire=true;});
 fireBtn.addEventListener("pointerup",()=>touchFire=false);
@@ -1030,7 +1063,7 @@ function guestOnData(d){
   if(d.type==="start"){guestStartMatch(d);return;}
   if(d.type==="state"){guestApplyState(d);return;}
   if(d.type==="emote"&&G){const p=playerOf(d.pid);if(p){p.emote=d.emote;p.emoteT=2.2;}return;}
-  if(d.type==="feed"){feed(d.html);return;}
+  if(d.type==="feed"){feed(String(d.html||"").replace(/<(?!\/?b>)/g,"&lt;"));return;}
   if(d.type==="matchEnd"){/* podium arrives via final state + end flag */return;}
   if(d.type==="roundMsg"){toast(d.msg);return;}
 }

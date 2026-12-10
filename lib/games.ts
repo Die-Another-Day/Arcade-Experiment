@@ -371,6 +371,24 @@ export const GAMES: Game[] = [
     url: '/play/tank-wars',
   },
   {
+    id: 'bottle-blast',
+    title: 'BOTTLE BLAST',
+    tagline: 'Aim, throw, smash — hurl stones at stacked bottles and blast every last one. Solo adventure levels, endless mode, pass-and-play, or online rooms with friends. Music plays while you throw, and every bottle blast gets its own sound. 2 to 8 players.',
+    color: '#84cc16',
+    shape: 'hex',
+    tags: ['BOTTLES', 'THROW', 'MULTIPLAYER'],
+    players: '2-8 PLAYERS',
+    mood: 'Aim, throw, smash',
+    seoTitle: 'Play Bottle Blast Online Free — Stone Throw Bottle Shooting Game | Arqadex',
+    seoDescription: 'Play Bottle Blast online free — throw stones and blast bottles in solo adventure levels, endless mode, pass and play or online rooms. Music and blast sounds, no download.',
+    minPlayers: 2,
+    maxPlayers: 8,
+    genre: 'Action Game',
+    status: 'LIVE',
+    progress: 100,
+    url: '/play/bottle-blast',
+  },
+  {
     id: 'jhatka',
     title: 'JHATKA',
     tagline:
@@ -1428,6 +1446,43 @@ export const GAME_DETAILS: Record<string, Partial<GameDetail>> = {
       { q: 'How do you win a match?', a: 'Win rounds by having the most tanks standing or the most points when the timer ends. First to 2 round wins takes the match.' },
       { q: 'Can I play Tank Wars online with friends?', a: 'Yes. Pick Online Room, tap Create room, and share the invite link or 6-letter code. Friends join from their own phones or computers — no download or sign-up. The host phone runs the room, so it needs to stay online with the game open.' },
       { q: 'Is Tank Wars on Arqadex free?', a: 'Yes — completely free, no download, no account and no sign-up. Open the page in any browser on your phone or computer and play.' },
+    ],
+  },
+  'bottle-blast': {
+    description:
+      'BOTTLE BLAST is Arqadex\'s stone-throw bottle shooting game. Aim your throw, smash stacked bottles, and clear every level — with music playing while you throw and a blast sound every time a bottle shatters. Play solo adventure levels, chase a high score in endless mode, pass-and-play on one device, or open an online room and invite friends. 2 to 8 players, no downloads — just aim, throw, blast.',
+    howTo: [
+      'Pick Solo Adventure, Endless, Pass & Play, or Online Room.',
+      'Online Room: tap Create room, share the 6-letter code or invite link, and friends join from their own devices.',
+      'Aim with your finger or mouse, then throw the stone at the bottles.',
+      'Smash every bottle to clear the level — some bottles need a harder hit.',
+      'Chain blasts for combos and climb the leaderboard.',
+    ],
+    screenshots: [],
+    rules: [
+      'Throw stones to smash bottles — clear every bottle on the shelf to finish the level.',
+      'You have a limited number of stones per level, so make every throw count.',
+      'Some bottles are tougher and need more than one hit.',
+      'Combos multiply your score when bottles blast in quick succession.',
+      'In endless mode, bottles keep coming — survive as long as you can.',
+    ],
+    modes: [
+      'Solo Adventure — clear level after level of stacked bottles.',
+      'Endless — bottles keep coming, chase your best score.',
+      'Pass & Play — friends share one device and take turns throwing.',
+      'Online Room — create a room, share the code or invite link, and friends join from their own devices. Empty seats are filled with bots, and everyone can react with emotes.',
+    ],
+    tips: [
+      'Aim for the base of a stack — one good hit can bring the whole tower down.',
+      'Save your hardest throws for the tough bottles.',
+      'Blast bottles in quick succession to build a combo multiplier.',
+      'Watch the arc: a high lob drops straight down onto bottles hiding behind cover.',
+    ],
+    faqs: [
+      { q: 'How do you play Bottle Blast?', a: 'Aim and throw stones at stacked bottles. Smash every bottle to clear the level. You have limited stones per level, so aim carefully.' },
+      { q: 'What modes are in Bottle Blast?', a: 'Solo Adventure levels, Endless mode, Pass & Play on one device, and Online Rooms with friends.' },
+      { q: 'Can I play Bottle Blast online with friends?', a: 'Yes. Pick Online Room, tap Create room, and share the invite link or 6-letter code. Friends join from their own phones or computers — no download or sign-up. The host phone runs the room, so it needs to stay online with the game open.' },
+      { q: 'Is Bottle Blast on Arqadex free?', a: 'Yes — completely free, no download, no account and no sign-up. Open the page in any browser on your phone or computer and play.' },
     ],
   },
   jhatka: {
